@@ -16,6 +16,8 @@ export interface Mood {
   ring: { file: string; turns: number; row: number }; ringTint: [number, number, number];
   /** Share of the ground under water, and rain in the air. */
   wet: number; rain: boolean;
+  /** Below ground: thicker air inside, and the suit lamp works. */
+  deep?: number;
 }
 export const MOODS = {
   dusk: { name: 'dusk', sunDir: [0.3, 0.27, -0.88], sun: [1, 0.7, 0.42], power: 5.2, fog: [0.3, 0.355, 0.385], fogSun: [1.15, 0.72, 0.38], density: 0.0088, sky: 0x9fb6c4, ground: 0x4a4438, hemi: 1.25, exposure: 1.02,
@@ -24,6 +26,8 @@ export const MOODS = {
     photo: { file: 'storm', at: 0.671 }, clouds: [0.5, 0.56, 0.66], glow: 0.05, disc: 0, column: [0.2, 0.8, 0.95], moss: 0, road: -101, rise: 0.2, ring: { file: 'range', turns: 3, row: 122 }, ringTint: [0.1, 0.14, 0.19], wet: 0.13, rain: true },
   mist: { name: 'mist', sunDir: [0.5, 0.34, -0.62], sun: [1, 0.86, 0.58], power: 3.6, fog: [0.36, 0.44, 0.38], fogSun: [0.52, 0.46, 0.27], density: 0.0135, sky: 0xb4c8ba, ground: 0x4c573c, hemi: 1.6, exposure: 1.02,
     photo: { file: 'dawn', at: 0.7 }, clouds: [0.92, 0.98, 0.9], glow: 0.62, disc: 0.4, column: [0.2, 0.95, 0.42], moss: 0.2, road: -40, rise: 0.34, ring: { file: 'jungle', turns: 4, row: 330 }, ringTint: [0.78, 0.86, 0.74], wet: 0.05, rain: false },
+  deep: { name: 'deep', sunDir: [0.2, 0.9, -0.3], sun: [0.6, 0.6, 0.8], power: 0, fog: [0.07, 0.062, 0.1], fogSun: [0, 0, 0], density: 0.02, sky: 0x8a86a8, ground: 0x2a2730, hemi: 0.8, exposure: 1.25,
+    photo: { file: 'storm', at: 0.671 }, clouds: [0.12, 0.12, 0.18], glow: 0, disc: 0, column: [0.4, 0.2, 0.9], moss: 0, road: -101, rise: 0.2, ring: { file: 'range', turns: 3, row: 122 }, ringTint: [0.02, 0.02, 0.03], wet: 0, rain: false, deep: 0.0145 },
 } satisfies Record<string, Mood>;
 
 export const SUN_DIR = new THREE.Vector3();
@@ -40,6 +44,7 @@ export function setMood(m: Mood) {
 }
 export const CYAN = new THREE.Color(0.25, 0.9, 1);
 export const GREEN = new THREE.Color(0.3, 1, 0.45);
+export const VIOLET = new THREE.Color(0.62, 0.36, 1);
 export const ORANGE = new THREE.Color(1, 0.42, 0.1);
 
 const v3 = (c: THREE.Color | THREE.Vector3) => (c instanceof THREE.Color ? [c.r, c.g, c.b] : c.toArray()).map((n) => n.toFixed(4)).join(',');

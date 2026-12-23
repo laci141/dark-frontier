@@ -18,6 +18,7 @@ const BUTTONS: Button[] = [
   { id: 'shield', label: 'Energy shield', icon: 'M12 3l8 3v6c0 5-3 8-8 10-5-2-8-5-8-10V6z', right: 72, bottom: 160, size: 50, press: 'shield' },
   { id: 'scanner', label: 'Scanner', icon: 'M12 12l6-6M4 12a8 8 0 0113-6M8 12a4 4 0 014-4M12 20a8 8 0 01-8-8M20 12a8 8 0 01-8 8', right: 130, bottom: 148, size: 50, press: 'scanner' },
   { id: 'sprint', label: 'Sprint', icon: 'M5 6l6 6-6 6M12 6l6 6-6 6', left: 142, bottom: 78, size: 52, hold: 'sprint', toggle: true },
+  { id: 'lamp', label: 'Suit lamp', icon: 'M9 18h6M10 21h4M12 3a6 6 0 00-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 00-4-10z', left: 152, bottom: 140, size: 46, press: 'lamp' },
   { id: 'pause', label: 'Pause', icon: 'M8 5v14M16 5v14', right: 10, top: 8, size: 46, press: 'pause' },
 ];
 

@@ -122,3 +122,43 @@ export const ENDING3: Shot[] = [
   { from: [-9, 1.6, -150, -0.9, 0.24], to: [-8, 2.6, -148, -0.8, 0.3], time: 8, who: 'Rhea Solberg', text: 'I will make tea. A lot of tea. You go and find your doctor, she took the stairs below the station.', surge: 0.6 },
   { from: [0, 9, -118, 0, 0.14], to: [0, 18, -104, 0, 0.12], time: 8, who: 'Dr. Hana Okoye', text: 'It works, I can feel it down here. Four million are still waiting. I am at the old reactor, and I am not alone.', surge: 1 },
 ];
+
+export const LINES4 = {
+  platform: { who: 'Ilya', text: 'You are under the city now. Radio is thin down here. The old railway tunnel leads to the reactor.' },
+  lamp: { who: 'Ilya', text: 'Your suit has a lamp. With it off, the machines have a hard time seeing you. But then you see nothing either.' },
+  mites: { who: 'Ilya', text: 'Mites! They come in swarms. Their eyes are made for the dark, so shine your lamp right at them!' },
+  signals: { who: 'Ilya', text: 'A signal lock. The mast in the middle flashes an order. Press the panels in the same order.' },
+  wrong: { who: 'Ilya', text: 'No, it starts again. Take your time and watch it once more.' },
+  lift: { who: 'Ilya', text: 'That was the last lock. The freight lift goes all the way down to level minus nine.' },
+  ride: { who: 'Ilya', text: 'Something is moving on the cables above you. Keep your back to the wall!' },
+  okoye: { who: 'Dr. Hana Okoye', text: 'Is somebody there? This is Okoye. I am locked in the control room with Emil Brandt. The Custodian will not let us near the reactor.' },
+  rods: { who: 'Dr. Hana Okoye', text: 'The blast door needs two control rods. One is in the workshop, the other one was dragged off into the nest.' },
+  steam: { who: 'Ilya', text: 'Steam! Wait until the jet stops, then run.' },
+  welder: { who: 'Ilya', text: 'A Welder. Do not get close to its torch. The oven on its back is open!' },
+  rod1: { who: 'Dr. Hana Okoye', text: 'I can see it on my board. One rod. One more, please.' },
+  rod2: { who: 'Dr. Hana Okoye', text: 'That is both of them. The socket is right next to the blast door.' },
+  brandt: { who: 'Emil Brandt', text: 'Listen, I built this machine. Its armour takes everything, except cold. There are four coolant vents under its rail.' },
+  custodian: { who: 'Emil Brandt', text: 'Let it come to you. When it hangs right above a vent, open the valve!' },
+  frozen: { who: 'Emil Brandt', text: 'Frozen solid! Now, the eye!' },
+  jet: { who: 'Ilya', text: 'That beam follows you. Keep walking and do not stop!' },
+  again: { who: 'Emil Brandt', text: 'It is warming up again. Take another vent, that one needs time.' },
+  dead: { who: 'Dr. Hana Okoye', text: 'It has let go. You really did it. Come to the console, I would like to see who I am thanking.' },
+} satisfies Record<string, Line>;
+
+export const LOGS4: Log[] = [
+  { id: 'stationmaster', title: 'Last train', author: 'K. Moreau', pitch: 0.9, text: 'Eleven forty. The last train stopped by itself and opened its doors. Everybody got out and walked up the stairs, quite calm, as if they had reached their stop. I put the lights out, so nobody would trip over the empty bags.' },
+  { id: 'security', title: 'Lock instructions', author: 'Security office', pitch: 0.84, text: 'For new colleagues. The signal lock shows two, then three, then four flashes. Say the colours out loud and you will not forget them. And please stop writing the order on the wall.' },
+  { id: 'brandt-1', title: 'Small ones', author: 'Emil Brandt', pitch: 0.8, text: 'The Mites were my idea. Cheap, quick, good at cleaning pipes. I gave them eyes for the dark so we could save on lamps. Now they collect everything that shines. Take a strong light with you, they cannot bear it.' },
+  { id: 'okoye-15', title: 'Day fifteen', author: 'Dr. Hana Okoye', pitch: 1.12, text: 'The reactor is healthy. The Custodian only keeps it asleep, because the last time it was awake four million people disappeared. It believes that it is saving us. How do you explain to a machine that we want to go through that door on purpose?' },
+];
+
+export const INTRO4: Shot[] = [
+  { from: [-10, 4.6, 4, -0.5, -0.16], to: [-9, 3, -4, -0.36, -0.06], time: 7, who: '', text: 'Below the botanical quarter. The stairs came down behind you, there is only one way now.' },
+  { from: [6, 2, -40, 0, 0.02], to: [6, 1.8, -47, 0, 0], time: 7, who: 'Dr. Hana Okoye', text: 'If anybody can hear this: the light needs the reactor. Without it the door closes tonight.', surge: 0.3 },
+  { from: [-6, 2.1, 9.4, 0, 0.02], to: [-6, 2.1, 8, 0, 0], time: 5, who: 'Mara Venn', text: 'I hear you, Doctor. I am on my way down.' },
+];
+export const ENDING4: Shot[] = [
+  { from: [3, 1.7, -270, 0.24, 0.1], to: [1.4, 1.8, -272.6, 0.1, 0.16], time: 8, who: 'Dr. Hana Okoye', text: 'So you are the one who kept answering. Emil is starting the reactor. In a minute the door will be open as wide as it goes.', surge: 0.6 },
+  { from: [16, 2, -240, 0.9, 0.14], to: [12, 3.6, -243, 0.86, 0.24], time: 8, who: 'Emil Brandt', text: 'Power is rising. Every column in the city is lighting up again. Do you feel that? That is four million people breathing in.', surge: 1 },
+  { from: [0, 3, -236, 0, 0.3], to: [0, 6, -238, 0, 0.36], time: 8, who: 'Ilya', text: 'Mara, bad news. The central station is pulling all of it towards itself. Somebody up there has other plans for that door.', surge: 1 },
+];

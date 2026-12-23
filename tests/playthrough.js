@@ -37,9 +37,20 @@ window.autoplay = (seconds, { god = false, quiet = 0 } = {}) => {
     if (m.boss && m.boss.alive) { const b = m.boss.pos, q = [[-13, -128], [13, -128], [-13, -146], [13, -146]].filter((u) => Math.hypot(u[0] - b.x, u[1] - b.z) > 9).sort((u, w) => Math.hypot(u[0] - p.pos.x, u[1] - p.pos.z) - Math.hypot(w[0] - p.pos.x, w[1] - p.pos.z))[0], l = Math.hypot(b.x - q[0], b.z - q[1]) || 1; return [q[0] + (b.x - q[0]) / l * 2.6, q[1] + (b.z - q[1]) / l * 2.6]; }
     return m.goal ? [m.goal.x, m.goal.z] : null;
   };
+  const angleGap = (v) => { const a = Math.atan2(v.x, v.z + 256) - m.boss.angle; return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); };
+  const fourth = () => {
+    if (m.stage === 'signals') { const n = m.nextPanel; if (n < 0) return [3, -122]; const u = m.uses.filter((k) => /panel/.test(k.label))[n]; return [u.at.x, u.at.z]; }
+    if (m.stage === 'ride') return [-2, -158];
+    if (m.boss && m.boss.alive) {
+      const free = m.uses.filter((k) => /vent/.test(k.label)).filter((k) => k.ready()).sort((a, b) => Math.hypot(a.at.x - p.pos.x, a.at.z - p.pos.z) - Math.hypot(b.at.x - p.pos.x, b.at.z - p.pos.z))[0];
+      return free ? [free.at.x * 1.12, -256 + (free.at.z + 256) * 1.12] : [p.pos.x, p.pos.z];
+    }
+    return m.goal ? [m.goal.x, m.goal.z] : null;
+  };
   const target = () => {
     if (m.number === 2) return second();
     if (m.number === 3) return third();
+    if (m.number === 4) return fourth();
     const order = [1, 0, 2].find((i) => !m.puzzle.isOn(i)), R = [[23.5, -109, 2.7], [-24, -114, 0], [11.5, -125.5, 0]];
     switch (m.stage) {
       case 'pod': return [-5.4, -20]; case 'scan': press('scanner'); return null; case 'rifle': return [7.6, -30.5]; case 'fence': return [3.2, -35.4];
@@ -57,13 +68,15 @@ window.autoplay = (seconds, { god = false, quiet = 0 } = {}) => {
       foes.sort((a, b) => a.pos.distanceTo(p.pos) - b.pos.distanceTo(p.pos));
       const keeper = m.boss && m.boss.name === 'Groundskeeper' && m.boss.alive ? m.boss : null;
       if (keeper && !keeper.open && foes[0] === keeper) foes.shift();
+      const custodian = m.boss && m.boss.name === 'Custodian' && m.boss.alive ? m.boss : null;
+      if (custodian && !custodian.frozen) { const i = foes.indexOf(custodian); if (i >= 0) foes.splice(i, 1); }
       const foe = foes[0], w = g.weapon;
       think -= D;
-      if (near && !/Play log/.test(near.label) && !(/mirror/.test(near.label) && m.uses.filter((k) => /mirror/.test(k.label))[m.wrongMirror]?.use !== near.use) && !(/valve/.test(near.label) && m.uses.filter((k) => /valve/.test(k.label))[valve()].use !== near.use) && Math.random() < 0.3) press('interact');
+      if (near && !/Play log/.test(near.label) && !(/coolant vent/.test(near.label) && angleGap(m.uses.find((k) => k.use === near.use).at) > 0.4) && !(/panel/.test(near.label) && m.uses.filter((k) => /panel/.test(k.label))[m.nextPanel]?.use !== near.use) && !(/mirror/.test(near.label) && m.uses.filter((k) => /mirror/.test(k.label))[m.wrongMirror]?.use !== near.use) && !(/valve/.test(near.label) && m.uses.filter((k) => /valve/.test(k.label))[valve()].use !== near.use) && Math.random() < 0.3) press('interact');
       let goal = target();
       inp.held.delete('fire');
       if (foe) {
-        const warden = foe.name === 'Warden', d = foe.pos.distanceTo(p.pos), c = foe === keeper ? keeper.rig.nodes.body.localToWorld(foe.center().set(0, 1, -1.55)) : foe === boss ? boss.rig.nodes.body.localToWorld(foe.center().set(0, 0.12, -2.35)) : foe.center();
+        const warden = foe.name === 'Warden', d = foe.pos.distanceTo(p.pos), c = foe === custodian ? custodian.rig.nodes.body.localToWorld(foe.center().set(0, 0.12, -2.35)) : foe === keeper ? keeper.rig.nodes.body.localToWorld(foe.center().set(0, 1, -1.55)) : foe === boss ? boss.rig.nodes.body.localToWorld(foe.center().set(0, 0.12, -2.35)) : foe.center();
         if (warden && foe.venting) {
           const core = foe.rig.nodes.core.getWorldPosition(foe.pos.clone());
           const bx = foe.pos.x + Math.sin(foe.yaw) * 7, bz = foe.pos.z + Math.cos(foe.yaw) * 7;

@@ -3,6 +3,7 @@ import { parseProgress, emptyProgress, SAVE_VERSION } from '../src/core/save';
 import { DEFAULT_KEYS, defaults, parseSettings } from '../src/core/settings';
 import { RelayPuzzle } from '../src/game/relays';
 import { LightPath } from '../src/game/lightPath';
+import { Sequence } from '../src/game/sequence';
 import { ValveRing } from '../src/game/valves';
 import { SUIT, Suit } from '../src/player/suit';
 import { Colliders } from '../src/world/collision';
@@ -44,6 +45,16 @@ describe('light path', () => {
   });
 });
 
+describe('memory lock', () => {
+  it('grows by a step each round and starts the round again after a mistake', () => {
+    const s = new Sequence(4, [2, 3], () => 0);
+    expect(s.order).toEqual([0, 1, 0]); expect(s.shown).toEqual([0, 1]);
+    expect(s.press(0)).toBe('right'); expect(s.press(3)).toBe('wrong'); expect(s.done).toBe(0);
+    s.press(0); expect(s.press(1)).toBe('round'); expect(s.shown).toHaveLength(3);
+    s.press(0); s.press(1); expect(s.press(0)).toBe('solved'); expect(s.solved).toBe(true); expect(s.expected).toBe(-1);
+  });
+});
+
 describe('valves', () => {
   it('starts closed somewhere and opens with the right turns', () => { const v = new ValveRing(); expect(v.solved).toBe(false); v.turn(0); expect(v.solved).toBe(false); expect(v.turn(1)).toBe(true); });
   it('turns two neighbours, round the corner too', () => { const v = new ValveRing(4, []); v.open = [true, false, false, true]; v.turn(3); expect(v.open).toEqual([false, false, false, false]); });
@@ -51,6 +62,11 @@ describe('valves', () => {
 });
 
 describe('settings', () => {
+  it('gives a new action a free key when an old save lacks it', () => {
+    const { lamp: _lamp, ...old } = DEFAULT_KEYS;
+    expect(parseSettings({ keys: old }).keys.lamp).toBe('KeyT');
+    const k = parseSettings({ keys: { ...old, swap: 'KeyT' } }).keys; expect(k.swap).toBe('KeyT'); expect(k.lamp).toBe('KeyG');
+  });
   it('knows two heroes', () => { expect(parseSettings({ hero: 'marek' }).hero).toBe('marek'); expect(parseSettings({ hero: 'bob' }).hero).toBe('mara'); });
   it('accepts ultra and known frame limits only', () => { expect(parseSettings({ quality: 'ultra', limit: 90 })).toMatchObject({ quality: 'ultra', limit: 90 }); expect(parseSettings({ limit: 77 }).limit).toBe(0); });
   it('clamps numbers and ignores wrong types', () => {

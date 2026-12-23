@@ -97,7 +97,7 @@ export class Hud {
     });
   }
 
-  veil(on: boolean) { this.set('veil', on, () => { $('veil').hidden = !on; }); }
+  veil(text: string | null) { this.set('veil', text ?? '', () => { $('veil').hidden = !text; $('veil').textContent = text ?? ''; }); }
 
   hit(kind: 'body' | 'weak' | 'kill') { const h = $('hit'); h.setAttribute('class', ''); void h.getBoundingClientRect(); h.setAttribute('class', `show ${kind}`); }
 

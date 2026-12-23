@@ -36,6 +36,8 @@ export class Engine {
   suitView = new THREE.Vector4(0, 0, 0, 1);
   hurt = 0;
   indoor = 0;
+  /** The suit lamp. It costs work in every shader, so it only exists where it is needed. */
+  readonly torch = new THREE.SpotLight(0xe6eeff, 0, 34, 0.5, 0.55, 1.25);
   /** Set to 1 for a flash of lightning; fades on its own. */
   lightning = 0;
   private count = 0;
@@ -57,6 +59,8 @@ export class Engine {
     this.scene.environmentIntensity = 0.62;
     const s = this.sun.shadow;
     s.camera.near = 1; s.camera.far = 190; s.bias = -0.0006; s.normalBias = 0.05; s.intensity = 0.96;
+    // Ahead of the weapon, or the lamp would mostly light that.
+    this.torch.position.set(0.1, -0.04, -0.95); this.torch.target.position.set(0, -0.1, -6); this.torch.visible = false; this.camera.add(this.torch, this.torch.target);
     s.camera.left = s.camera.bottom = -34; s.camera.right = s.camera.top = 34;
     addEventListener('resize', () => this.resize());
   }
@@ -68,6 +72,7 @@ export class Engine {
     this.sun.color.copy(SUN_COLOR); this.sun.intensity = m.power;
     // Without reflections more of the sky light has to come from here.
     this.hemi.color.set(m.sky); this.hemi.groundColor.set(m.ground); this.hemi.intensity = m.hemi * (look.cheap ? 2 : 1);
+    this.torch.visible = !!m.deep; this.torch.intensity = 0;
     this.sky?.dispose();
     this.sky = new Sky();
     this.scene.add(this.sky.group);
@@ -174,7 +179,7 @@ export class Engine {
     this.indoor = damp(this.indoor, 1 - sky, 3, dt);
     shared.uSky.value = lerp(1, 0.1, this.indoor);
     const fog = this.scene.fog as THREE.FogExp2;
-    fog.density = lerp(mood.density, 0.0035, this.indoor);
+    fog.density = lerp(mood.density, mood.deep ?? 0.0035, this.indoor);
     fog.color.copy(FOG_COLOR).multiplyScalar(lerp(1, 0.32, this.indoor));
     this.lightning = damp(this.lightning, 0, 5, dt);
     const bolt = this.lightning > 0.02 ? this.lightning * (Math.sin(this.lightning * 40) > -0.3 ? 1 : 0.2) * (1 - this.indoor) : 0;

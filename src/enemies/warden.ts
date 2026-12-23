@@ -6,7 +6,7 @@ import type { Arena, Zone } from './enemy';
 import { Ground } from './ground';
 
 /** Shared legs, arms and walking for everything built on the Warden chassis. */
-abstract class Walker extends Ground {
+export abstract class Walker extends Ground {
   protected raise = 0; // arms: 0 down .. 1 aiming, 2 overhead
   protected twist = 0; protected lean = 0; protected crouch = 0;
   protected muzzle(side: 'L' | 'R') {
@@ -46,7 +46,7 @@ abstract class Walker extends Ground {
   protected get eyePoint() { return new THREE.Vector3(this.pos.x, this.pos.y + 3.2 * this.scale, this.pos.z); }
 }
 
-const plates = (body: number, head: number, core: number): Zone[] => [
+export const plates = (body: number, head: number, core: number): Zone[] => [
   { node: 'core', at: [0, 0, 0.1], r: 0.44, factor: core, kind: 'weak' },
   { node: 'head', at: [0, 0.1, -0.1], r: 0.42, factor: head, kind: 'body' },
   { node: 'torso', at: [0, 0.62, -0.2], r: 0.62, factor: body, kind: body < 0.5 ? 'armour' : 'body' },

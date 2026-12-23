@@ -1,18 +1,18 @@
 import { clamp } from './math';
 import { isRecord, readJson, writeJson } from './storage';
 
-export const ACTIONS = ['forward', 'back', 'left', 'right', 'sprint', 'jump', 'interact', 'scanner', 'shield', 'cloak', 'recharge', 'swap'] as const;
+export const ACTIONS = ['forward', 'back', 'left', 'right', 'sprint', 'jump', 'interact', 'scanner', 'shield', 'cloak', 'recharge', 'swap', 'lamp'] as const;
 export type Action = (typeof ACTIONS)[number];
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 
 export const ACTION_LABELS: Record<Action, string> = {
   forward: 'Move forward', back: 'Move back', left: 'Move left', right: 'Move right', sprint: 'Sprint', jump: 'Jump',
-  interact: 'Interact', scanner: 'Scanner', shield: 'Energy shield', cloak: 'Optical camouflage', recharge: 'Recharge weapon', swap: 'Next weapon',
+  interact: 'Interact', scanner: 'Scanner', shield: 'Energy shield', cloak: 'Optical camouflage', recharge: 'Recharge weapon', swap: 'Next weapon', lamp: 'Suit lamp',
 };
 
 export const DEFAULT_KEYS: Record<Action, string> = {
   forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', sprint: 'ShiftLeft', jump: 'Space',
-  interact: 'KeyE', scanner: 'KeyQ', shield: 'KeyC', cloak: 'KeyF', recharge: 'KeyR', swap: 'KeyX',
+  interact: 'KeyE', scanner: 'KeyQ', shield: 'KeyC', cloak: 'KeyF', recharge: 'KeyR', swap: 'KeyX', lamp: 'KeyT',
 };
 
 export interface Settings {
@@ -56,6 +56,8 @@ export function parseSettings(raw: unknown): Settings {
     for (const a of ACTIONS) {
       const v = raw.keys[a];
       if (typeof v === 'string' && /^[A-Za-z0-9]{2,20}$/.test(v)) keys[a] = v;
+      // Saves from before this action existed: take a key that is still free.
+      else if (v === undefined) keys[a] = [DEFAULT_KEYS[a], 'KeyG', 'KeyL', 'KeyB', 'KeyN'].find((k) => !Object.values(raw.keys as object).includes(k)) ?? DEFAULT_KEYS[a];
       used.add(keys[a]);
     }
     if (used.size === ACTIONS.length) s.keys = keys; // two actions on one key: fall back to the defaults

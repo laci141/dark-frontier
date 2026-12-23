@@ -1,7 +1,7 @@
 # Project: Dark Frontier
 
 A first-person sci-fi shooter that runs in the browser, on PC and Android. One code base, no install.
-Missions 1, *First Contact*, 2, *Lost Signal*, and 3, *Green Shadow*, are complete. Missions 4 and 5 are listed in the menu but not built yet.
+Missions 1, *First Contact*, 2, *Lost Signal*, 3, *Green Shadow*, and 4, *Dark Facility*, are complete. Mission 5 is listed in the menu but not built yet.
 
 ## Live
 
@@ -38,6 +38,7 @@ Every file address carries a build number, and `public/_headers` lets browsers k
 | Shift, Space | Sprint, jump |
 | E | Interact, switch off an unaware machine |
 | Q / C / F | Scanner / energy shield / camouflage |
+| T | Suit lamp, in Mission 4 |
 | Tab, M | Journal, sound on or off |
 | Esc or P | Pause |
 | Arrows or W S, Enter | Walk through menus, choose |
@@ -50,9 +51,9 @@ All keys except 1 to 5 and Esc can be changed in Settings. Phones and tablets ge
 |---|---|
 | `src/core` | input, settings, saving, maths |
 | `src/render` | renderer, light and fog, sky, plants, particles, models |
-| `src/world` | collision, pathfinding, building kit, the city, the station and the overgrown quarter |
+| `src/world` | collision, pathfinding, building kit, the city, the station, the overgrown quarter and the reactor |
 | `src/player` | movement, suit, weapons |
-| `src/enemies` | drone, strider, guard, turret, crawler, Warden, Overseer, stalker, Groundskeeper |
+| `src/enemies` | drone, strider, guard, turret, crawler, Warden, Overseer, stalker, Groundskeeper, Mite, Welder, Custodian |
 | `src/game` | mission script, story texts, effects, main loop |
 | `src/audio` | synthesized sound and music |
 | `src/ui` | HUD, menus, touch controls, styles |
@@ -100,7 +101,7 @@ Cloudflare Workers is connected to this GitHub repository (Git integration): eve
 
 ## Known limits
 
-- Only Missions 1 to 3 exist.
+- Only Missions 1 to 4 exist.
 - Measured by a player on a desktop PC, graphics card values: High 120 FPS, 70 °C, 140 to 160 W; Low 45 °C, 50 to 60 W. Ultra needs more than High and was not measured. Settings has a frame limit for a cooler machine. Never measured on a phone. Without any graphics card a 1920x959 window ran at about 15 FPS (1.3 before the resolution control was fixed).
 - Changing the graphics level changes plants and surface relief only after a reload.
 - iPhones cannot lock the screen to landscape; the game asks the player to turn the phone.

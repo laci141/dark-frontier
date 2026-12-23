@@ -17,6 +17,7 @@ import { Touch } from '../ui/touch';
 import { buildCity } from '../world/city';
 import { Colliders } from '../world/collision';
 import type { Place } from '../world/place';
+import { buildFacility } from '../world/facility';
 import { buildQuarter } from '../world/quarter';
 import { buildStation } from '../world/station';
 import { NavGrid } from '../world/nav';
@@ -24,10 +25,11 @@ import { Fx } from './fx';
 import { FirstContact } from './firstContact';
 import { LostSignal } from './lostSignal';
 import type { Mission } from './mission';
+import { DarkFacility } from './darkFacility';
 import { GreenShadow } from './greenShadow';
-import { ENDING, ENDING2, ENDING3, INTRO, INTRO2, INTRO3, type Line, type Log, type Shot } from './story';
+import { ENDING, ENDING2, ENDING3, ENDING4, INTRO, INTRO2, INTRO3, INTRO4, type Line, type Log, type Shot } from './story';
 
-const MOOD_OF = [MOODS.dusk, MOODS.storm, MOODS.mist];
+const MOOD_OF = [MOODS.dusk, MOODS.storm, MOODS.mist, MOODS.deep];
 export type Mode = 'title' | 'film' | 'play' | 'paused' | 'dead' | 'results';
 
 export class Game {
@@ -45,7 +47,7 @@ export class Game {
   onScreen: (mode: Mode) => void = () => {};
 
   constructor(canvas: HTMLCanvasElement, readonly settings: Settings) {
-    const e = this.engine = new Engine(canvas, MOOD_OF[clamp(this.progress.current?.mission ?? 1, 1, 3) - 1]);
+    const e = this.engine = new Engine(canvas, MOOD_OF[clamp(this.progress.current?.mission ?? 1, 1, 4) - 1]);
     const q = this.quality;
     e.setQuality(q);
     this.particles = new Particles(e.preset.particles);
@@ -58,7 +60,7 @@ export class Game {
     e.camera.add(this.weapon.group);
     e.unmirrored.push(this.weapon.group, this.particles.group);
     this.arena = { scene: e.scene, solid: this.solid, nav: null as unknown as NavGrid, fx: this.fx, particles: this.particles, player: this.player, all: [], time: 0, veiled: false, quiet: false, sound: (n, at, v) => this.audio.enemy(n, at, v), flash: (p, c, k, d) => this.engine.flash(p, c, k, d, 1) };
-    this.load(clamp(this.progress.current?.mission ?? 1, 1, 3));
+    this.load(clamp(this.progress.current?.mission ?? 1, 1, 4));
     e.limit = settings.limit;
     this.touchMode = isTouch();
     this.wire();
@@ -72,10 +74,11 @@ export class Game {
     look.twin = n === 2; shared.uPower.value = 1;
     e.setMood(MOOD_OF[n - 1]);
     const grid = (p: Place) => { this.place = p; this.arena.nav = this.nav = new NavGrid(this.solid, ...p.nav, 0.55); };
-    if (n === 3) { const q = buildQuarter(detail, this.solid); grid(q); this.mission = new GreenShadow(this, q); } else if (n === 2) { const s = buildStation(detail, this.solid); grid(s); this.mission = new LostSignal(this, s); } else { const c = buildCity(detail, this.solid); grid(c); this.mission = new FirstContact(this, c); }
+    if (n === 4) { const f = buildFacility(detail, this.solid); grid(f); this.mission = new DarkFacility(this, f); } else if (n === 3) { const q = buildQuarter(detail, this.solid); grid(q); this.mission = new GreenShadow(this, q); } else if (n === 2) { const s = buildStation(detail, this.solid); grid(s); this.mission = new LostSignal(this, s); } else { const c = buildCity(detail, this.solid); grid(c); this.mission = new FirstContact(this, c); }
     e.scene.add(this.place.level.group);
     this.particles.setRain(n === 2, this.place.roofs);
     this.arena.all = this.mission.enemies;
+    document.body.classList.toggle('deep', !!this.place.dark);
     keepOnly(n);
     e.setQuality(e.quality); // everything new needs its shaders
   }
@@ -90,7 +93,7 @@ export class Game {
   private open(n: number, go: () => void) {
     if (this.busy) return;
     if (this.mission.number === n || this.instant) { this.load(n); go(); return; }
-    const name = ['First Contact', 'Lost Signal', 'Green Shadow'][n - 1], pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const name = ['First Contact', 'Lost Signal', 'Green Shadow', 'Dark Facility'][n - 1], pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
     this.busy = true; this.onLoading(`Loading ${name}`, 0);
     (async () => {
       try {
@@ -121,6 +124,7 @@ export class Game {
     on('scanner', () => { if (suit.toggle('scanner')) { audio.scanner(); shared.uScan.value.set(player.eye.x, player.eye.y, player.eye.z, 0); this.mission.onScan(); } else if (suit.online) audio.refuse(); });
     on('shield', () => { if (!suit.toggle('shield') && suit.online) audio.refuse(); });
     on('cloak', () => { if (!suit.toggle('cloak') && suit.online) audio.refuse(); });
+    on('lamp', () => { if (!this.place.dark) return; player.lamp = !player.lamp; audio.mode(); });
     on('recharge', () => weapon.recharge()); on('swap', () => weapon.cycle(1)); on('previous', () => weapon.cycle(-1));
     ORDER.forEach((n, i) => on(`weapon${i + 1}` as 'weapon1', () => weapon.select(n)));
     input.on('pause', () => { if (this.mode === 'play') this.pause(); else if (this.mode === 'paused') this.resume(); });
@@ -169,7 +173,7 @@ export class Game {
     this.open(mission, () => {
       this.progress.current = { mission, checkpoint: 0 }; saveProgress(this.progress);
       this.stats = { time: 0, deaths: 0, checkpoint: 0, whole: true }; this.mission.kills = 0;
-      this.play([INTRO, INTRO2, INTRO3][mission - 1], () => this.begin(0));
+      this.play([INTRO, INTRO2, INTRO3, INTRO4][mission - 1], () => this.begin(0));
     });
   }
   continueGame() { const c = this.progress.current; this.jumpTo(c?.checkpoint ?? 0, c?.mission ?? 1); }
@@ -228,8 +232,8 @@ export class Game {
     if (this.stats.whole) { if (n === 1) { if (!p.bestTime || t < p.bestTime) p.bestTime = t; } else if (!p.best[n] || t < p.best[n]) p.best[n] = t; }
     saveProgress(p);
     // Most players go on: fetch the next mission while the ending runs, unless they save data.
-    if (n < 3 && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) this.prepare(n + 1).catch(() => {});
-    this.play([ENDING, ENDING2, ENDING3][n - 1], () => { this.weapon.reset([]); this.go('results'); });
+    if (n < 4 && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) this.prepare(n + 1).catch(() => {});
+    this.play([ENDING, ENDING2, ENDING3, ENDING4][n - 1], () => { this.weapon.reset([]); this.go('results'); });
   }
 
   // ---- things that happen to the player ------------------------------------------------------------
@@ -281,6 +285,7 @@ export class Game {
       cam.position.set(x, y, z); cam.rotation.set(pitch, yaw, 0); e.zoom = 1;
     } else surge = this.mission.surge;
     e.sky.surge.value = damp(e.sky.surge.value, surge, 1.2, dt);
+    e.torch.intensity = damp(e.torch.intensity, this.place.dark && (p.lamp || this.mode === 'film') && this.mode !== 'title' ? (look.cheap ? 110 : 62) : 0, 14, dt);
     this.particles.update(this.mode === 'paused' ? 0 : dt);
     const sky = this.place.sky(cam.position.x, cam.position.y, cam.position.z);
     this.place.level.batch.lightAt(cam.position.x, cam.position.y, cam.position.z, this.light);
@@ -303,8 +308,10 @@ export class Game {
       p.update(dt, input);
       w.update(dt, input, m.enemies, helped ? 0.14 : 0.03, auto);
       this.loud -= dt;
-      this.arena.veiled = p.pace < 0.75 && this.loud <= 0 && !!this.place.cover?.some(([x, z, r]) => (p.pos.x - x) ** 2 + (p.pos.z - z) ** 2 < r * r);
-      hud.veil(this.arena.veiled);
+      const quiet = p.pace < 0.75 && this.loud <= 0, grass = !!this.place.cover?.some(([x, z, r]) => (p.pos.x - x) ** 2 + (p.pos.z - z) ** 2 < r * r);
+      const dark = !!this.place.dark && !p.lamp && this.light.r + this.light.g + this.light.b < 0.5;
+      this.arena.veiled = quiet && (grass || dark);
+      hud.veil(this.arena.veiled ? (grass ? 'Hidden in the grass' : 'Hidden in the dark') : null);
       m.update(dt);
       const n = this.mode === 'play' ? m.near() : null;
       hud.prompt(n?.label ?? null, this.touchMode);

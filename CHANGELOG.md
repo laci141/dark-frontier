@@ -3,6 +3,9 @@
 ## 2026-12-23
 
 ### Added
+- Mission 4, Dark Facility: underground platform, railway tunnel, signal lock, freight lift, steam corridor, nest, workshop and the reactor. Intro, ending, four audio logs, four checkpoints.
+- Suit lamp (T) for places without light. Switched off, it makes the player hard to see.
+- Mites, a swarm that light blinds; the Welder; and the Custodian, a boss on a ceiling rail that only cold steam can stop.
 - Menus: arrow keys or W and S walk through the entries, left and right change a value, Enter chooses.
 - Loading screen when changing missions; the next mission is fetched while an ending runs.
 - Public address on Cloudflare, linked in the README.
@@ -43,6 +46,7 @@
 - Subtitles have a plate, a scan labels at most eight things, weapon display shows unlimited cells.
 
 ### Fixed
+- An empty plate stayed on the screen after a spoken line had ended.
 - Automatic resolution never reacted below 4 FPS; it now adapts at any speed and can lower the graphics level.
 - The click that captures the mouse no longer fires. Without mouse capture the game is playable with the free cursor.
 - Settings no longer open with a key binding selected, and Done always stays visible.

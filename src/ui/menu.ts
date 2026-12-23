@@ -1,14 +1,15 @@
 import type { Game } from '../game/game';
 import { CHECKPOINTS } from '../game/firstContact';
 import { CHECKPOINTS2 } from '../game/lostSignal';
+import { CHECKPOINTS4 } from '../game/darkFacility';
 import { CHECKPOINTS3 } from '../game/greenShadow';
-import { LOGS, LOGS2, LOGS3 } from '../game/story';
+import { LOGS, LOGS2, LOGS3, LOGS4 } from '../game/story';
 import { ACTIONS, ACTION_LABELS, defaults, saveSettings, type Action, type Settings } from '../core/settings';
 import { $, keyName } from './hud';
 
 const MISSIONS = [
   ['First Contact', 'The ruined city. Reach the relay and find out what happened.'],
-  ['Lost Signal', 'The research station in the hills. Bring back the power and Okoye\'s records.'], ['Green Shadow', 'The overgrown quarter. Slip past the hunters and wake the second emitter.'], ['Dark Facility', 'Below ground.'], ['Last Horizon', 'The central energy station.'],
+  ['Lost Signal', 'The research station in the hills. Bring back the power and Okoye\'s records.'], ['Green Shadow', 'The overgrown quarter. Slip past the hunters and wake the second emitter.'], ['Dark Facility', 'The reactor below the city. Take a lamp.'], ['Last Horizon', 'The central energy station.'],
 ] as const;
 
 type Child = Node | string;
@@ -18,7 +19,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string,
   return e;
 }
 const button = (text: string, onclick: () => void, main = false) => el('button', { type: 'button', textContent: text, onclick, className: main ? 'main' : '' });
-const BUILT = 3, POINTS = [CHECKPOINTS, CHECKPOINTS2, CHECKPOINTS3];
+const BUILT = 4, POINTS = [CHECKPOINTS, CHECKPOINTS2, CHECKPOINTS3, CHECKPOINTS4];
 const time = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 export class Menu {
@@ -77,7 +78,7 @@ export class Menu {
   }
   private home = () => { if (this.g.mode === 'paused') this.paused(); else { $('panel').hidden = true; $('title').hidden = false; this.title(); } };
 
-  private get all() { return [LOGS, LOGS2, LOGS3][this.g.mission.number - 1]; }
+  private get all() { return [LOGS, LOGS2, LOGS3, LOGS4][this.g.mission.number - 1]; }
 
   private title() {
     const { g } = this, c = g.progress.current, items = [];
@@ -106,7 +107,7 @@ export class Menu {
       return el('button', { type: 'button', disabled: n > BUILT, onclick: () => { this.wide(); this.g.newGame(n); } }, `${n}. ${name}`, el('em', { textContent: note }), el('small', { textContent: text }));
     }));
     const items: Child[] = [el('h2', { textContent: 'Missions' }), list];
-    for (const n of [1, 2, 3]) if (p.completed.includes(n)) items.push(el('p', { textContent: `Jump to a part of ${MISSIONS[n - 1][0]}` }), el('div', { className: 'row' }, ...POINTS[n - 1].slice(1).map((c, i) => button(c.name, () => { this.wide(); this.g.jumpTo(i + 1, n); }))));
+    for (const n of [1, 2, 3, 4]) if (p.completed.includes(n)) items.push(el('p', { textContent: `Jump to a part of ${MISSIONS[n - 1][0]}` }), el('div', { className: 'row' }, ...POINTS[n - 1].slice(1).map((c, i) => button(c.name, () => { this.wide(); this.g.jumpTo(i + 1, n); }))));
     this.open(560, this.home, ...items, button('Back', this.home));
   }
 
@@ -198,7 +199,7 @@ export class Menu {
   private results() {
     const { g } = this, s = g.stats, cell = (n: string, t: string) => el('div', {}, el('b', { textContent: n }), el('span', { textContent: t }));
     const n = g.mission.number, logs = this.all;
-    this.open(520, null, el('h2', { textContent: `${MISSIONS[n - 1][0]} complete` }), el('p', { textContent: ['The door is closing. Somewhere at the research station Dr. Okoye is waiting.', 'Okoye went ahead into the overgrown quarter, to hold the door open.', 'The first people are back. The rest need power from below the city.'][n - 1] }),
+    this.open(520, null, el('h2', { textContent: `${MISSIONS[n - 1][0]} complete` }), el('p', { textContent: ['The door is closing. Somewhere at the research station Dr. Okoye is waiting.', 'Okoye went ahead into the overgrown quarter, to hold the door open.', 'The first people are back. The rest need power from below the city.', 'The reactor runs again. Everybody can come home, if the central station holds.'][n - 1] }),
       el('div', { className: 'results' }, cell(time(s.time), 'Time'), cell(String(g.mission.kills), 'Machines stopped'), cell(`${logs.filter((l) => g.progress.logs.includes(l.id)).length}/${logs.length}`, 'Logs found')),
       ...(n < BUILT ? [] : [el('p', { textContent: `Mission ${n + 1}, ${MISSIONS[n][0]}, is not built yet.` })]),
       el('div', { className: 'row' }, ...(n < BUILT ? [button(`Next: ${MISSIONS[n][0]}`, () => g.newGame(n + 1), true)] : []), button('Play again', () => g.newGame(n), n >= BUILT), button('Back to title', () => g.toTitle())));

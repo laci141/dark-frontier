@@ -11,6 +11,8 @@ export interface Place {
   roofs: Array<[number, number, number, number]>;
   /** High grass to hide in: x, z, radius. */
   cover?: Array<[number, number, number]>;
+  /** Without the lamp the player is hard to see wherever no light falls. */
+  dark?: boolean;
   /** True where footsteps ring on metal. */
   hall: (z: number, x: number) => boolean;
   /** Slow camera for the title: x, y, z, yaw, pitch. */

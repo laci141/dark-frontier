@@ -34,6 +34,9 @@ const PACKS: Pack[] = [
     cards: ['dish', 'labdoor', 'rack', 'rack-e', 'range', 'storm', 'tank'], plants: [] }),
   pack({ sheets: ['crawler', 'stalker', 'keeper', 'relay', 'bow', 'train'], tiles: ['facade', 'storefront', 'mosswall', 'forest', 'root', 'bark'],
     cards: ['dawn', 'emitter', 'emitter-e', 'glasshouse', 'jungle', 'lily', 'metro', 'slab'], plants: ['beech', 'bamboo', 'monstera', 'glowplant'] }),
+  // All below ground, so most of what the others share is not needed.
+  { sheets: ['rifle', 'pistol', 'cannon', 'rail', 'bow', 'glove', 'drone', 'scout', 'guard', 'turret', 'terminal', 'warden', 'crawler', 'overseer', 'train'], tiles: ['panels', 'concrete', 'cliff', 'labwall', 'labfloor'],
+    cards: ['entrance', 'rubble', 'range', 'storm'], plants: ['fern', 'grass'] },
 ];
 /** Phones get half-size pictures without relief: about an eighth of the video memory. */
 let light = false;

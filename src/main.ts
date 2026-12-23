@@ -19,7 +19,7 @@ async function boot() {
   look.cheap = level === 'low';
   $('load-bar').style.transform = 'scaleX(0)';
   const share = (k: number) => { $('load-bar').style.transform = `scaleX(${k})`; };
-  await loadPack(Math.min(3, Math.max(1, loadProgress().current?.mission ?? 1)), share, level === 'low');
+  await loadPack(Math.min(4, Math.max(1, loadProgress().current?.mission ?? 1)), share, level === 'low');
   text('Building the world');
   await new Promise((r) => setTimeout(r, 30));
   const game = new Game(canvas, settings);

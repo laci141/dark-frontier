@@ -17,6 +17,8 @@ export class Player {
   yaw = 0; pitch = 0;
   grounded = true;
   sprinting = false;
+  /** Suit lamp, only of use below ground. */
+  lamp = false;
   /** 0..1, how loud and how fast the player is moving. */
   pace = 0;
   stride = 0;
