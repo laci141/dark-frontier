@@ -85,7 +85,9 @@ Cloudflare Pages is connected to this GitHub repository (Git integration), like 
 
 ## License
 
-The code is under the MIT license. The pictures were generated with Google Gemini for this game; the libraries keep their own licenses.
+- **Code:** MIT, see [LICENSE](LICENSE). Use it, change it, share it.
+- **Pictures and 3D models:** all rights reserved, see [ASSETS-LICENSE.md](ASSETS-LICENSE.md). They were generated with Google Gemini for this game.
+- **Libraries:** keep their own licenses. Three.js is MIT.
 
 ## Known limits
 
