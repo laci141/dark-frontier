@@ -165,6 +165,10 @@ def hue_glow(a, kind):
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     if kind == 'cyan':
         return (np.minimum(g, b) - r > 38) & (g > 95)
+    if kind == 'red':
+        return (r - np.maximum(g, b) > 70) & (r > 120)
+    if kind == 'violet':
+        return (np.minimum(r, b) - g > 40) & (b > 120)
     if kind == 'green':
         return (g - np.maximum(r, b) > 52) & (g > 125)
     return (r - b > 75) & (r > 165)
@@ -322,9 +326,12 @@ def box_mask(mask, x0, y0, x1, y1):
 ALL = {'side', 'top', 'front', 'rear', 'under'}
 
 
-def solid(name, side, top, front, rear, length, tris, k=9, glow=None, despill=False, fit=None, step=2.4, muzzle=None, flat_front=False, slab=None):
+def solid(name, side, top, front, rear, length, tris, k=9, glow=None, despill=False, fit=None, step=2.4, muzzle=None, flat_front=False, slab=None, paint=None):
     """One rigid object from its four views; each argument is the box (x0, y0, x1, y1) of a view."""
     a, mask = load(name, despill)
+    if paint:
+        a, lit = paint(a)
+        glow = lambda _: lit
     save_sheet(name, a, mask, glow(a) if glow else np.zeros_like(mask))
     cz, cy = (side[0] + side[2]) / 2, (side[1] + side[3]) / 2
     ty = (top[1] + top[3]) / 2
@@ -561,6 +568,74 @@ def keeper():
     ], views, cz, foot, 4.5 / 306, lambda a: hue_glow(a, 'green'), [(400, 84, 420, 132), (232, 756, 284, 810)], None, points={'eye': ('body', 404, 112, 0)})
 
 
+def mite():
+    cz, foot = 521., 291.
+    views = {'side': View(cz, foot, 'z', '-y'), 'front': View(266, 972, '-x', '-y'), 'rear': View(757, 972, 'x', '-y'), 'top': View(cz, 514, 'z', '-x')}
+    trunk, limbs, P = {'side', 'front', 'rear', 'top'}, {'side', 'front', 'rear'}, (lambda **q: q)
+    ys, ls = np.array([62, 72, 92, 128, 172, 190, 204, 213], float), np.array([50, 110, 172, 206, 206, 172, 118, 50], float)
+    def shell(p):
+        l = np.interp(p[1], ys, ls)
+        return np.minimum((1 - np.sqrt((p[0] / (l * .73)) ** 2 + (p[2] / l) ** 2)) * l * .8, np.minimum(p[1] - 62, 213 - p[1]))
+    fore, leg = [(338, 172), (378, 172), (426, 194), (426, 242), (394, 240), (366, 216), (352, 262), (364, 294), (304, 294), (320, 258)], [(94, 854), (134, 854), (188, 878), (188, 924), (150, 920), (126, 902), (110, 940), (124, 976), (62, 976), (82, 928)]
+    return jointed('mite', [
+        P(name='body', pivot=(521, 150, 0), side=[(312, 78), (730, 78), (730, 230), (312, 230)], cs=0, front=[(100, 758), (430, 758), (430, 912), (100, 912)], cf=0, lathe=shell, tris=1100, views=trunk),
+        P(name='claw', parent='body', pivot=(330, 196, 54), side=[(230, 178), (334, 178), (334, 216), (230, 214)], front=[(186, 862), (246, 862), (246, 900), (186, 900)], tris=300, views=limbs, mirror=True, k=4),
+        P(name='foreleg', parent='body', pivot=(410, 214, 92), side=fore, front=leg, tris=420, views=limbs, mirror=True, k=5),
+        P(name='hindleg', parent='body', pivot=(632, 214, 92), side=[(1048 - x, y) for x, y in fore], front=leg, tris=420, views=limbs, mirror=True, k=5),
+    ], views, cz, foot, .62 / 410, lambda a: hue_glow(a, 'red'), [(180, 776, 350, 846), (350, 440, 392, 590)], None)
+
+
+def welder():
+    cz, foot, k = 515., 434., 1.027
+    views = {'side': View(cz, foot, 'z', '-y'), 'front': View(256, 1003, '-x', '-y', k, k), 'rear': View(768, 1003, 'x', '-y', k, k), 'top': View(cz, 575, 'z', '-x')}
+    trunk, limbs, P = {'side', 'front', 'rear', 'top'}, {'side', 'front', 'rear'}, (lambda **q: q)
+    upper = [(496, 76), (548, 76), (550, 150), (536, 186), (506, 186), (496, 130)]
+    return jointed('welder', [
+        P(name='pelvis', pivot=(520, 215, 0), side=[(488, 184), (550, 184), (558, 238), (530, 264), (494, 252), (484, 215)], cs=0, front=[(213, 750), (300, 750), (302, 790), (272, 817), (241, 817), (211, 790)], tris=450, views={'front', 'rear'}),
+        P(name='torso', parent='pelvis', pivot=(520, 200, 0), side=[(460, 110), (480, 86), (530, 70), (556, 66), (572, 54), (590, 62), (590, 142), (562, 154), (546, 198), (500, 198), (480, 160), (464, 146)], front=[(198, 660), (212, 612), (300, 612), (316, 660), (314, 706), (290, 736), (286, 768), (227, 768), (222, 736), (198, 706)], tris=1500, views=trunk),
+        P(name='head', parent='torso', pivot=(510, 74, 0), side=[(474, 22), (540, 22), (540, 62), (522, 82), (480, 84), (474, 60)], front=[(229, 579), (282, 579), (282, 642), (230, 642)], tris=600, views=trunk),
+        P(name='armT', parent='torso', pivot=(524, 96, 84), side=upper, cs=0, front=[(144, 638), (207, 634), (208, 682), (170, 730), (126, 730), (136, 690)], tris=500, views=limbs),
+        P(name='foreT', parent='armT', pivot=(520, 180, 112), side=[(494, 168), (532, 170), (534, 196), (502, 226), (480, 264), (446, 272), (430, 278), (364, 336), (342, 328), (390, 268), (428, 230), (468, 194)], front=[(108, 726), (168, 726), (152, 772), (122, 808), (100, 832), (54, 904), (30, 898), (58, 830), (78, 780)], tris=800, views=limbs, k=6),
+        P(name='armC', parent='torso', pivot=(524, 96, -84), side=upper, cs=0, front=[(304, 634), (367, 638), (376, 690), (388, 730), (342, 730), (304, 682)], tris=500, views=limbs),
+        P(name='foreC', parent='armC', pivot=(520, 180, -112), side=[(498, 166), (536, 170), (532, 202), (482, 238), (440, 266), (422, 250), (462, 198)], cs=0, front=[(344, 726), (394, 726), (422, 780), (454, 810), (452, 858), (388, 832), (364, 780)], tris=700, views=limbs, k=6),
+        P(name='thigh', parent='pelvis', pivot=(522, 226, 46), side=[(494, 204), (554, 204), (552, 250), (532, 302), (484, 302), (482, 250)], cs=0, front=[(184, 766), (234, 766), (232, 864), (182, 864)], tris=500, views=limbs, mirror=True),
+        P(name='shin', parent='thigh', pivot=(510, 308, 50), side=[(474, 294), (528, 290), (544, 330), (542, 410), (498, 410), (488, 340)], front=[(176, 858), (226, 858), (226, 968), (174, 968)], tris=500, views=limbs, mirror=True),
+        P(name='foot', parent='shin', pivot=(526, 404, 50), side=[(462, 412), (500, 396), (550, 394), (560, 437), (462, 437)], front=[(164, 960), (224, 960), (220, 1007), (162, 1007)], tris=350, views=limbs, mirror=True),
+    ], views, cz, foot, 2.35 / 409, lambda a: hue_glow(a, 'orange') & (a[..., 1] > 60), [(228, 658, 284, 712), (236, 600, 278, 640), (476, 44, 496, 80), (458, 110, 474, 150)], None, points={'muzzle': ('foreT', 354, 326, 206), 'furnace': ('torso', 466, 128, 0)})
+
+
+def custodian():
+    # The rail in the picture is left out, the hall has its own.
+    cz, cy = 512., 210.
+    views = {'side': View(cz, cy, 'z', '-y'), 'front': View(256, 857, '-x', '-y'), 'rear': View(768, 857, 'x', '-y'), 'top': View(cz, 514, 'z', '-x')}
+    trunk, limbs, P = {'side', 'front', 'rear'}, {'side', 'front', 'rear'}, (lambda **q: q)
+    def ball(p):
+        x, y, z = p
+        eye = np.minimum(48 - np.hypot(x, y - 3), np.minimum(z + 144, -z))
+        fins = np.minimum(np.minimum(76 - np.abs(x), 46 - np.abs(y - 5)), np.minimum(z - 40, 142 - z))
+        neck = np.minimum(40 - np.hypot(x, z), np.minimum(138 - y, y))
+        return np.maximum(np.maximum(101 - np.sqrt(x ** 2 + y ** 2 + z ** 2), eye), np.maximum(fins, neck))
+    return jointed('custodian', [
+        P(name='body', pivot=(512, 210, 0), side=[(360, 68), (662, 68), (662, 316), (360, 316)], cs=0, front=[(150, 715), (362, 715), (362, 965), (150, 965)], cf=0, lathe=ball, tris=3600, views=trunk),
+        P(name='arm', parent='body', pivot=(510, 200, 112), side=[(484, 178), (532, 176), (574, 250), (558, 272), (528, 264), (494, 216)], cs=0, front=[(102, 834), (158, 834), (158, 882), (112, 928), (72, 928), (78, 884)], tris=500, views=limbs, mirror=True),
+        P(name='fore', parent='arm', pivot=(552, 256, 160), side=[(576, 238), (578, 274), (500, 302), (446, 338), (422, 322), (450, 298), (530, 250)], front=[(70, 896), (114, 890), (122, 950), (148, 985), (110, 998), (90, 950)], tris=700, views=limbs, mirror=True, k=6),
+        P(name='claw', parent='body', pivot=(446, 262, 66), side=[(424, 238), (472, 244), (470, 282), (430, 304), (350, 294), (310, 294), (310, 256), (395, 264)], front=[(128, 893), (217, 888), (224, 932), (172, 932), (196, 996), (172, 1000), (130, 932)], tris=700, views=limbs, mirror=True, k=6),
+    ], views, cz, cy, 3.4 / 202, lambda a: hue_glow(a, 'violet'), [(150, 750, 362, 960), (364, 170, 380, 240), (410, 110, 610, 310)], None, step=2.4, points={'eye': ('body', 366, 206, 0)})
+
+
+def paint_desk(a):
+    """Something violet to look at on the three screens, in the front and in the top view."""
+    im = Image.fromarray(a.astype(np.uint8)); d = ImageDraw.Draw(im); lit = Image.new('1', im.size); m = ImageDraw.Draw(lit); rng = np.random.default_rng(9)
+    for x0, y0, x1, y1 in [(106, 760, 170, 805), (234, 758, 298, 804), (364, 760, 428, 805)]:
+        d.rectangle((x0, y0, x1, y1), fill=(34, 18, 62)); m.rectangle((x0, y0, x1, y1), fill=1)
+        for k in range(4):
+            d.line((x0 + 3, y0 + 9 + k * 9, x1 - 3, y0 + 9 + k * 9), fill=(74, 48, 120))
+        d.line([(x0 + 3 + k * 4, y1 - 8 - float(rng.random()) * 26) for k in range(15)], fill=(214, 186, 255), width=2)
+    for q in [[(512, 374), (546, 367), (574, 429), (539, 439)], [(545, 487), (576, 487), (576, 549), (545, 549)], [(539, 601), (571, 610), (545, 667), (513, 658)]]:
+        d.polygon(q, fill=(60, 34, 108)); m.polygon(q, fill=1)
+    return np.asarray(im).astype(np.float32), np.asarray(lit)
+
+
 def glove():
     # A right hand, palm down, fingers forward. The front picture is not to scale and only lends its texture.
     a, mask = load('glove')
@@ -581,6 +656,9 @@ JOBS = {
     'pistol': lambda: solid('pistol', (222, 55, 802, 412), (222, 452, 802, 573), (218, 628, 333, 985), (690, 628, 806, 985), .34, 4200, glow=cyan, muzzle={'muzzle': (222, 150)}),
     'rail': lambda: solid('rail', (52, 75, 972, 347), (52, 466, 972, 563), (212, 676, 300, 970), (724, 676, 812, 970), 1.18, 6000, k=6, glow=violet, muzzle={'muzzle': (52, 189)}),
     'cannon': lambda: solid('cannon', (221, 42, 804, 323), (232, 364, 804, 664), (120, 702, 441, 987), (582, 702, 904, 987), .62, 5200, k=34, glow=amber, muzzle={'muzzle': (236, 180)}),
+    'mite': mite, 'welder': welder, 'custodian': custodian,
+    'valve': lambda: solid('valve', (350, 20, 668, 388), (350, 430, 668, 600), (186, 635, 380, 1002), (643, 635, 838, 1002), 1.2, 4200, k=5, step=2),
+    'desk': lambda: solid('desk', (395, 38, 628, 294), (412, 322, 622, 718), (36, 744, 492, 986), (532, 744, 988, 986), 1.15, 3600, k=6, step=2, paint=paint_desk),
     'stalker': stalker, 'keeper': keeper,
     'relay': lambda: solid('relay', (262, 28, 696, 340), (266, 360, 664, 732), (42, 684, 474, 998), (546, 684, 986, 998), 2.0, 5000, k=4, step=2, glow=lambda a: hue_glow(a, 'green')),
     'bow': lambda: solid('bow', (120, 42, 904, 366), (120, 358, 904, 666), (68, 682, 470, 988), (555, 682, 956, 988), .74, 7000, k=4, step=2, slab=(30, 11), glow=lambda a: hue_glow(a, 'green'), muzzle={'muzzle': (120, 172)}),

@@ -140,7 +140,7 @@ export function baked<T extends Surface>(m: T, extra?: (s: Shader) => void): T {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vLight.rgb;${SCAN_GLSL}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.indirectDiffuse *= vLight.a; reflectedLight.indirectSpecular *= vLight.a * vLight.a;
-        reflectedLight.directDiffuse *= smoothstep(0., .5, vLight.a + SHADED); reflectedLight.directSpecular *= smoothstep(0., .5, vLight.a + SHADED);
+        ${mood.deep ? '// No sun below ground, and the suit lamp must not be dimmed.' : 'reflectedLight.directDiffuse *= smoothstep(0., .5, vLight.a + SHADED); reflectedLight.directSpecular *= smoothstep(0., .5, vLight.a + SHADED);'}
         // after light`)
       .replace('#include <common>', '#include <common>\n#ifdef USE_SHADOWMAP\n#define SHADED .5\n#else\n#define SHADED 0.\n#endif');
     extra?.(s);

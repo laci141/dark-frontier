@@ -1,21 +1,20 @@
 import * as THREE from 'three';
 import { clamp, damp } from '../core/math';
 import type { Arena, Zone } from './enemy';
-import { hexapod } from './crawler';
 import { Ground } from './ground';
 
 /** Small and never alone. Its eyes are made for the dark: the suit lamp blinds it. */
 export class Mite extends Ground {
   readonly name = 'Mite';
   readonly middle = 0.22;
-  readonly zones: Zone[] = [{ node: 'body', at: [0, 0, 0], r: 0.52, factor: 1, kind: 'body' }];
+  readonly zones: Zone[] = [{ node: 'body', at: [0, 0, 0], r: 0.26, factor: 1, kind: 'body' }];
   private plan = 0; private bite = 0.4; private hips: number;
   /** 0..1, how much light it has in its eyes. */
   dazzle = 0;
   constructor(a: Arena, x: number, z: number, route: Array<{ x: number; z: number }> = []) {
-    super(a, 'crawler', 15, 0.44, 15);
+    super(a, 'mite', 15, 1, 15);
     this.pos.set(x, 0, z); this.route = route; this.bulk = 0.3; this.yaw = Math.random() * 6.28; this.hips = this.rig.nodes.body.position.y;
-    this.tint.setRGB(0.3, 0.3, 0.34); this.material.emissive.setRGB(1.6, 0.2, 0.15); this.plan = Math.random() * 0.4;
+    this.plan = Math.random() * 0.4;
   }
   protected override onAlarm() { this.plan = 0; }
 
@@ -42,8 +41,12 @@ export class Mite extends Ground {
     const sees = this.sees; this.sees = false; this.follow(dt, top, 0.26, 11); this.sees = sees;
     const n = this.rig.nodes, k = clamp(this.speed / 2, 0, 1);
     this.gait += dt * (this.speed > 0.15 ? 8 + this.speed * 5 : 0);
-    hexapod(n, this.gait, k, this.dazzle * 0.5 + (this.mood === 'stunned' ? 1 : 0));
-    n.body.position.y = this.hips - this.dazzle * 0.08; n.body.rotation.z = this.dazzle * Math.sin(this.a.time * 38 + this.pos.x) * 0.06;
-    n.arm.rotation.x = -0.4;
+    const sink = this.dazzle * 0.5 + (this.mood === 'stunned' ? 1 : 0);
+    for (const [name, sign, a, b] of [['foreleg', 1, 0, Math.PI], ['hindleg', -1, Math.PI, 0]] as const) for (const [q, ph, out] of [['L', a, 1], ['R', b, -1]] as const) {
+      const leg = n[name + q].rotation, up = Math.max(0, Math.cos(this.gait + ph)) * k;
+      leg.y = Math.sin(this.gait + ph) * 0.4 * k * out; leg.x = sign * (up * 0.35 + sink * 0.3); leg.z = -out * (up * 0.3 + sink * 0.25);
+    }
+    for (const q of ['L', 'R'] as const) n[`claw${q}`].rotation.y = (q === 'L' ? 1 : -1) * (0.12 + Math.sin(this.a.time * (this.mood === 'attack' ? 16 : 3) + this.pos.z) * 0.12);
+    n.body.position.y = this.hips - this.dazzle * 0.05; n.body.rotation.z = this.dazzle * Math.sin(this.a.time * 38 + this.pos.x) * 0.06;
   }
 }

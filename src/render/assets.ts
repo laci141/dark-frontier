@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 export interface PartData { name: string; parent: string | null; at: [number, number, number]; mirror?: boolean; /** Copies around the vertical axis of the parent. */ ring?: number; reach: number; pos: string; nor: string; uv: string; index: string; count: number; tris: number }
 export interface ModelData { sheet: string | null; parts: PartData[]; points: Record<string, [number, number, number]> }
-export type ModelName = 'rifle' | 'pistol' | 'cannon' | 'rail' | 'glove' | 'drone' | 'scout' | 'guard' | 'turret' | 'warden' | 'terminal' | 'car' | 'crawler' | 'overseer' | 'generator' | 'bench' | 'stalker' | 'keeper' | 'relay' | 'bow' | 'train';
+export type ModelName = 'rifle' | 'pistol' | 'cannon' | 'rail' | 'glove' | 'drone' | 'scout' | 'guard' | 'turret' | 'warden' | 'terminal' | 'car' | 'crawler' | 'overseer' | 'generator' | 'bench' | 'stalker' | 'keeper' | 'relay' | 'bow' | 'train' | 'mite' | 'welder' | 'custodian' | 'valve' | 'desk';
 
 export const PLANT_FILES = ['beech', 'pine', 'bamboo', 'bush', 'azalea', 'fern', 'pampas', 'grass', 'monstera', 'glowplant'] as const;
 
@@ -12,10 +12,10 @@ const models = {} as Record<ModelName, ModelData>;
 declare const __BUILD__: string;
 export const assetUrl = (name: string) => new URL(`assets/${name}${__BUILD__ ? `?v=${__BUILD__}` : ''}`, document.baseURI).href;
 
-const TILES = ['facade', 'balcony', 'glass', 'panels', 'asphalt', 'concrete', 'deck', 'ground', 'cliff', 'storefront', 'labwall', 'labfloor', 'labceil', 'pipes', 'mosswall', 'forest', 'root', 'bark'];
+const TILES = ['facade', 'balcony', 'glass', 'panels', 'asphalt', 'concrete', 'deck', 'ground', 'cliff', 'storefront', 'labwall', 'labfloor', 'labceil', 'pipes', 'mosswall', 'forest', 'root', 'bark', 'tiles', 'tunnelwall', 'gravel', 'terrazzo', 'dots', 'reactorwall'];
 const ROUGH = ['facade', 'balcony', 'glass', 'panels'];
 /** Cut-out pictures that come with a relief. */
-const RELIEF = ['ivy', 'bridge', 'slab', 'rubble', 'entrance', 'labdoor'];
+const RELIEF = ['ivy', 'bridge', 'slab', 'rubble', 'entrance', 'labdoor', 'blastdoor'];
 
 interface Pack { sheets: ModelName[]; tiles: string[]; cards: string[]; plants: Array<(typeof PLANT_FILES)[number]> }
 /** Used by every mission. */
@@ -35,8 +35,8 @@ const PACKS: Pack[] = [
   pack({ sheets: ['crawler', 'stalker', 'keeper', 'relay', 'bow', 'train'], tiles: ['facade', 'storefront', 'mosswall', 'forest', 'root', 'bark'],
     cards: ['dawn', 'emitter', 'emitter-e', 'glasshouse', 'jungle', 'lily', 'metro', 'slab'], plants: ['beech', 'bamboo', 'monstera', 'glowplant'] }),
   // All below ground, so most of what the others share is not needed.
-  { sheets: ['rifle', 'pistol', 'cannon', 'rail', 'bow', 'glove', 'drone', 'scout', 'guard', 'turret', 'terminal', 'warden', 'crawler', 'overseer', 'train'], tiles: ['panels', 'concrete', 'cliff', 'labwall', 'labfloor'],
-    cards: ['entrance', 'rubble', 'range', 'storm'], plants: ['fern', 'grass'] },
+  { sheets: ['rifle', 'pistol', 'cannon', 'rail', 'bow', 'glove', 'drone', 'scout', 'guard', 'turret', 'terminal', 'mite', 'welder', 'custodian', 'valve', 'desk', 'train'], tiles: ['panels', 'concrete', 'cliff', 'tiles', 'tunnelwall', 'gravel', 'terrazzo', 'dots', 'reactorwall'],
+    cards: ['entrance', 'blastdoor', 'liftwall', 'core', 'rubble', 'range', 'storm'], plants: ['fern', 'grass'] },
 ];
 /** Phones get half-size pictures without relief: about an eighth of the video memory. */
 let light = false;

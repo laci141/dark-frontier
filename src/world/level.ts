@@ -22,15 +22,20 @@ const SKINS: Record<Skin, { wide: number; floors: number; bays: number }> = { fa
 type Side = 'n' | 's' | 'e' | 'w';
 export interface RoomSpec { x0: number; z0: number; x1: number; z1: number; h: number; wall?: string; floor?: string; ceil?: string; tint?: V; tile?: number; open?: Array<{ side: Side; at: number; w: number; h: number }> }
 
+export type DoorSkin = 'entrance' | 'labdoor' | 'blastdoor';
 export class Door {
   readonly box: Box; private leaves: THREE.Mesh[]; private share: number; target: number;
-  constructor(level: Level, relief: boolean, private x: number, private z: number, private w: number, h: number, private across: 'x' | 'z', open: boolean, lab: boolean) {
-    const skin = lab ? 'labdoor' : 'entrance', m = moving(surface({ map: texture(skin), normalMap: relief ? texture(`${skin}-n`) : null, roughness: lab ? 0.45 : 0.6, metalness: lab ? 0.1 : 0.4 }));
-    // The laboratory door is taller than its openings: it loses a strip at the top and the bottom instead of being squeezed.
-    const share = Math.min(1, (w / h) ** -1 * 0.76 * 1.12), low = (1 - share) * 0.45;
-    this.leaves = [[381, 619.5], [619.5, 858]].map(([a, b]) => {
+  constructor(level: Level, relief: boolean, private x: number, private z: number, private w: number, h: number, private across: 'x' | 'z', open: boolean, skin: DoorSkin) {
+    const whole = skin !== 'entrance', heavy = skin === 'blastdoor', m = moving(surface({ map: texture(skin), normalMap: relief ? texture(`${skin}-n`) : null, roughness: skin === 'labdoor' ? 0.45 : 0.6, metalness: skin === 'labdoor' ? 0.1 : 0.4 }));
+    // The pictures are taller than the openings: they lose a strip at the top and the bottom instead of being squeezed.
+    const share = Math.min(1, (h / w) * (heavy ? 1.24 : 0.85)), low = (1 - share) * (heavy ? 0 : 0.45);
+    this.leaves = [381, 619.5].map((a) => {
       const g = new THREE.BoxGeometry(w / 2, h, 0.22), uv = g.attributes.uv;
-      for (let i = 0; i < uv.count; i++) if (lab) uv.setXY(i, (uv.getX(i) + (a > 500 ? 1 : 0)) / 2, low + share * uv.getY(i)); else uv.setXY(i, (a + (b - a) * uv.getX(i)) / 1239, 1 - (200 + 360 * (1 - uv.getY(i))) / 568);
+      for (let i = 0; i < uv.count; i++) {
+        // From behind (the last face of the box) the leaves stand the other way round, so each shows the other half.
+        const right = (a > 500) !== (i >= 20), [p, q] = right ? [619.5, 858] : [381, 619.5];
+        if (whole) uv.setXY(i, (uv.getX(i) + (right ? 1 : 0)) / 2, low + share * uv.getY(i)); else uv.setXY(i, (p + (q - p) * uv.getX(i)) / 1239, 1 - (200 + 360 * (1 - uv.getY(i))) / 568);
+      }
       const leaf = new THREE.Mesh(g, m);
       leaf.position.y = h / 2; leaf.rotation.y = across === 'x' ? 0 : Math.PI / 2; leaf.castShadow = leaf.receiveShadow = true;
       level.group.add(leaf);
@@ -236,7 +241,7 @@ export class Level {
   }
 
   /** Sliding door of two leaves across a doorway. */
-  door(x: number, z: number, w: number, h: number, across: 'x' | 'z', lab = false): Door { return new Door(this, this.detail.reliefMaps, x, z, w, h, across, false, lab); }
+  door(x: number, z: number, w: number, h: number, across: 'x' | 'z', skin: DoorSkin = 'entrance'): Door { return new Door(this, this.detail.reliefMaps, x, z, w, h, across, false, skin); }
 
   dispose() { disposeTree(this.group); }
 
@@ -466,7 +471,8 @@ export class Level {
       labceil: () => mat({ roughness: 0.85 }, 'labceil'), pipes: () => mat({ roughness: 0.62, metalness: 0.35 }, 'pipes'),
       dish: () => mat({ map: texture('dish'), roughness: 0.8, alphaTest: 0.4, side: THREE.DoubleSide }),
       glowMain: () => this.mainGlow, rock: () => mat({ roughness: 0.97 }, 'cliff'), floor: () => this.floorMaterial(),
-      glowGreen: () => glow(GREEN, 2.6), glowViolet: () => glow(VIOLET, 3), bark: () => mat({ roughness: 0.96 }, 'bark'), root: () => mat({ roughness: 0.96 }, 'root'), mosswall: () => mat({ roughness: 0.95 }, 'mosswall'),
+      glowGreen: () => glow(GREEN, 2.6), glowViolet: () => glow(VIOLET, 3), tiles: () => mat({ roughness: 0.5, metalness: 0.02 }, 'tiles'), tunnelwall: () => mat({ roughness: 0.93 }, 'tunnelwall'), gravel: () => mat({ roughness: 0.97 }, 'gravel'), terrazzo: () => mat({ roughness: 0.6 }, 'terrazzo'), dots: () => mat({ roughness: 0.6 }, 'dots'),
+      reactorwall: () => mat({ roughness: 0.55, metalness: 0.35 }, 'reactorwall'), liftwall: () => mat({ map: texture('liftwall'), roughness: 0.7, metalness: 0.2, alphaTest: 0.35, side: THREE.DoubleSide }), bark: () => mat({ roughness: 0.96 }, 'bark'), root: () => mat({ roughness: 0.96 }, 'root'), mosswall: () => mat({ roughness: 0.95 }, 'mosswall'),
       metro: () => mat({ map: texture('metro'), roughness: 0.9, alphaTest: 0.4, side: THREE.DoubleSide }), glasshouse: () => mat({ map: texture('glasshouse'), roughness: 0.4, alphaTest: 0.4, side: THREE.DoubleSide }), lily: () => mat({ map: texture('lily'), roughness: 0.55, alphaTest: 0.45, side: THREE.DoubleSide }),
       emitter: () => mat({ map: texture('emitter'), emissiveMap: texture('emitter-e'), emissive: 0xffffff, emissiveIntensity: 3, roughness: 0.6, alphaTest: 0.4, side: THREE.DoubleSide }), water: () => this.waterMaterial(),
       pane: () => mat({ color: 0x9fc6b4, transparent: true, opacity: 0.17, roughness: 0.08, depthWrite: false }),

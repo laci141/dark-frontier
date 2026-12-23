@@ -172,8 +172,8 @@ export function buildStation(detail: Detail, solid: Colliders): Station {
   B.lamp(0, 3.6, -132, CYAN, 3, 12);
 
   const doors = {
-    main: L.door(0, -44.3, 6.9, 5.2, 'x'), side: L.door(-27, -44.25, 2.4, 2.8, 'x'), hall: L.door(-15.25, -72, 4, 3.6, 'z', true),
-    server: L.door(15.25, -62, 3.2, 3.1, 'z', true), cold: L.door(15.25, -84, 3.2, 3.1, 'z', true), lab: L.door(0, -94.25, 4, 3.5, 'x', true),
+    main: L.door(0, -44.3, 6.9, 5.2, 'x'), side: L.door(-27, -44.25, 2.4, 2.8, 'x'), hall: L.door(-15.25, -72, 4, 3.6, 'z', 'labdoor'),
+    server: L.door(15.25, -62, 3.2, 3.1, 'z', 'labdoor'), cold: L.door(15.25, -84, 3.2, 3.1, 'z', 'labdoor'), lab: L.door(0, -94.25, 4, 3.5, 'x', 'labdoor'),
   };
   for (const [x, z, w, d, h] of [[-90, -60, 30, 30, 40], [92, -90, 30, 30, 52]]) B.box('rock', x, h / 2, z, w, h, d, { tile: 12, color: [0.5, 0.52, 0.56] });
   L.finish();

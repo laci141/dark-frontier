@@ -134,7 +134,7 @@ export const LINES4 = {
   okoye: { who: 'Dr. Hana Okoye', text: 'Is somebody there? This is Okoye. I am locked in the control room with Emil Brandt. The Custodian will not let us near the reactor.' },
   rods: { who: 'Dr. Hana Okoye', text: 'The blast door needs two control rods. One is in the workshop, the other one was dragged off into the nest.' },
   steam: { who: 'Ilya', text: 'Steam! Wait until the jet stops, then run.' },
-  welder: { who: 'Ilya', text: 'A Welder. Do not get close to its torch. The oven on its back is open!' },
+  welder: { who: 'Ilya', text: 'A Welder. Do not get close to its torch. Aim for the furnace window in its chest!' },
   rod1: { who: 'Dr. Hana Okoye', text: 'I can see it on my board. One rod. One more, please.' },
   rod2: { who: 'Dr. Hana Okoye', text: 'That is both of them. The socket is right next to the blast door.' },
   brandt: { who: 'Emil Brandt', text: 'Listen, I built this machine. Its armour takes everything, except cold. There are four coolant vents under its rail.' },

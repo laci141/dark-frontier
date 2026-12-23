@@ -119,8 +119,29 @@ tank = cutout(a, 'tank', (200, 106, 556, 1256))
 solid = tank[..., 3] > 128
 print('tank half widths', [(y, int(solid[y].sum() / 2)) for y in range(4, 1150, 38)])
 
-for name, x, y, s in (('mara', 200, 20, 640), ('marek', 210, 10, 640), ('okoye', 200, 40, 640), ('ilya', 220, 30, 640)):
+for name, x, y, s in (('mara', 200, 20, 640), ('marek', 210, 10, 640), ('okoye', 200, 40, 640), ('ilya', 220, 30, 640), ('rhea', 200, 40, 640), ('brandt', 210, 40, 640)):
     Image.open(SRC / f'{name}.jpg').convert('RGB').crop((x, y, x + s, y + s)).resize((192, 192), 1).save(OUT / f'face-{name}.webp', quality=84, method=6)
+
+a = np.asarray(Image.open(SRC / 'terrazzo.jpg').convert('RGB')).astype(np.float32)
+dots = np.asarray(Image.fromarray(a[343:408].astype(np.uint8)).resize((1024, 64), 3)).astype(np.float32)
+save(dots, 'dots', 82); save(normal_map(dots, 3.), 'dots-n', 78)
+a[340:412] = a[512:584]  # the warning strip runs along the edge only
+save(a, 'terrazzo', 80); save(wrap_normal(a, 2.), 'terrazzo-n', 78)
+for name, gain in (('tiles', 1.), ('tunnelwall', 1.05), ('gravel', 1.25), ('reactorwall', 1.7)):
+    a = np.clip(np.asarray(Image.open(SRC / f'{name}.jpg').convert('RGB')).astype(np.float32) * gain, 0, 255)
+    save(a, name, 80); save(wrap_normal(a, 2.6), f'{name}-n', 78)
+
+a = np.asarray(Image.open(SRC / 'blastdoor.jpg').convert('RGB')).astype(np.float32)[108:946, 160:865]
+a = np.asarray(Image.fromarray(a.astype(np.uint8)).resize((768, 912), 3)).astype(np.float32)
+save(a, 'blastdoor', 84); save(normal_map(a, 2.6), 'blastdoor-n', 78)
+a, _ = load('liftwall')
+cutout(a, 'liftwall', (28, 22, 1318, 734))
+
+# Reactor core: only the caps.
+a, _ = load('core')
+c = cutout(a, 'core', (149, 100, 607, 1310))
+c[238:910, :, 3] = 0  # the game builds glass, bars and rings itself
+save(c, 'core', 86)
 
 for name in ('mosswall', 'forest'):
     a = np.asarray(Image.open(SRC / f'{name}.jpg').convert('RGB')).astype(np.float32)

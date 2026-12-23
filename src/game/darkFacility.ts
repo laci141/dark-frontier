@@ -8,6 +8,8 @@ import { Mite } from '../enemies/mite';
 import { Scout } from '../enemies/scout';
 import { Turret } from '../enemies/turret';
 import { Welder } from '../enemies/welder';
+import { texture } from '../render/assets';
+import { buildRig, sheetMaterial } from '../render/models';
 import type { WeaponName } from '../player/weapon';
 import { CYAN, GREEN, ORANGE, VIOLET, moving, surface, type Surface } from '../render/look';
 import type { Marker } from '../ui/hud';
@@ -37,13 +39,13 @@ export class DarkFacility extends Mission {
   private jets: Array<{ z: number; mesh: THREE.Mesh; phase: number }> = []; private jetWait = 0;
   /** Control rods already picked up; kept over a death and in the save. */
   private found = new Set<number>(); private rodMeshes: THREE.Object3D[] = []; private sockets: Surface[] = [];
-  private plasma: THREE.Mesh[] = []; private rings: THREE.Mesh[] = []; private console = new Terminal(PLACES4.console.x, 0, PLACES4.console.z); private button = new Terminal(PLACES4.button.x, 0, PLACES4.button.z, -Math.PI / 2);
+  private plasma: THREE.Mesh[] = []; private console = new Terminal(PLACES4.console.x, 0, PLACES4.console.z); private button = new Terminal(PLACES4.button.x, 0, PLACES4.button.z, -Math.PI / 2);
   private vents: Array<{ lamp: Surface; wait: number; blow: number }> = [];
   boss: Custodian | null = null; private reached = 1; private left = Infinity;
 
   constructor(g: Game, private f: Facility) {
     super(g);
-    const solid = f.level.solid, metal = moving(surface({ color: 0x4d555b, roughness: 0.45, metalness: 0.6 })), black = moving(surface({ color: 0x1b1d22, roughness: 0.4, metalness: 0.4 })), red = moving(surface({ color: 0x9c2a1c, roughness: 0.5, metalness: 0.2 }));
+    const solid = f.level.solid, metal = moving(surface({ color: 0x4d555b, roughness: 0.45, metalness: 0.6 })), black = moving(surface({ color: 0x1b1d22, roughness: 0.4, metalness: 0.4 }));
     const add = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, parent: THREE.Object3D = this.props) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent.add(o); return o; };
     const lamp = (c: THREE.Color, k = 0.4) => moving(surface({ color: 0x0a0a0a, emissive: c, emissiveIntensity: k }));
 
@@ -92,14 +94,21 @@ export class DarkFacility extends Mission {
         #include <colorspace_fragment>
       }`,
     });
-    for (const r of [2.9, 1.7]) { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 10.8, 36, 1, true), glow); o.position.set(x, 6.8, z); this.props.add(o); this.plasma.push(o); }
-    for (const y of [3.2, 6.8, 10.4]) this.rings.push(add(new THREE.TorusGeometry(3.5, 0.26, 10, 48).rotateX(Math.PI / 2), black, x, y, z));
-    for (const r of this.rings) for (let k = 0; k < 8; k++) add(new THREE.BoxGeometry(0.7, 0.62, 0.5), metal, Math.cos(k * 0.7854) * 3.5, 0, Math.sin(k * 0.7854) * 3.5, r);
+    for (const r of [2.3, 1.3]) { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 8.4, 36, 1, true), glow); o.position.set(x, 6.7, z); this.props.add(o); this.plasma.push(o); }
+    // Caps from the photo, laid round their own outline: height and half width in pixels.
+    const H = 1210, tall = 13.4 / H, wide = tall * 1.32, half = 229, outline = [[1200, 226], [1006, 226], [985, 192], [912, 180], [905, 172], [240, 172], [232, 194], [172, 210], [104, 210], [66, 176], [22, 120], [0, 116]];
+    const shellGeo = new THREE.LatheGeometry(outline.map(([y, r]) => new THREE.Vector2(r * wide, (H - y) * tall)), 40), sp = shellGeo.attributes.position, su = shellGeo.attributes.uv;
+    for (let k = 0; k < sp.count; k++) su.setXY(k, 0.5 + sp.getX(k) / wide / (half * 2), sp.getY(k) / 13.4);
+    add(shellGeo, moving(surface({ map: texture('core'), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.5, metalness: 0.4 })), x, 0, z);
+    const iron = moving(surface({ color: 0x23252b, roughness: 0.42, metalness: 0.6 })), cage = 172 * wide;
+    for (const row of [397, 573, 747]) { add(new THREE.CylinderGeometry(cage + 0.12, cage + 0.12, 0.42, 40, 1, true), iron, x, (H - row) * tall, z); for (const e of [-0.22, 0.22]) add(new THREE.TorusGeometry(cage + 0.1, 0.06, 8, 44).rotateX(Math.PI / 2), iron, x, (H - row) * tall + e, z); }
+    for (let k = 0; k < 8; k++) { const a = (k / 8) * 6.283 + 0.39, o = add(new THREE.BoxGeometry(0.2, 7.7, 0.26), iron, x + Math.sin(a) * (cage + 0.16), 7.05, z + Math.cos(a) * (cage + 0.16)); o.rotation.y = a; }
     // Coolant vents.
     for (const p of PLACES4.vents) {
       const m = lamp(GREEN, 2.6); solid.add(p.x, 0.6, p.z, 1.3, 1.2, 1.3);
-      add(new THREE.CylinderGeometry(0.5, 0.62, 1.1, 20), metal, p.x, 0.55, p.z); add(new THREE.CylinderGeometry(0.36, 0.44, 0.5, 20, 1, true), black, p.x, 1.3, p.z); const w = add(new THREE.TorusGeometry(0.34, 0.05, 8, 26), red, p.x + Math.sign(p.x) * 0.66, 0.8, p.z); w.rotation.y = Math.PI / 2;
-      add(new THREE.TorusGeometry(0.58, 0.06, 8, 30).rotateX(Math.PI / 2), m, p.x, 1.12, p.z); this.vents.push({ lamp: m, wait: 0, blow: 0 });
+      // The hand wheel points away from the core, to where the player stands.
+      const o = buildRig('valve', moving(sheetMaterial('valve', { roughness: 0.55, metalness: 0.35, emissiveIntensity: 0 }))).root; o.position.set(p.x, 0.7, p.z); o.rotation.y = Math.atan2(-(p.x - x), -(p.z - z)); this.props.add(o);
+      add(new THREE.TorusGeometry(0.82, 0.05, 8, 34).rotateX(Math.PI / 2), m, p.x, 0.07, p.z); this.vents.push({ lamp: m, wait: 0, blow: 0 });
     }
     this.props.add(this.console.root); solid.add(PLACES4.console.x, 0.9, PLACES4.console.z, 1.1, 1.8, 0.9);
   }
@@ -276,7 +285,6 @@ export class DarkFacility extends Mission {
       k.wait = Math.max(0, k.wait - dt); k.blow = Math.max(0, k.blow - dt); k.lamp.emissive.copy(k.wait > 0 ? ORANGE : GREEN); k.lamp.emissiveIntensity = k.wait > 0 ? 0.7 : 2.4 + Math.sin(this.clock * 5) * 0.6;
       if (k.blow > 0 && Math.random() < dt * 60) { const q = PLACES4.vents[i]; g.particles.puff(v(q.x + (Math.random() - 0.5) * 0.4, 1.6 + Math.random() * 3.4, q.z + (Math.random() - 0.5) * 0.4), 2, 1.1, 0.85, 3.4); }
     });
-    this.rings.forEach((r, i) => { r.rotation.y += dt * (0.3 + 0.2 * i) * (i % 2 ? -1 : 1); });
     this.button.draw(this.stage === 'lift' ? ['FREIGHT LIFT', 'READY'] : this.stage === 'ride' ? ['FREIGHT LIFT', 'GOING DOWN'] : ['FREIGHT LIFT', 'LOCKED'], this.stage === 'ride' ? clamp(this.ride / RIDE, 0, 1) : -1, '#d9c8ff');
     this.console.draw(this.stage === 'finish' || this.stage === 'over' ? ['CONTROL ROOM', 'CALL WAITING'] : ['CONTROL ROOM', 'NO CONNECTION'], this.stage === 'finish' ? 1 : -1, '#d9c8ff');
     if (this.boss?.alive) this.left = this.boss.health;

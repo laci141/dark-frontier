@@ -65,8 +65,8 @@ export class Batch {
     const shift = (Math.abs(x * 0.37 + z * 0.73) % 1);
     const face = (id: string, a: V, b: V, c: V, d: V, w: number, h: number) => {
       if (skip.includes(id)) return;
-      // Laboratory walls have a band at hand height, so their picture starts at the floor.
-      const up = material === 'labwall' ? (y - hy) / tile : shift;
+      // Walls with bands or cables keep them level: their picture starts at the floor.
+      const up = /^(labwall|tiles|tunnelwall)$/.test(material) ? (y - hy) / tile : shift;
       this.quad(material, at(...a), at(...b), at(...c), at(...d), [shift, up, shift + w / tile, up + h / tile], color, cuts);
     };
     const X = hx - k, Y = hy - k, Z = hz - k;

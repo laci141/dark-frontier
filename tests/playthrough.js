@@ -76,7 +76,7 @@ window.autoplay = (seconds, { god = false, quiet = 0 } = {}) => {
       let goal = target();
       inp.held.delete('fire');
       if (foe) {
-        const warden = foe.name === 'Warden', d = foe.pos.distanceTo(p.pos), c = foe === custodian ? custodian.rig.nodes.body.localToWorld(foe.center().set(0, 0.12, -2.35)) : foe === keeper ? keeper.rig.nodes.body.localToWorld(foe.center().set(0, 1, -1.55)) : foe === boss ? boss.rig.nodes.body.localToWorld(foe.center().set(0, 0.12, -2.35)) : foe.center();
+        const warden = foe.name === 'Warden', d = foe.pos.distanceTo(p.pos), c = foe === custodian ? custodian.rig.nodes.body.localToWorld(foe.center().set(0, 0.06, -2.3)) : foe === keeper ? keeper.rig.nodes.body.localToWorld(foe.center().set(0, 1, -1.55)) : foe === boss ? boss.rig.nodes.body.localToWorld(foe.center().set(0, 0.12, -2.35)) : foe.center();
         if (warden && foe.venting) {
           const core = foe.rig.nodes.core.getWorldPosition(foe.pos.clone());
           const bx = foe.pos.x + Math.sin(foe.yaw) * 7, bz = foe.pos.z + Math.cos(foe.yaw) * 7;

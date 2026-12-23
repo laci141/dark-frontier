@@ -12,7 +12,7 @@ export const keyName = (code: string) => code.replace(/^Key|^Digit/, '').replace
 
 /** Writes to the page only when a value really changed. */
 /** Portraits of the people who speak. */
-export const FACES: Record<string, string> = { Ilya: 'ilya', 'Dr. Hana Okoye': 'okoye', 'Mara Venn': 'mara', 'Marek Venn': 'marek' };
+export const FACES: Record<string, string> = { Ilya: 'ilya', 'Dr. Hana Okoye': 'okoye', 'Mara Venn': 'mara', 'Marek Venn': 'marek', 'Rhea Solberg': 'rhea', 'Emil Brandt': 'brandt' };
 
 export class Hud {
   private last = new Map<string, string | number | boolean>();
