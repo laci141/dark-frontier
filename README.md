@@ -1,0 +1,96 @@
+# Project: Dark Frontier
+
+A first-person sci-fi shooter that runs in the browser, on PC and Android. One code base, no install.
+Missions 1, *First Contact*, 2, *Lost Signal*, and 3, *Green Shadow*, are complete. Missions 4 and 5 are listed in the menu but not built yet.
+
+## Run it
+
+Needs Node.js 20 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+Open the address it prints. For the finished build:
+
+```bash
+npm run build
+npm run preview
+```
+
+`npm run build` checks the types and writes the deployable site to `dist/`. Any static web host can serve that folder.
+
+## Controls
+
+| Input | Action |
+|---|---|
+| W A S D, mouse | Move, look |
+| Left / right mouse button | Fire / aim |
+| 1 to 5, wheel, X | Choose weapon |
+| R | Recharge weapon |
+| Shift, Space | Sprint, jump |
+| E | Interact, switch off an unaware machine |
+| Q / C / F | Scanner / energy shield / camouflage |
+| Tab, M | Journal, sound on or off |
+| Esc or P | Pause |
+
+All keys except 1 to 5 and Esc can be changed in Settings. Phones and tablets get a joystick, a look area and buttons.
+
+## Folders
+
+| Path | Content |
+|---|---|
+| `src/core` | input, settings, saving, maths |
+| `src/render` | renderer, light and fog, sky, plants, particles, models |
+| `src/world` | collision, pathfinding, building kit, the city, the station and the overgrown quarter |
+| `src/player` | movement, suit, weapons |
+| `src/enemies` | drone, strider, guard, turret, crawler, Warden, Overseer, stalker, Groundskeeper |
+| `src/game` | mission script, story texts, effects, main loop |
+| `src/audio` | synthesized sound and music |
+| `src/ui` | HUD, menus, touch controls, styles |
+| `tools` | turns the source pictures into models and textures (Python) |
+| `tests` | unit tests and an automatic player |
+
+## Pictures to models
+
+`tools/source` holds the original pictures. Four-view sheets become 3D models: the outlines carve the shape, then the photos are projected back onto it.
+
+```bash
+pip install numpy scipy pillow scikit-image fast-simplification
+cd tools
+python3 build_models.py
+python3 prepare_textures.py
+```
+
+`prepare_textures.py` also needs the plant, asphalt, concrete, ground and cliff textures that are already in `public/assets`.
+
+## Tests
+
+```bash
+npm test
+```
+
+`tests/playthrough.js` plays the mission by itself: run `npm run dev`, paste the file into the browser console and call `autoplay(60)` a few times.
+
+## Deploy
+
+Cloudflare Pages is connected to this GitHub repository (Git integration), like the other projects: every push to `main` is deployed automatically.
+
+| Setting | Value |
+|---|---|
+| Build command | `npm run build` |
+| Output directory | `dist` |
+| Node version | 22, from `.nvmrc` |
+
+## License
+
+The code is under the MIT license. The pictures were generated with Google Gemini for this game; the libraries keep their own licenses.
+
+## Known limits
+
+- Only Missions 1 to 3 exist.
+- Measured by a player on a desktop PC, graphics card values: High 120 FPS, 70 °C, 140 to 160 W; Low 45 °C, 50 to 60 W. Ultra needs more than High and was not measured. Settings has a frame limit for a cooler machine. Never measured on a phone. Without any graphics card a 1920x959 window ran at about 15 FPS (1.3 before the resolution control was fixed).
+- Changing the graphics level changes plants and surface relief only after a reload.
+- iPhones cannot lock the screen to landscape; the game asks the player to turn the phone.
+- Spoken lines use the voices of the browser and stay silent when there is no English one.

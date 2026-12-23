@@ -1,0 +1,17 @@
+node_modules/
+dist/
+*.log
+.claude/
+PROMPT.md
+
+# Secrets
+.env
+.env.*
+
+# Cloudflare
+.wrangler/
+
+# Python and OS leftovers
+__pycache__/
+Thumbs.db
+.DS_Store

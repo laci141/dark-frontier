@@ -1,0 +1,45 @@
+# Changelog
+
+## 2026-12-23
+
+### Added
+- Automatic tests on GitHub, license and settings for Cloudflare Pages.
+- Own models for the Stalker, the Groundskeeper, the Whisper Bow, the relay and the train; photographed bark, moss walls, forest floor, glasshouse, underground stairs, emitter, water lilies, glowing plants, dawn sky and skyline for mission 3.
+- Mission 3, Green Shadow: overgrown street, clearing with the giant tree, glasshouse with a light puzzle, stranded monorail and the grove of the second emitter. Intro, ending, four audio logs, four checkpoints.
+- Stealth: high grass hides whoever does not run.
+- Whisper Bow, a silent fifth weapon that keeps the camouflage.
+- Stalker, nearly invisible while it circles, and the Groundskeeper, a boss that has to be lured into a pillar.
+- Mission 2, Lost Signal: rainy station yard, generator hall with power cells and a valve puzzle, data centre, cold laboratory, laser corridor and the Overseer fight. Intro, ending, four audio logs, five checkpoints.
+- Ultra graphics: mirror images on wet ground and polished floors, soft shade in corners, more plants, supersampling.
+- Optional limit for frames per second.
+- Portraits beside the subtitles, and a choice of hero in Settings: Mara or Marek Venn.
+- Storm sky, radio dish, laboratory ceiling and doors, pipe walls, specimen tanks and benches with microscopes for mission 2.
+- Repair crawler: a six-legged machine that mends other machines and shield pylons.
+- Own models for the Overseer and the generator; photographed laboratory walls, floors and server cabinets.
+- The frame counter also shows how long the graphics card works on a frame, where the browser allows it.
+- Mission 1, First Contact: suit pod, energy fence, avenue, gate puzzle, service tunnel, relay plaza and the Warden fight.
+- Four energy weapons, armoured gloves, scanner, energy shield and optical camouflage.
+- Five machine types: scout drone, strider, shield guard, sentry turret and Warden.
+- Ruined city built from generated pictures, with skyline, collapsed flyover, vegetation, fog and low sun.
+- Intro and ending scenes, radio lines, three audio logs, seven checkpoints and local saving.
+- Keyboard and mouse controls with rebinding, touch controls, three graphics levels and automatic resolution.
+- Synthesized sound effects and music.
+- Unit tests and an automatic player.
+
+- Journal on Tab, mute on M, full-screen button, readable road signs and equipment labels.
+- "Click to capture the mouse" notice; the game waits until the mouse is captured.
+
+### Changed
+- Every mission has its own sun, haze, sky and weather.
+- Mission 1: after a scan the next breaker stays marked.
+- Low graphics uses simpler shading and smaller downloads.
+- Fence lights turn from orange to cyan when the way is free; the suit pod is lit and labelled.
+- Subtitles have a plate, a scan labels at most eight things, weapon display shows unlimited cells.
+
+### Fixed
+- Automatic resolution never reacted below 4 FPS; it now adapts at any speed and can lower the graphics level.
+- The click that captures the mouse no longer fires. Without mouse capture the game is playable with the free cursor.
+- Settings no longer open with a key binding selected, and Done always stays visible.
+- The view no longer dips into the shell of the suit pod.
+- Clouds no longer pull together into one point overhead.
+- Distant towers seen from the north no longer show only a floating roof.

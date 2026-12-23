@@ -1,0 +1,22 @@
+<!doctype html><body style="margin:0;background:#889"><script type="module">
+import * as THREE from 'three';
+const m=await (await fetch('/assets/models.json')).json();
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(1500,1000); document.body.append(r.domElement);
+const s=new THREE.Scene(); s.background=new THREE.Color(0x8a929c); s.add(new THREE.HemisphereLight(0xffffff,0x555555,2.2)); const d=new THREE.DirectionalLight(0xffffff,2.5); d.position.set(-3,5,-4); s.add(d);
+const L=new THREE.TextureLoader();
+const dec=(b,T)=>new T(Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer);
+function make(name){const M=m[name]; const t=L.load(`/assets/${name}.webp`); t.colorSpace='srgb'; const e=L.load(`/assets/${name}-e.webp`); e.colorSpace='srgb';
+ const mat=new THREE.MeshStandardMaterial({map:t,normalMap:L.load(`/assets/${name}-n.webp`),emissiveMap:e,emissive:0xffffff,roughness:.6,metalness:.1});
+ const back=mat.clone(); const nodes={}, root=new THREE.Group();
+ for(const p of M.parts.flatMap(p=>p.ring?Array.from({length:p.ring},(_,i)=>({...p,i})):[p])) for(const side of p.mirror?[1,-1]:[1]){
+  const g=new THREE.BufferGeometry(); const pos=Float32Array.from(dec(p.pos,Int16Array),v=>v/32767*p.reach), nor=Float32Array.from(dec(p.nor,Int8Array),v=>v/127);
+  const idx=new Uint16Array(dec(p.index,Uint16Array)); if(side<0){for(let i=0;i<pos.length;i+=3){pos[i]*=-1;nor[i]*=-1} for(let i=0;i<idx.length;i+=3){const q=idx[i];idx[i]=idx[i+1];idx[i+1]=q}}
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('normal',new THREE.BufferAttribute(nor,3)); g.setAttribute('uv',new THREE.BufferAttribute(dec(p.uv,Uint16Array),2,true)); g.setIndex(new THREE.BufferAttribute(idx,1));
+  const o=new THREE.Mesh(g,mat); o.position.set(p.at[0]*side,p.at[1],p.at[2]); if(p.ring){const up=nodes[p.parent+p.i];if(!up){const a=(p.i+.5)/p.ring*6.283;o.position.set(p.at[2]*Math.sin(a),p.at[1],p.at[2]*Math.cos(a));o.rotation.y=a}(up||nodes[p.parent+1]).add(o);nodes[p.name+p.i]=o;continue} const parent=p.parent?(nodes[p.parent+side]||nodes[p.parent+1]):root; parent.add(o); nodes[p.name+side]=o; }
+ return root;}
+const put=(n,x,y,z,ry,k=1,rx=0)=>{const o=make(n); o.position.set(x,y,z); o.rotation.set(rx,ry,0,'YXZ'); o.scale.setScalar(k); s.add(o)};
+const Q=new URLSearchParams(location.search).get('m').split(',');
+Q.forEach((e,row)=>{const [n,k,dy]=e.split(':'); [2.5,3.9,5.4,.5].forEach((a,i)=>put(n,i*3.9-5.8,(+dy||0)+2.4-row*4.2,0,a,+k||1,n==='car'||n==='glove'?.35:.12))});
+const c=new THREE.PerspectiveCamera(28,1.5,.1,100); c.position.set(0,1.5,17); c.lookAt(0,.1,0);
+THREE.DefaultLoadingManager.onLoad=()=>{setTimeout(()=>{r.render(s,c);document.title='ready'},200)};
+</script>
