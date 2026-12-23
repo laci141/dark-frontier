@@ -262,3 +262,20 @@ sheet = np.zeros((768, 1024, 3), np.float32)
 put = lambda box, at: sheet.__setitem__((slice(at[1], at[3]), slice(at[0], at[2])), np.asarray(Image.fromarray(np.clip(a[box[1] + 3:box[3] - 3, box[0] + 3:box[2] - 3], 0, 255).astype(np.uint8)).resize((at[2] - at[0], at[3] - at[1]), 3)))
 put((109, 25, 915, 325), (0, 0, 1024, 384)); put((110, 703, 403, 1003), (0, 384, 384, 768)); put((621, 703, 914, 1003), (384, 384, 768, 768)); put((200, 370, 460, 655), (768, 384, 1024, 768))
 save(sheet, 'container', 80); save(normal_map(sheet, 3.), 'container-n', 78)
+
+# ---- shared props ----
+a = np.asarray(Image.open(SRC / 'tower.jpg').convert('RGB')).astype(np.float32)
+a = np.asarray(Image.fromarray(a[4:1007, 2:1018].astype(np.uint8)).resize((1024, 1024), 3)).astype(np.float32)  # whole floors and ribs
+save(a, 'tower', 80); save(wrap_normal(a, 2.), 'tower-n', 78)
+
+# People of light: only the outline is used, ten to a strip, feet on the lower edge.
+_, m = load('people')
+strip = np.zeros((256, 1280, 4), np.float32); strip[..., :3] = 255
+for i, (x0, x1) in enumerate([(106, 207), (252, 359), (403, 527), (570, 716), (759, 919), (959, 1091), (1131, 1295), (1334, 1491), (1535, 1691), (1746, 1886)]):
+    cx = (x0 + x1) // 2; cell = m[180:668, cx - 122:cx + 122].astype(np.uint8) * 255
+    strip[:, i * 128:i * 128 + 128, 3] = np.asarray(Image.fromarray(cell).resize((128, 256), 1))
+save(strip, 'people', 84)
+
+im = Image.open(SRC / 'keyart.jpg').convert('RGB')
+im.resize((1440, 810), 1).save(OUT / 'keyart.webp', quality=70, method=6)
+im.crop((0, 37, 2000, 1087)).resize((1200, 630), 1).save(OUT / 'share.jpg', quality=82)

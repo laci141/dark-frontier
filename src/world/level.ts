@@ -254,10 +254,7 @@ export class Level {
   }
 
   barrier(x: number, z: number, yaw = 0, long = 3.2) {
-    const c: V = [0.72, 0.7, 0.66];
-    this.batch.box('concrete', x, 0.2, z, long, 0.4, 0.72, { yaw, color: [0.6, 0.58, 0.55], bevel: 0.1, skip: 'y' });
-    this.batch.box('concrete', x, 0.72, z, long, 0.75, 0.34, { yaw, color: c, bevel: 0.08, skip: 'y' });
-    this.batch.box('orange', x, 0.86, z, long * 0.7, 0.12, 0.36, { yaw });
+    this.model('barrier', x, 0.54, z, yaw + Math.PI / 2, [0.9, 1.3, long / 3.2]);
     this.solid.add(x, 0.55, z, long, 1.1, 0.6, yaw);
   }
 
@@ -271,14 +268,15 @@ export class Level {
   }
 
   /** Things as large as a car that stand about: a model and the box one bumps into. */
-  vehicle(name: 'truck' | 'forklift', x: number, z: number, yaw: number) {
-    const [w, h, l] = name === 'truck' ? [2.3, 2.7, 6.7] : [1.25, 2.18, 3.7];
-    this.model(name, x, h / 2, z, yaw); this.solid.add(x, h / 2, z, w, h, name === 'truck' ? l : l * 0.72, yaw);
+  vehicle(name: 'truck' | 'forklift' | 'wreck', x: number, z: number, yaw: number) {
+    // Width, height and length of the box, then the height of the picture.
+    const [w, h, l, tall] = { truck: [2.3, 2.7, 6.7, 2.7], forklift: [1.25, 2.18, 2.66, 2.18], wreck: [2.1, 1.7, 4.4, 1.85] }[name];
+    this.model(name, x, tall / 2 - (name === 'wreck' ? 0.05 : 0), z, yaw); this.solid.add(x, h / 2, z, w, h, l, yaw);
   }
 
   crate(x: number, z: number, size = 1.2, yaw = 0, y = 0) {
-    this.batch.box('panels', x, y + size / 2, z, size, size, size, { yaw, tile: 2.6, color: [0.62, 0.66, 0.68], bevel: 0.06 });
-    this.batch.box('metal', x, y + size / 2, z, size * 1.02, size * 0.1, size * 1.02, { yaw });
+    // Each one shows another side.
+    this.model('supply', x, y + size / 2, z, yaw + Math.floor(Math.abs(x * 7.3 + z * 3.1)) % 4 * (Math.PI / 2), [size, size, size]);
     this.solid.add(x, y + size / 2, z, size, size, size, yaw);
   }
 
@@ -475,7 +473,7 @@ export class Level {
       labceil: () => mat({ roughness: 0.85 }, 'labceil'), pipes: () => mat({ roughness: 0.62, metalness: 0.35 }, 'pipes'),
       dish: () => mat({ map: texture('dish'), roughness: 0.8, alphaTest: 0.4, side: THREE.DoubleSide }),
       glowMain: () => this.mainGlow, rock: () => mat({ roughness: 0.97 }, 'cliff'), floor: () => this.floorMaterial(),
-      glowGreen: () => glow(GREEN, 2.6), glowViolet: () => glow(VIOLET, 3), glowGold: () => glow(GOLD, 2.4), rooftop: () => mat({ roughness: 0.72, metalness: 0.3 }, 'rooftop'), plaza: () => mat({ roughness: 0.66, metalness: 0.02 }, 'plaza'), stonewall: () => mat({ roughness: 0.55, metalness: 0.05 }, 'stonewall'),
+      glowGreen: () => glow(GREEN, 2.6), glowViolet: () => glow(VIOLET, 3), glowGold: () => glow(GOLD, 2.4), rooftop: () => mat({ roughness: 0.72, metalness: 0.3 }, 'rooftop'), plaza: () => mat({ roughness: 0.66, metalness: 0.02 }, 'plaza'), tower: () => mat({ roughness: 0.34, metalness: 0.25 }, 'tower'), stonewall: () => mat({ roughness: 0.55, metalness: 0.05 }, 'stonewall'),
       container: () => mat({ map: texture('container'), normalMap: this.detail.reliefMaps ? texture('container-n') : null, roughness: 0.7, metalness: 0.25 }),
       gateframe: () => mat({ map: texture('gateframe'), normalMap: this.detail.reliefMaps ? texture('gateframe-n') : null, roughness: 0.5, metalness: 0.15, alphaTest: 0.5 }), tiles: () => mat({ roughness: 0.5, metalness: 0.02 }, 'tiles'), tunnelwall: () => mat({ roughness: 0.93 }, 'tunnelwall'), gravel: () => mat({ roughness: 0.97 }, 'gravel'), terrazzo: () => mat({ roughness: 0.6 }, 'terrazzo'), dots: () => mat({ roughness: 0.6 }, 'dots'),
       reactorwall: () => mat({ roughness: 0.55, metalness: 0.35 }, 'reactorwall'), liftwall: () => mat({ map: texture('liftwall'), roughness: 0.7, metalness: 0.2, alphaTest: 0.35, side: THREE.DoubleSide }), bark: () => mat({ roughness: 0.96 }, 'bark'), root: () => mat({ roughness: 0.96 }, 'root'), mosswall: () => mat({ roughness: 0.95 }, 'mosswall'),
@@ -596,8 +594,8 @@ export class Level {
 
   private scenery = new Map<ModelName, Array<THREE.Matrix4>>();
   /** A photographed object without collision; every kind is one draw call. */
-  model(name: ModelName, x: number, y: number, z: number, yaw: number) {
-    const o = new THREE.Object3D(); o.position.set(x, y, z); o.rotation.y = yaw; o.updateMatrix();
+  model(name: ModelName, x: number, y: number, z: number, yaw: number, size: V = [1, 1, 1]) {
+    const o = new THREE.Object3D(); o.position.set(x, y, z); o.scale.set(...size); o.rotation.y = yaw; o.updateMatrix();
     this.scenery.set(name, [...(this.scenery.get(name) ?? []), o.matrix.clone()]);
   }
   private buildScenery() {

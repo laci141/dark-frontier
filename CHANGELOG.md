@@ -3,6 +3,8 @@
 ## 2026-12-23
 
 ### Added
+- Title art on the loading screen and as the preview picture when the link is shared.
+- Wrecked machines, photographed crates and road barriers in all missions, clean glass towers above the clouds, and real outlines of people in the ending.
 - Own pictures for mission 5: Paladin, Halo and Horizon, station gate, marble walls and square, roof plates, turbines, crystals, light anchors, launch pads, the last console, a sky at sunrise and towers above the clouds.
 - Military trucks, a forklift and photographed shipping containers in the earlier missions, made from pictures of Ashfall.
 - Mission 5, Last Horizon, the end of the story: the station forecourt, a turbine hall with timed currents, a circuit to repair, roofs above a sea of clouds with launch pads and a windy bridge, two new machines (Paladin, Halo), the last fight against Horizon and two endings.

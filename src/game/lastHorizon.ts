@@ -46,7 +46,7 @@ export class LastHorizon extends Mission {
   /** Anchors already released; kept over a death and in the save. */
   released = new Set<number>(); private cables: THREE.Mesh[] = []; private levers: Surface[] = [];
   prisms: Prism[] = PLACES5.prisms.map((p) => ({ ...p, ready: true })); private crystals: Array<{ m: Surface; wait: number }> = [];
-  private door = new THREE.Group(); private doorSize = 0; private people: THREE.InstancedMesh; private walk = 0; private closing = false;
+  private door = new THREE.Group(); private doorSize = 0; private people = new THREE.Group(); private walk = 0; private closing = false;
   private plates: Surface[] = [];
   boss: Horizon | null = null; private reached = 1; private left = Infinity;
 
@@ -112,8 +112,11 @@ export class LastHorizon extends Mission {
       }` });
     this.door.add(new THREE.Mesh(new THREE.CircleGeometry(4.6, 64), gate)); const rim = lamp(GOLD, 4); add(new THREE.TorusGeometry(4.7, 0.14, 12, 90), rim, 0, 0, 0, this.door); add(new THREE.TorusGeometry(5.1, 0.05, 8, 90), rim, 0, 0, 0, this.door);
     this.door.position.set(PLACES5.heart.x, 4.4, PLACES5.heart.z); this.door.visible = false; this.props.add(this.door);
-    const body = new THREE.LatheGeometry([[0, 0], [0.13, 0], [0.16, 0.45], [0.2, 0.85], [0.24, 1.2], [0.22, 1.36], [0.08, 1.46], [0.07, 1.52], [0.12, 1.6], [0.125, 1.68], [0.08, 1.78], [0, 1.8]].map(([r, y]) => new THREE.Vector2(r, y)), 14).scale(1, 1, 0.7);
-    this.people = new THREE.InstancedMesh(body, new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.32, 1.05), transparent: true, opacity: 0.94 }), PEOPLE); this.people.frustumCulled = false; this.people.visible = false; this.props.add(this.people);
+    // Ten outlines on one strip; every person is a card that turns to the camera.
+    const light = new THREE.MeshBasicMaterial({ map: texture('people'), color: new THREE.Color(1.12, 0.96, 0.7), transparent: true, opacity: 0.94, depthWrite: false, side: THREE.DoubleSide });
+    const cards = Array.from({ length: 10 }, (_, k) => { const g = new THREE.PlaneGeometry(0.98, 1.96).translate(0, 0.97, 0), u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setX(i, (k + u.getX(i)) / 10); return g; });
+    for (let i = 0; i < PEOPLE; i++) this.people.add(new THREE.Mesh(cards[(i * 7 + 4) % 10], light));
+    this.people.visible = false; this.props.add(this.people);
 
     const q = PLACES5.altar, desk = buildRig('altar', moving(sheetMaterial('altar', { emissiveIntensity: 1.6 }))).root;
     // The back of the console looks away from the city, the plates are on the side of the player.
@@ -307,12 +310,12 @@ export class LastHorizon extends Mission {
   override film(dt: number) {
     if (this.stage !== 'over') return;
     this.walk += dt; this.people.visible = true;
-    const o = new THREE.Object3D(), gone = this.closing && this.walk > 18;
-    for (let i = 0; i < PEOPLE; i++) {
+    const gone = this.closing && this.walk > 18, eye = this.g.engine.camera.position;
+    this.people.children.forEach((o, i) => {
       const out = this.walk * 1.05 - i * 0.62, x = Math.sin(i * 12.99) * (1.6 + Math.max(0, out) * 0.32), stop = 13 + (i % 5) * 1.6, z = PLACES5.heart.z + Math.min(out, stop), k = clamp(out * 0.8, 0, 1), go = out < stop ? 1 : 0;
-      o.position.set(x, Math.abs(Math.sin(out * 3 + i)) * 0.05 * go, z); o.rotation.set(0, 0, Math.sin(out * 3 + i) * 0.04 * go); o.scale.setScalar(k * (0.72 + 0.32 * Math.abs(Math.sin(i * 5.3)))); o.updateMatrix(); this.people.setMatrixAt(i, o.matrix);
-    }
-    this.people.instanceMatrix.needsUpdate = true; this.portal(dt, gone ? 0 : 1);
+      o.position.set(x, Math.abs(Math.sin(out * 3 + i)) * 0.05 * go, z); o.rotation.set(0, Math.atan2(eye.x - x, eye.z - z), Math.sin(out * 3 + i) * 0.03 * go, 'YXZ'); o.scale.setScalar(Math.max(k, 0.001));
+    });
+    this.portal(dt, gone ? 0 : 1);
   }
 
   override update(dt: number) {

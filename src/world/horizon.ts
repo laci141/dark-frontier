@@ -87,7 +87,7 @@ export function buildHorizon(detail: Detail, solid: Colliders): Summit {
     for (let i = 0; i < w * d * 0.8; i++) { const k = rng(); G.add(k < 0.5 ? 'fern' : k < 0.8 ? 'azalea' : 'grass', x + (rng() - 0.5) * (w - 0.6), z + (rng() - 0.5) * (d - 0.6), 0.85, 1.08, 1, true); }
   }
   for (const [x, z] of [[-18, -12], [18, -28], [-18, -40]]) { G.add('beech', x, z, 0.8, 0, 1, true); S.add(x, 2, z, 0.6, 4, 0.6); }
-  L.car(-16, 3, 0.4, 0xe6e2d8); L.car(15.4, -14, 2.8, 0xd8d6d0); L.car(17, -40, 1.7, 0x9aa4ac); L.crate(-17.4, -20, 0.98, 0.2); L.crate(-5.4, -44, 1.2, 0.4); L.crate(6, -45, 1.2, 0.1); L.barrier(3.4, -12.4, 0.1); L.barrier(-4, -28, -0.2);
+  L.car(-16, 3, 0.4, 0xe6e2d8); L.car(15.4, -14, 2.8, 0xd8d6d0); L.car(17, -40, 1.7, 0x9aa4ac); L.crate(-17.4, -20, 0.98, 0.2); L.crate(-5.4, -44, 1.2, 0.4); L.crate(6, -45, 1.2, 0.1); L.vehicle('wreck', 7, 5, 2.2); L.barrier(3.4, -12.4, 0.1); L.barrier(-4, -28, -0.2);
   L.rubble(-21, -30, 2, 1); L.rubble(21, -3, 2.2, 1.1);
   // Front of the station.
   for (const [a, b] of [[-26, -2.6], [2.6, 26]]) { B.box('stonewall', (a + b) / 2, 8, -51, b - a, 16, 1, { tile: 11, color: white, cuts: 4, skip: 'y' }); S.add((a + b) / 2, 8, -51, b - a, 16, 1); }
@@ -112,15 +112,15 @@ export function buildHorizon(detail: Detail, solid: Colliders): Summit {
 
   // ---- roofs ---------------------------------------------------------------------------------------
   const island = ([x0, z0, x1, z1]: Rect, skin: string, floor = 'rooftop') => {
-    const w = x1 - x0, d = z1 - z0, x = (x0 + x1) / 2, z = (z0 + z1) / 2, low = -70, u = w / 21.6, q = d / 21.6;
+    const w = x1 - x0, d = z1 - z0, x = (x0 + x1) / 2, z = (z0 + z1) / 2, low = -70, u = w / 13, q = d / 13;
     B.quad(floor, [x0, 0, z1], [x1, 0, z1], [x1, 0, z0], [x0, 0, z0], [x0 / 5.6, -z1 / 5.6, x1 / 5.6, -z0 / 5.6], [0.95, 0.95, 0.95], 3);
     if (Math.min(w, d) < 4) { B.box('metal', x, -0.2, z, w, 0.36, d); for (const s of [-1, 1]) B.box(gold, x, 0.02, z + s * (d / 2 - 0.06), w, 0.04, 0.08); return; }
     B.box('concrete', x, -0.55, z, w + 0.5, 1, d + 0.5, { tile: 5, color: white, skip: 'Y' });
-    for (const [a, b, r] of [[[x1, z1], [x1, z0], q], [[x0, z0], [x0, z1], q], [[x0, z1], [x1, z1], u], [[x1, z0], [x0, z0], u]] as Array<[number[], number[], number]>) B.quad(skin, [a[0], low, a[1]], [b[0], low, b[1]], [b[0], -1, b[1]], [a[0], -1, a[1]], [0, 0, r, 3.2], [0.9, 0.9, 0.9], 12);
+    for (const [a, b, r] of [[[x1, z1], [x1, z0], q], [[x0, z0], [x0, z1], q], [[x0, z1], [x1, z1], u], [[x1, z0], [x0, z0], u]] as Array<[number[], number[], number]>) B.quad(skin, [a[0], low, a[1]], [b[0], low, b[1]], [b[0], -1, b[1]], [a[0], -1, a[1]], [0, 0, r, 5.3], [0.9, 0.9, 0.9], 12);
     // A knee-high kerb all round, with gaps, shows where the roof ends.
     for (const [ax, az, bx, bz] of [[x0, z0, x1, z0], [x0, z1, x1, z1], [x0, z0, x0, z1], [x1, z0, x1, z1]]) { const n = Math.round(Math.hypot(bx - ax, bz - az) / 3); for (let i = 0; i < n; i++) if (i % 2 === 0) { const t = (i + 0.5) / n, px = ax + (bx - ax) * t, pz = az + (bz - az) * t; if (P.pads.some((k) => Math.hypot(k.x - px, k.z - pz) < 4 || Math.hypot(k.tx - px, k.tz - pz) < 4.4) || (Math.abs(pz + 176) < 2.4 && Math.abs(px) < 11) || (Math.abs(px - 12) < 3 && pz > -130)) continue; B.box(gold, px, 0.05, pz, bx === ax ? 0.12 : 2.2, 0.1, bx === ax ? 2.2 : 0.12); } }
   };
-  for (const r of ROOFS) island(r, r[0] < 0 ? 'glass' : 'facade');
+  for (const r of ROOFS) island(r, 'tower');
   // Front of the lift house towards the roof.
   for (const [a, b] of [[-20, 10], [14, 20]]) { B.box('stonewall', (a + b) / 2, 4, -128.25, b - a, 8, 0.5, { tile: 11, color: white, cuts: 3 }); S.add((a + b) / 2, 4, -128.25, b - a, 8, 0.5); } B.box('stonewall', 12, 5.8, -128.25, 4, 4.4, 0.5, { tile: 11, color: white }); S.add(12, 5.8, -128.25, 4, 4.4, 0.5);
   B.box('concrete', 0, 8.2, -128.2, 41, 0.5, 1.4, { color: grey, tile: 5 }); B.lamp(12, 4.4, -130.4, GOLD, 3, 10);
@@ -145,8 +145,8 @@ export function buildHorizon(detail: Detail, solid: Colliders): Summit {
 
   // Towers that look out of the clouds.
   for (const [x, z, w, d, h] of [[-70, -150, 26, 30, 22], [74, -170, 24, 26, 34], [-84, -230, 30, 28, 12], [86, -250, 28, 30, 20], [-58, -318, 26, 30, 16], [56, -330, 30, 26, 28], [0, -352, 26, 24, 9]]) {
-    const X = x + w / 2, Y = x - w / 2, Z = z + d / 2, W = z - d / 2, lo = -70, k = (h + 70) / 21.6;
-    B.quad('glass', [Y, lo, Z], [X, lo, Z], [X, h, Z], [Y, h, Z], [0, 0, w / 21.6, k], [0.9, 0.9, 0.9]); B.quad('glass', [X, lo, Z], [X, lo, W], [X, h, W], [X, h, Z], [0, 0, d / 21.6, k], [0.9, 0.9, 0.9]); B.quad('glass', [Y, lo, W], [Y, lo, Z], [Y, h, Z], [Y, h, W], [0, 0, d / 21.6, k], [0.9, 0.9, 0.9]); B.box('concrete', x, h + 0.4, z, w + 0.6, 0.8, d + 0.6, { tile: 6, color: grey });
+    const X = x + w / 2, Y = x - w / 2, Z = z + d / 2, W = z - d / 2, lo = -70, k = (h + 70) / 13;
+    B.quad('tower', [Y, lo, Z], [X, lo, Z], [X, h, Z], [Y, h, Z], [0, 0, w / 13, k], [1, 1, 1]); B.quad('tower', [X, lo, Z], [X, lo, W], [X, h, W], [X, h, Z], [0, 0, d / 13, k], [1, 1, 1]); B.quad('tower', [Y, lo, W], [Y, lo, Z], [Y, h, Z], [Y, h, W], [0, 0, d / 13, k], [1, 1, 1]); B.box('concrete', x, h + 0.4, z, w + 0.6, 0.8, d + 0.6, { tile: 6, color: grey });
   }
   B.lamp(0, 3, -282, CYAN, 1.4, 9);
 

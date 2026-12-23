@@ -58,7 +58,7 @@ export function buildQuarter(detail: Detail, solid: Colliders): Quarter {
   for (const s of [-1, 1]) { L.rubble(s * 18.6, -16, 3, 2.6); S.add(s * 20, 3, -16, 6, 6, 5); for (let i = 0; i < 6; i++) L.ivy(s * 15.9, 4 + rng() * 9, 10 - i * 9.6, s > 0 ? -Math.PI / 2 : Math.PI / 2, 8 + rng() * 6); }
   for (let i = -3; i <= 3; i++) L.rubble(i * 4.8, 15 + (i % 2), 3.6, 3.2); S.add(0, 3, 15.6, 36, 6, 5);
   L.gantry(-12.5, 11.6, ['Botanical quarter', 'Park line'], ['Glasshouse  ←', 'Station  →'], 6.8);
-  L.car(3.4, -5, 0.5, 0x9fae9a); L.car(-3.6, -19, 2.7, 0xb06a55); L.car(10, -30, 1.6, 0x7f9aa6); L.container(-11.4, -23.6, 0.24, [0.4, 0.5, 0.42]); L.container(11.4, -8, -0.1, [0.5, 0.5, 0.4]);
+  L.car(3.4, -5, 0.5, 0x9fae9a); L.car(-3.6, -19, 2.7, 0xb06a55); L.vehicle('wreck', 10, -30, 1.6); L.container(-11.4, -23.6, 0.24, [0.4, 0.5, 0.42]); L.container(11.4, -8, -0.1, [0.5, 0.5, 0.4]);
   L.crate(-10.2, -14.6, 0.95, 0.3); L.crate(6.4, -24.4, 0.9, 0.2); L.crate(7.5, -23.8, 1.2, 0.7);
   L.barrier(1.6, -13, 0.2); L.barrier(-2.4, -28, -0.3); L.barrier(3, -40.6, 0.1);
   for (const [x, z, s] of [[-11.8, -2, 1], [11.8, -20, -1], [-11.8, -36, 1]]) L.lampPost(x, z, s, s * -0.14, false);
