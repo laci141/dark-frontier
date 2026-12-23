@@ -3,7 +3,7 @@
 ## 2026-12-23
 
 ### Added
-- Automatic tests on GitHub, license and settings for Cloudflare Pages.
+- Automatic tests on GitHub, license and settings for Cloudflare Workers.
 - Separate license for the pictures and models: all rights reserved. The code is MIT.
 - Own models for the Stalker, the Groundskeeper, the Whisper Bow, the relay and the train; photographed bark, moss walls, forest floor, glasshouse, underground stairs, emitter, water lilies, glowing plants, dawn sky and skyline for mission 3.
 - Mission 3, Green Shadow: overgrown street, clearing with the giant tree, glasshouse with a light puzzle, stranded monorail and the grove of the second emitter. Intro, ending, four audio logs, four checkpoints.

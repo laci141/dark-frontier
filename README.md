@@ -75,12 +75,12 @@ npm test
 
 ## Deploy
 
-Cloudflare Pages is connected to this GitHub repository (Git integration), like the other projects: every push to `main` is deployed automatically.
+Cloudflare Workers is connected to this GitHub repository (Git integration): every push to `main` is built and deployed automatically. `wrangler.jsonc` says that only the static files in `dist` are served.
 
 | Setting | Value |
 |---|---|
 | Build command | `npm run build` |
-| Output directory | `dist` |
+| Deploy command | `npx wrangler deploy` |
 | Node version | 22, from `.nvmrc` |
 
 ## License

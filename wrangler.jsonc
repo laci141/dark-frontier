@@ -1,0 +1,7 @@
+{
+  // Cloudflare Workers, static files only: serves the finished build, no server code.
+  "$schema": "https://unpkg.com/wrangler@latest/config-schema.json",
+  "name": "dark-frontier",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}
