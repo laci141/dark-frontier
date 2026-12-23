@@ -13,8 +13,8 @@ export class Horizon extends Enemy {
   readonly name = 'Horizon';
   readonly middle = 0;
   readonly zones: Zone[] = [
-    { node: 'body', at: [0, 0.12, -2.35], r: 0.9, factor: 0.4, kind: 'weak' }, { node: 'body', at: [0, 0.1, 0.2], r: 1.2, factor: 0.08, kind: 'armour' },
-    ...[-1, 1].flatMap((s): Zone[] => [-1.1, 0.9].map((z) => ({ node: 'body', at: [s * 1.5, 0.05, z], r: 0.75, factor: 0.08, kind: 'armour' }))),
+    { node: 'body', at: [0, 0.02, -1.15], r: 0.82, factor: 0.4, kind: 'weak' }, { node: 'body', at: [0, 0, 0.1], r: 1.42, factor: 0.08, kind: 'armour' },
+    ...['L', 'R'].map((q): Zone => ({ node: `wing${q}`, at: [q === 'L' ? -0.9 : 0.9, 0, 0.5], r: 0.95, factor: 0.08, kind: 'armour' })),
   ];
   act: Act = 'hover'; phase = 1;
   /** Outward push during a storm, 0..1. */
@@ -24,8 +24,8 @@ export class Horizon extends Enemy {
   onOpen: () => void = () => {}; onLance: () => void = () => {}; onStorm: () => void = () => {}; onCall: () => void = () => {}; onPhase: (n: number) => void = () => {}; onPrism: (p: Prism) => void = () => {};
 
   constructor(a: Arena, private centre: { x: number; z: number }, private prisms: Prism[]) {
-    super(a, 'overseer', 3400, 1.2, 200);
-    this.pos.set(centre.x, 22, centre.z); this.bulk = 4.4; this.mood = 'attack'; this.tint.setRGB(1.7, 1.45, 1); this.material.emissive.setRGB(1.4, 1, 0.4);
+    super(a, 'horizon', 3400, 1.1, 200);
+    this.pos.set(centre.x, 22, centre.z); this.bulk = 4.4; this.mood = 'attack';
     const glow = () => new THREE.MeshBasicMaterial({ color: GOLD.clone().multiplyScalar(3.6), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
     const bar = () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1, 10).rotateX(Math.PI / 2).translate(0, 0, 0.5), glow()); m.visible = false; m.frustumCulled = false; return m; };
     this.beam = bar(); this.echo = bar();
@@ -111,6 +111,11 @@ export class Horizon extends Enemy {
     this.pose(dt);
     this.shell.position.copy(this.pos); this.shell.rotation.set(1.3 + Math.sin(this.a.time * 0.7) * 0.3, this.a.time * 0.9, 0); this.shell.visible = !this.open;
   }
-  private pose(dt: number) { for (const s of ['armL', 'armR', 'tail']) { const n = this.rig.nodes[s]; if (n) n.rotation.x = damp(n.rotation.x, this.open ? 0.7 : Math.sin(this.a.time * 1.4 + (s === 'armL' ? 0 : 1.7)) * 0.25, 4, dt); } }
-  private eye() { return this.rig.nodes.body.localToWorld(new THREE.Vector3(...modelData('overseer').points.eye).add(new THREE.Vector3(0, 0, -0.25))); }
+private pose(dt: number) {
+    const n = this.rig.nodes, t = this.a.time, spread = this.open ? -0.55 : this.act === 'storm' ? 0.5 : this.act === 'lance' ? -0.25 : Math.sin(t * 1.3) * 0.12;
+    for (const [q, e] of [['L', -1], ['R', 1]] as const) { n[`wing${q}`].rotation.z = damp(n[`wing${q}`].rotation.z, e * spread, 4, dt); n[`wing${q}`].rotation.y = e * Math.sin(t * 0.9) * 0.08; }
+    n.ring.rotation.z += dt * (this.open ? 0.1 : this.act === 'hover' ? 0.35 : 1.6);
+    n.blades.rotation.x = damp(n.blades.rotation.x, this.open ? 0.5 : -this.vel.z * 0.05 + Math.sin(t * 1.7) * 0.08, 4, dt); n.blades.rotation.z = Math.sin(t * 1.2) * 0.06;
+  }
+  private eye() { return this.rig.nodes.body.localToWorld(new THREE.Vector3(...modelData('horizon').points.eye).add(new THREE.Vector3(0, 0, -0.25))); }
 }

@@ -326,7 +326,7 @@ def box_mask(mask, x0, y0, x1, y1):
 ALL = {'side', 'top', 'front', 'rear', 'under'}
 
 
-def solid(name, side, top, front, rear, length, tris, k=9, glow=None, despill=False, fit=None, step=2.4, muzzle=None, flat_front=False, slab=None, paint=None):
+def solid(name, side, top, front, rear, length, tris, k=9, glow=None, despill=False, fit=None, step=2.4, muzzle=None, flat_front=False, slab=None, paint=None, flat=False):
     """One rigid object from its four views; each argument is the box (x0, y0, x1, y1) of a view."""
     a, mask = load(name, despill)
     if paint:
@@ -344,15 +344,19 @@ def solid(name, side, top, front, rear, length, tris, k=9, glow=None, despill=Fa
              'rear': View((rear[0] + rear[2]) / 2, (rear[1] + rear[3]) / 2, 'x', '-y', kx, ky)}
     grow = lambda b: (b[0] - 6, b[1] - 6, b[2] + 6, b[3] + 6)
     S, T, F = (sdf(box_mask(mask, *grow(b))) for b in (side, top, front))
+    if flat:  # no holes, they would cut the corners off
+        S, F = (sdf(nd.binary_fill_holes(box_mask(mask, *grow(b)))) for b in (side, front))
+        # a pillar has no picture from above: round it off instead
+        views = {q: views[q] for q in ('side', 'front', 'rear')}; views['top'] = views['under'] = views['side']; T = None
     def f(p):
-        d = smin(sample(S, *views['side'].px(p)), sample(T, *views['top'].px(p)), k)
+        d = sample(S, *views['side'].px(p)) if flat else smin(sample(S, *views['side'].px(p)), sample(T, *views['top'].px(p)), k)
         d = d if flat_front else smin(d, sample(F, *views['front'].px(p)), k)
         # Thin things seen only from above, as the arms of a bow: outline of the top view, a given height and thickness.
         return np.maximum(d, np.minimum(sample(T, *views['top'].px(p)) + 1.6, slab[1] - np.abs(p[1] - slab[0]))) if slab else d
     hx, hy, hz = (top[3] - top[1]) / 2 + 6, (side[3] - side[1]) / 2 + 6, (side[2] - side[0]) / 2 + 6
     v, t = carve(f, [(-hx, -hy, -hz), (hx, hy, hz)], step)
     scale = length / (side[2] - side[0])
-    part = finish(v, t, tris, views, ALL, (1024, 1024))
+    part = finish(v, t, tris, views, {'side', 'front', 'rear'} if flat else ALL, (1024, 1024))
     spot = lambda q: [0, round((cy - q[1]) * scale, 4), round((q[0] - cz) * scale, 4)]
     return {'sheet': name, 'parts': [{'name': 'body', 'parent': None, 'at': [0, 0, 0], **pack(part, scale, (0, 0, 0))}], 'points': {k_: spot(q) for k_, q in (muzzle or {}).items()}}
 
@@ -636,6 +640,81 @@ def paint_desk(a):
     return np.asarray(im).astype(np.float32), np.asarray(lit)
 
 
+# The last sheets were measured at 1254 pixels and stored at 1024.
+Q = 1024 / 1254
+sc = lambda pts: [(x * Q, y * Q) for x, y in pts]
+gold = lambda a: nd.binary_dilation((a[..., 0] > 236) & (a[..., 1] > 165) & (a[..., 0] - a[..., 2] > 66), iterations=1) & (a[..., 0] > 215)
+
+
+def paladin():
+    cz, foot, k = 645 * Q, 476 * Q, 1.138
+    views = {'side': View(cz, foot, 'z', '-y'), 'front': View(338 * Q, 1220 * Q, '-x', '-y', k, k), 'rear': View(930 * Q, 1220 * Q, 'x', '-y', k, k)}
+    every, face = {'side', 'front', 'rear'}, {'front', 'rear'}
+    def P(name, pivot, side, front, tris, views, **o):
+        return dict(name=name, pivot=(pivot[0] * Q, pivot[1] * Q, (338 - pivot[2]) / k * Q), side=sc(side), front=sc(front), tris=tris, views=views, **o)
+    arm = [(632, 58), (686, 58), (690, 100), (676, 170), (646, 170), (638, 105)]
+    cape = [(908, 748), (952, 748), (978, 768), (1000, 900), (1032, 1050), (968, 985), (930, 1058), (892, 985), (833, 1050), (862, 900), (884, 768)]
+    return jointed('paladin', [
+        P('pelvis', (636, 190, 338), [(604, 160), (658, 160), (670, 200), (655, 228), (612, 222), (598, 190)], [(300, 850), (376, 850), (394, 885), (366, 938), (338, 946), (310, 938), (282, 885)], 600, face, cs=0),
+        P('torso', (640, 172, 338), [(586, 82), (612, 56), (668, 54), (684, 80), (676, 120), (658, 180), (606, 180), (590, 132)], [(292, 762), (322, 745), (354, 745), (384, 762), (388, 810), (366, 885), (310, 885), (288, 810)], 1300, every, cs=0, parent='pelvis'),
+        P('head', (628, 64, 338), [(594, 8), (654, 8), (656, 46), (646, 72), (618, 76), (596, 74)], [(308, 688), (368, 688), (370, 735), (356, 772), (320, 772), (306, 735)], 800, every, parent='torso', k=14),
+        P('cape', (674, 66, 338), [(668, 58), (684, 70), (700, 150), (748, 335), (738, 352), (716, 352), (690, 230), (664, 110)], [(338 - x + 930, y) for x, y in cape], 700, {'rear'}, cs=0, cf=0, parent='torso', k=5),
+        P('armL', (660, 84, 396), arm, [(384, 748), (434, 752), (436, 808), (428, 880), (396, 880), (384, 800)], 500, every, cs=0, parent='torso'),
+        P('foreL', (660, 166, 412), [(642, 156), (678, 156), (674, 248), (648, 248)], [(392, 858), (430, 852), (434, 900), (436, 962), (424, 962), (404, 905)], 450, face, cs=0, parent='armL'),
+        P('shield', (672, 221, 440), [(690, 114), (710, 128), (708, 200), (692, 312), (666, 346), (654, 312), (646, 240), (654, 165)], [(452, 808), (472, 826), (484, 950), (472, 1094), (444, 1044), (430, 965), (433, 895), (438, 845)], 700, every, cs=0, parent='foreL', k=6),
+        P('armR', (660, 84, 280), arm, [(292, 748), (242, 752), (240, 808), (248, 880), (280, 880), (292, 800)], 500, every, cs=0, parent='torso'),
+        P('foreR', (660, 166, 262), [(642, 152), (680, 160), (640, 210), (604, 246), (576, 244), (578, 214), (620, 186)], [(286, 856), (244, 848), (222, 915), (208, 958), (242, 962), (266, 905)], 600, face, cs=0, parent='armR'),
+        P('thigh', (634, 205, 302), [(604, 186), (660, 182), (664, 260), (658, 318), (610, 318), (602, 250)], [(292, 872), (336, 936), (320, 980), (308, 1022), (264, 1022), (274, 935)], 600, face, cs=0, parent='pelvis', mirror=True),
+        P('shin', (640, 302, 285), [(602, 284), (644, 284), (660, 310), (682, 370), (682, 455), (636, 455), (630, 380), (610, 350)], [(258, 1006), (308, 1006), (306, 1072), (290, 1180), (250, 1180), (250, 1080)], 600, every, parent='thigh', mirror=True),
+        P('foot', (656, 448, 266), [(592, 438), (692, 438), (692, 480), (592, 480)], [(226, 1158), (294, 1158), (294, 1224), (226, 1224)], 400, every, parent='shin', mirror=True),
+    ], views, cz, foot, 2.15 / (464 * Q), gold, [tuple(round(v * Q) for v in b) for b in ((328, 690, 350, 765), (460, 840, 484, 1080), (672, 145, 702, 290), (920, 694, 942, 725), (790, 880, 812, 1060))], None,
+        points={'muzzle': ('foreR', 580 * Q, 230 * Q, (338 - 222) / k * Q), 'eye': ('head', 596 * Q, 40 * Q, 0)})
+
+
+def halo():
+    cz, cy = 590 * Q, 202 * Q
+    views = {'side': View(cz, cy, 'z', '-y'), 'front': View(314 * Q, 980 * Q, '-x', '-y'), 'rear': View(938 * Q, 980 * Q, 'x', '-y')}
+    r = 76 * Q
+    def ball(p):
+        x, y, z = p
+        return np.maximum(r - np.sqrt(x ** 2 + y ** 2 + z ** 2), np.minimum(36 * Q - np.hypot(x, y), np.minimum(z + r + 4, -z)))
+    return jointed('halo', [
+        dict(name='body', pivot=(cz, cy, 0), side=sc([(490, 100), (690, 100), (690, 304), (490, 304)]), cs=0, front=sc([(214, 880), (414, 880), (414, 1080), (214, 1080)]), cf=0, lathe=ball, tris=1500, views={'side', 'front', 'rear'}),
+        dict(name='ring', parent='body', pivot=(cz, cy, 0), side=sc([(566, -5), (616, -5), (616, 410), (566, 410)]), cs=0, front=sc([(104, 772), (524, 772), (524, 1186), (104, 1186)]), k=16, tris=3000, views={'front', 'rear'}),
+    ], views, cz, cy, 1.5 / (400 * Q), gold, [tuple(round(v * Q) for v in b) for b in ((165, 830, 465, 1130), (790, 830, 1090, 1130), (510, 160, 560, 245))], None, points={'eye': ('body', 514 * Q, 202 * Q, 0)})
+
+
+def horizon():
+    cz, cy, k = 510 * Q, 175 * Q, .874
+    views = {'side': View(cz, cy, 'z', '-y'), 'front': View(327 * Q, 978 * Q, '-x', '-y', k, k), 'rear': View(962 * Q, 978 * Q, 'x', '-y', k, k), 'top': View(cz, 622 * Q, 'z', '-x')}
+    _, mask = load('horizon'); r = 122 * Q
+    cut = lambda pts: sdf(mask & poly_mask(mask.shape, sc(pts)))
+    W, R, B = cut([(30, 880), (168, 880), (168, 1130), (30, 1130)]), cut([(158, 820), (496, 820), (496, 1072), (412, 1120), (412, 1070), (245, 1070), (245, 1120), (158, 1072)]), cut([(244, 1066), (412, 1066), (412, 1240), (244, 1240)])
+    plate = lambda F, z0, slope, half, x0=0: (lambda p: smin(sample(F, *views['front'].px(p)), half * Q - np.abs(p[2] - z0 * Q - slope * np.maximum(np.abs(p[0]) - x0 * Q, 0)), 14))
+    def ball(p):
+        x, y, z = p
+        return np.maximum(r - np.sqrt(x ** 2 + y ** 2 + z ** 2), np.minimum(66 * Q - np.hypot(x, y - 2), np.minimum(z + 136 * Q, -z)))
+    wide = lambda x0, y0, x1, y1: sc([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
+    P = lambda name, pivot, front, tris, views, lathe, **o: dict(name=name, pivot=(pivot[0] * Q, pivot[1] * Q, pivot[2] * Q), side=wide(330, -40, 900, 520), cs=0, front=wide(*front), cf=0, lathe=lathe, tris=tris, views=views, **o)
+    return jointed('horizon', [
+        P('body', (510, 175, 0), (190, 840, 464, 1116), 3000, {'side', 'front', 'rear', 'top'}, ball),
+        P('ring', (570, 175, 0), (150, 815, 504, 1125), 2600, {'front', 'rear'}, plate(R, 48, 0, 20), parent='body'),
+        P('wing', (565, 175, 180), (26, 875, 172, 1135), 1700, {'front', 'rear'}, plate(W, 40, .85, 30, 180), parent='body', mirror=True),
+        P('blades', (510, 285, 0), (240, 1060, 416, 1244), 1500, {'front', 'rear'}, plate(B, 8, 0, 15), parent='body'),
+    ], views, cz, cy, 7.6 / (648 * Q), gold, [tuple(round(v * Q) for v in b) for b in ((255, 905, 400, 1050), (375, 110, 445, 250), (375, 545, 440, 700), (220, 870, 436, 1086))], None, step=2.4, points={'eye': ('body', 374 * Q, 178 * Q, 0)})
+
+
+def altar():
+    cz, foot = 500 * Q, 500 * Q
+    views = {'side': View(cz, foot, 'z', '-y'), 'front': View(314 * Q, 1222 * Q, '-x', '-y'), 'rear': View(941 * Q, 1222 * Q, 'x', '-y'), 'top': View(627 * Q, 628 * Q, '-x', '-z', 1.239, 1.239)}
+    profile = [(373, 502), (627, 502), (627, 455), (575, 440), (565, 350), (627, 300), (627, 212), (373, 212), (373, 268), (432, 330), (438, 440), (373, 455)]
+    every = {'front', 'rear', 'top'}
+    return jointed('altar', [
+        dict(name='body', pivot=(cz, foot, 0), side=sc(profile), cs=0, front=sc([(14, 920), (616, 920), (616, 1226), (14, 1226)]), tris=2600, views=every, k=5),
+        dict(name='screen', parent='body', pivot=(585 * Q, 212 * Q, 0), side=sc([(572, 216), (584, 122), (602, 122), (612, 216)]), cs=0, front=sc([(170, 840), (460, 840), (460, 932), (170, 932)]), tris=300, views={'front', 'rear'}, k=4),
+    ], views, cz, foot, 2.9 / (585 * Q), lambda a: (a.min(-1) > 236) | gold(a), [tuple(round(v * Q) for v in b) for b in ((300, 1000, 330, 1095),)], None)
+
+
 def glove():
     # A right hand, palm down, fingers forward. The front picture is not to scale and only lends its texture.
     a, mask = load('glove')
@@ -659,10 +738,15 @@ JOBS = {
     'mite': mite, 'welder': welder, 'custodian': custodian,
     'valve': lambda: solid('valve', (350, 20, 668, 388), (350, 430, 668, 600), (186, 635, 380, 1002), (643, 635, 838, 1002), 1.2, 4200, k=5, step=2),
     'desk': lambda: solid('desk', (395, 38, 628, 294), (412, 322, 622, 718), (36, 744, 492, 986), (532, 744, 988, 986), 1.15, 3600, k=6, step=2, paint=paint_desk),
-    'stalker': stalker, 'keeper': keeper,
+    'stalker': stalker, 'keeper': keeper, 'paladin': paladin, 'halo': halo, 'horizon': horizon, 'altar': altar,
+    'anchor': lambda: solid('anchor', *(tuple(v * Q for v in b) for b in ((312, 20, 998, 422), (305, 482, 972, 762), (103, 785, 550, 1220), (725, 785, 1132, 1220))), 3.2, 5200, k=5, step=2, glow=lambda a: gold(a) | ((a[..., 0] > 225) & (a[..., 0] - a[..., 2] > 120)), muzzle={'cable': (400 * Q, 205 * Q)}),
+    'turbine': lambda: solid('turbine', *(tuple(v * Q for v in b) for b in ((185, 32, 1100, 388), (188, 457, 1117, 780), (92, 802, 528, 1210), (728, 802, 1165, 1210))), 8.6, 7000, k=12),
+    'prism': lambda: solid('prism', (328, 26, 696, 990), (328, 328, 696, 696), (328, 26, 696, 990), (328, 26, 696, 990), 1.34, 3600, k=3, step=2.4, glow=lambda a: nd.binary_opening((a[..., 0] > 118) & (a[..., 0] - a[..., 2] > 62) & (np.abs(np.arange(1024)[None, :] - 512) < 54) & (np.arange(1024)[:, None] < 850), iterations=1), flat=True),
     'relay': lambda: solid('relay', (262, 28, 696, 340), (266, 360, 664, 732), (42, 684, 474, 998), (546, 684, 986, 998), 2.0, 5000, k=4, step=2, glow=lambda a: hue_glow(a, 'green')),
     'bow': lambda: solid('bow', (120, 42, 904, 366), (120, 358, 904, 666), (68, 682, 470, 988), (555, 682, 956, 988), .74, 7000, k=4, step=2, slab=(30, 11), glow=lambda a: hue_glow(a, 'green'), muzzle={'muzzle': (120, 172)}),
     'train': lambda: solid('train', (20, 40, 1005, 324), (20, 390, 1003, 634), (134, 700, 374, 998), (648, 700, 886, 998), 15., 8000, k=16, despill=True, step=3),
+    'truck': lambda: solid('truck', (118, 33, 910, 353), (117, 383, 907, 655), (130, 687, 412, 1004), (611, 687, 894, 1004), 6.7, 6500, k=9, despill=True, step=2.6),
+    'forklift': lambda: solid('forklift', (211, 30, 811, 384), (185, 415, 812, 623), (156, 652, 354, 1006), (670, 654, 866, 1006), 3.7, 5500, k=5, despill=True, step=2.2),
     'crawler': crawler, 'bench': bench, 'overseer': overseer,
     'generator': lambda: solid('generator', (108, 43, 918, 318), (108, 360, 916, 668), (108, 709, 432, 985), (593, 709, 916, 985), 8.6, 7000, k=14, glow=lambda a: hue_glow(a, 'cyan')),
     'car': lambda: solid('car', (77, 50, 948, 293), (77, 342, 947, 690), (83, 738, 459, 985), (566, 738, 942, 985), 4.9, 7000, k=16, despill=True, step=3),
@@ -675,8 +759,10 @@ def run_job(name):
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
+    import sys
+    names = sys.argv[1:] or list(JOBS)  # names on the command line build only those
     with ProcessPoolExecutor(4) as pool:
-        models = dict(zip(JOBS, pool.map(run_job, JOBS)))
+        models = dict(zip(names, pool.map(run_job, names)))
     for k, m in models.items():
         (OUT / f'model-{k}.json').write_text(json.dumps(m, separators=(',', ':')))
     for k, m in models.items():

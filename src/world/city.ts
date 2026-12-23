@@ -127,7 +127,7 @@ export function buildCity(detail: Detail, solid: Colliders): City {
   B.lamp(-24, 3.6, -114, ORANGE, 1.6, 9);
   L.block('panels', 14.6, 1.5, -126, 0.4, 3, 4.6, { tile: 3 }); L.block('panels', 11.5, 3.1, -126, 6.6, 0.25, 4.8, { tile: 3 });
   L.block('metal', 8.4, 1.5, -124, 0.25, 3, 0.25); L.block('metal', 14.4, 1.5, -123.9, 0.25, 3, 0.25);
-  L.container(-9.6, -106, 0.35, [0.58, 0.44, 0.34]); L.container(9.8, -115, 1.2, [0.5, 0.56, 0.58]);
+  L.vehicle('truck', -9.6, -106, 0.35); L.container(9.8, -115, 1.2, [0.5, 0.56, 0.58]);
   L.car(1.8, -108, 0.9, 0xe8e6da); L.car(-14, -124.4, 1.7, 0x8e9ea4);
   L.barrier(-4, -115, 0.1); L.barrier(3.2, -118.4, -0.1); L.barrier(-9.5, -121, 0.8); L.barrier(16.4, -118, 1.4);
   L.rubble(-30, -104, 3, 2); L.rubble(30.4, -121, 3, 2); L.rubble(-29.5, -124.5, 2.6, 1.4);
@@ -192,7 +192,7 @@ export function buildCity(detail: Detail, solid: Colliders): City {
     const n = 5;
     for (let i = 0; i < n; i++) { const t = (i / (n - 1) - 0.5) * (l - 1); G.add(rng() < 0.5 ? 'fern' : 'azalea', x + Math.cos(y) * t, z - Math.sin(y) * t, 0.75, 1.28); }
   }
-  L.container(-22, -209, 0.7, [0.5, 0.55, 0.57]); L.container(23, -212, 2.2, [0.64, 0.5, 0.38]);
+  L.vehicle('truck', -22, -209, 0.7); L.container(23, -212, 2.2, [0.64, 0.5, 0.38]);
   L.car(-13, -231, 0.6, 0xd4d8da); L.car(14, -214, 2.6, 0xa86450); L.crate(0.8, -213, 1.3, 0.3); L.crate(-20.6, -226, 1.3, 0.1); L.crate(22, -229, 1.3, 0.8);
 
   // ---- growth ----

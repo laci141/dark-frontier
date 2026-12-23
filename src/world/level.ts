@@ -22,7 +22,7 @@ const SKINS: Record<Skin, { wide: number; floors: number; bays: number }> = { fa
 type Side = 'n' | 's' | 'e' | 'w';
 export interface RoomSpec { x0: number; z0: number; x1: number; z1: number; h: number; wall?: string; floor?: string; ceil?: string; tint?: V; tile?: number; open?: Array<{ side: Side; at: number; w: number; h: number }> }
 
-export type DoorSkin = 'entrance' | 'labdoor' | 'blastdoor';
+export type DoorSkin = 'entrance' | 'labdoor' | 'blastdoor' | 'gate';
 export class Door {
   readonly box: Box; private leaves: THREE.Mesh[]; private share: number; target: number;
   constructor(level: Level, relief: boolean, private x: number, private z: number, private w: number, h: number, private across: 'x' | 'z', open: boolean, skin: DoorSkin) {
@@ -262,14 +262,18 @@ export class Level {
   }
 
   container(x: number, z: number, yaw = 0, color: V = [0.7, 0.72, 0.72], y = 0) {
-    const o = { yaw, color, tile: 5.2, bevel: 0.05 };
-    this.batch.box('panels', x, y + 1.35, z, 2.5, 2.5, 6, { ...o, skip: '' });
-    const c = Math.cos(yaw), s = Math.sin(yaw);
-    for (const [ex, ez] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-      const lx = ex * 1.22, lz = ez * 2.97;
-      this.batch.box('metal', x + lx * c + lz * s, y + 1.35, z - lx * s + lz * c, 0.2, 2.7, 0.2, { yaw });
-    }
+    const c = Math.cos(yaw), s = Math.sin(yaw), tint = color.map((v) => v * 1.5) as V, at = (a: number, b: number, d: number): V => [x + a * c + d * s, y + b, z - a * s + d * c], X = 1.25, Z = 3.03, H = 2.7;
+    const face = (a: V, b: V, d: V, e: V, uv: [number, number, number, number]) => this.batch.quad('container', a, b, d, e, uv, tint, 1.6);
+    face(at(X, 0, Z), at(X, 0, -Z), at(X, H, -Z), at(X, H, Z), [0, 0.5, 1, 1]); face(at(-X, 0, -Z), at(-X, 0, Z), at(-X, H, Z), at(-X, H, -Z), [0, 0.5, 1, 1]);
+    face(at(-X, 0, Z), at(X, 0, Z), at(X, H, Z), at(-X, H, Z), [0, 0, 0.375, 0.5]); face(at(X, 0, -Z), at(-X, 0, -Z), at(-X, H, -Z), at(X, H, -Z), [0.375, 0, 0.75, 0.5]);
+    face(at(-X, H, Z), at(X, H, Z), at(X, H, -Z), at(-X, H, -Z), [0.75, 0, 1, 0.5]);
     this.solid.add(x, y + 1.35, z, 2.55, 2.7, 6.1, yaw);
+  }
+
+  /** Things as large as a car that stand about: a model and the box one bumps into. */
+  vehicle(name: 'truck' | 'forklift', x: number, z: number, yaw: number) {
+    const [w, h, l] = name === 'truck' ? [2.3, 2.7, 6.7] : [1.25, 2.18, 3.7];
+    this.model(name, x, h / 2, z, yaw); this.solid.add(x, h / 2, z, w, h, name === 'truck' ? l : l * 0.72, yaw);
   }
 
   crate(x: number, z: number, size = 1.2, yaw = 0, y = 0) {
@@ -471,7 +475,9 @@ export class Level {
       labceil: () => mat({ roughness: 0.85 }, 'labceil'), pipes: () => mat({ roughness: 0.62, metalness: 0.35 }, 'pipes'),
       dish: () => mat({ map: texture('dish'), roughness: 0.8, alphaTest: 0.4, side: THREE.DoubleSide }),
       glowMain: () => this.mainGlow, rock: () => mat({ roughness: 0.97 }, 'cliff'), floor: () => this.floorMaterial(),
-      glowGreen: () => glow(GREEN, 2.6), glowViolet: () => glow(VIOLET, 3), glowGold: () => glow(GOLD, 2.4), tiles: () => mat({ roughness: 0.5, metalness: 0.02 }, 'tiles'), tunnelwall: () => mat({ roughness: 0.93 }, 'tunnelwall'), gravel: () => mat({ roughness: 0.97 }, 'gravel'), terrazzo: () => mat({ roughness: 0.6 }, 'terrazzo'), dots: () => mat({ roughness: 0.6 }, 'dots'),
+      glowGreen: () => glow(GREEN, 2.6), glowViolet: () => glow(VIOLET, 3), glowGold: () => glow(GOLD, 2.4), rooftop: () => mat({ roughness: 0.72, metalness: 0.3 }, 'rooftop'), plaza: () => mat({ roughness: 0.66, metalness: 0.02 }, 'plaza'), stonewall: () => mat({ roughness: 0.55, metalness: 0.05 }, 'stonewall'),
+      container: () => mat({ map: texture('container'), normalMap: this.detail.reliefMaps ? texture('container-n') : null, roughness: 0.7, metalness: 0.25 }),
+      gateframe: () => mat({ map: texture('gateframe'), normalMap: this.detail.reliefMaps ? texture('gateframe-n') : null, roughness: 0.5, metalness: 0.15, alphaTest: 0.5 }), tiles: () => mat({ roughness: 0.5, metalness: 0.02 }, 'tiles'), tunnelwall: () => mat({ roughness: 0.93 }, 'tunnelwall'), gravel: () => mat({ roughness: 0.97 }, 'gravel'), terrazzo: () => mat({ roughness: 0.6 }, 'terrazzo'), dots: () => mat({ roughness: 0.6 }, 'dots'),
       reactorwall: () => mat({ roughness: 0.55, metalness: 0.35 }, 'reactorwall'), liftwall: () => mat({ map: texture('liftwall'), roughness: 0.7, metalness: 0.2, alphaTest: 0.35, side: THREE.DoubleSide }), bark: () => mat({ roughness: 0.96 }, 'bark'), root: () => mat({ roughness: 0.96 }, 'root'), mosswall: () => mat({ roughness: 0.95 }, 'mosswall'),
       metro: () => mat({ map: texture('metro'), roughness: 0.9, alphaTest: 0.4, side: THREE.DoubleSide }), glasshouse: () => mat({ map: texture('glasshouse'), roughness: 0.4, alphaTest: 0.4, side: THREE.DoubleSide }), lily: () => mat({ map: texture('lily'), roughness: 0.55, alphaTest: 0.45, side: THREE.DoubleSide }),
       emitter: () => mat({ map: texture('emitter'), emissiveMap: texture('emitter-e'), emissive: 0xffffff, emissiveIntensity: 3, roughness: 0.6, alphaTest: 0.4, side: THREE.DoubleSide }), water: () => this.waterMaterial(),

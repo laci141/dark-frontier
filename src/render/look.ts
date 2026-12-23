@@ -13,7 +13,7 @@ export interface Mood {
   column: [number, number, number]; moss: number; road: number;
   /** Height (sine of the angle) up to which the haze covers the sky. */
   rise: number;
-  ring: { file: string; turns: number; row: number }; ringTint: [number, number, number];
+  ring: { file: string; turns: number; row: number; /** Share of the usual haze in front of it. */ haze?: number }; ringTint: [number, number, number];
   /** Share of the ground under water, and rain in the air. */
   wet: number; rain: boolean;
   /** Below ground: thicker air inside, and the suit lamp works. */
@@ -28,8 +28,8 @@ export const MOODS = {
     photo: { file: 'dawn', at: 0.7 }, clouds: [0.92, 0.98, 0.9], glow: 0.62, disc: 0.4, column: [0.2, 0.95, 0.42], moss: 0.2, road: -40, rise: 0.34, ring: { file: 'jungle', turns: 4, row: 330 }, ringTint: [0.78, 0.86, 0.74], wet: 0.05, rain: false },
   deep: { name: 'deep', sunDir: [0.2, 0.9, -0.3], sun: [0.6, 0.6, 0.8], power: 0, fog: [0.07, 0.062, 0.1], fogSun: [0, 0, 0], density: 0.02, sky: 0x8a86a8, ground: 0x2a2730, hemi: 0.8, exposure: 1.25,
     photo: { file: 'storm', at: 0.671 }, clouds: [0.12, 0.12, 0.18], glow: 0, disc: 0, column: [0.4, 0.2, 0.9], moss: 0, road: -101, rise: 0.2, ring: { file: 'range', turns: 3, row: 122 }, ringTint: [0.02, 0.02, 0.03], wet: 0, rain: false, deep: 0.0145 },
-  dawn: { name: 'dawn', sunDir: [0.3, 0.2, -0.9], sun: [1, 0.76, 0.5], power: 4.6, fog: [0.4, 0.4, 0.46], fogSun: [1.1, 0.66, 0.32], density: 0.0052, sky: 0xb4bcd2, ground: 0x6a5a4c, hemi: 1.4, exposure: 1.02,
-    photo: { file: 'sky', at: 0.559 }, clouds: [1.12, 1.0, 0.96], glow: 1.1, disc: 1, column: [1, 0.72, 0.3], moss: 0, road: -101, rise: 0.16, ring: { file: 'skyline', turns: 3, row: 142 }, ringTint: [0.72, 0.64, 0.6], wet: 0, rain: false },
+  dawn: { name: 'dawn', sunDir: [0.3, 0.2, -0.9], sun: [1, 0.76, 0.5], power: 3.7, fog: [0.44, 0.37, 0.42], fogSun: [1.15, 0.6, 0.22], density: 0.0052, sky: 0xb4bcd2, ground: 0x6a5a4c, hemi: 1.4, exposure: 1.02,
+    photo: { file: 'sunrise', at: 0.636 }, clouds: [0.95, 0.95, 1], glow: 0.3, disc: 0.55, column: [1, 0.72, 0.3], moss: 0, road: -101, rise: 0.07, ring: { file: 'skyrise', turns: 5, row: 578, haze: 0.5 }, ringTint: [1, 0.96, 0.94], wet: 0, rain: false },
 } satisfies Record<string, Mood>;
 
 export const SUN_DIR = new THREE.Vector3();

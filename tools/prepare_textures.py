@@ -229,3 +229,36 @@ a[:, :n] = a[:, :n] * k + a[:, w - n:] * (1 - k)
 save(a[:, :w - n], 'storm', 88)
 print('storm', a[:, :w - n].shape)
 print('skyline', sky.shape, 'ivy', ivy.shape)
+
+# ---- mission 5 ----
+for name, gain in (('rooftop', 1.), ('plaza', .92), ('stonewall', .96)):
+    a = np.clip(np.asarray(Image.open(SRC / f'{name}.jpg').convert('RGB').resize((1024, 1024), 1)).astype(np.float32) * gain, 0, 255)
+    save(a, name, 78); save(wrap_normal(a, 2.4), f'{name}-n', 78)
+
+# Station gate: the two leaves, and the frame round them with a hole.
+a, _ = load('gate')
+leaves = np.asarray(Image.fromarray(a[195:1150, 340:915].astype(np.uint8)).resize((768, 1216), 3)).astype(np.float32)
+save(leaves, 'gate', 84); save(normal_map(leaves, 2.4), 'gate-n', 78)
+c = cutout(a, 'gateframe', (86, 12, 1170, 1224))
+c[195 - 12:1150 - 12, 340 - 86:915 - 86, 3] = 0
+save(c, 'gateframe', 84); save(normal_map(c[..., :3], 2.2), 'gateframe-n', 78)
+
+a, _ = load('pad')
+c = cutout(a, 'pad', (24, 16, 1230, 1220)); c = np.asarray(Image.fromarray(np.clip(c, 0, 255).astype(np.uint8)).resize((640, 640), 3)).astype(np.float32)
+save(c, 'pad', 84)
+light = (c[..., 0] > 236) & (c[..., 1] > 190) & (c[..., 0] - c[..., 2] > 60)
+save(c[..., :3] * np.clip(nd.gaussian_filter(nd.binary_dilation(light, iterations=2).astype(np.float32), 1.6)[..., None] * 1.3, 0, 1), 'pad-e', 80)
+
+a, _ = load('skyrise'); w_ = a.shape[1]; k = np.linspace(0, 1, 46)[None, :, None]
+a[:, :46] = a[:, :46] * k + a[:, w_ - 46:] * (1 - k)
+cutout(a[:, :w_ - 46], 'skyrise', (0, 70, w_ - 46, 800))
+a = np.asarray(Image.open(SRC / 'sunrise.jpg').convert('RGB')).astype(np.float32)[:512]; w_ = a.shape[1]; k = np.linspace(0, 1, 160)[None, :, None]
+a[:, :160] = a[:, :160] * k + a[:, w_ - 160:] * (1 - k)
+save(a[:, :w_ - 160], 'sunrise', 88)
+
+# Shipping container: two sides, then both ends, on one sheet.
+a, _ = load('container')
+sheet = np.zeros((768, 1024, 3), np.float32)
+put = lambda box, at: sheet.__setitem__((slice(at[1], at[3]), slice(at[0], at[2])), np.asarray(Image.fromarray(np.clip(a[box[1] + 3:box[3] - 3, box[0] + 3:box[2] - 3], 0, 255).astype(np.uint8)).resize((at[2] - at[0], at[3] - at[1]), 3)))
+put((109, 25, 915, 325), (0, 0, 1024, 384)); put((110, 703, 403, 1003), (0, 384, 384, 768)); put((621, 703, 914, 1003), (384, 384, 768, 768)); put((200, 370, 460, 655), (768, 384, 1024, 768))
+save(sheet, 'container', 80); save(normal_map(sheet, 3.), 'container-n', 78)

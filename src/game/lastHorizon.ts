@@ -8,6 +8,8 @@ import { Horizon, type Prism } from '../enemies/horizon';
 import { Paladin } from '../enemies/paladin';
 import { Scout } from '../enemies/scout';
 import { Turret } from '../enemies/turret';
+import { texture } from '../render/assets';
+import { buildRig, sheetMaterial } from '../render/models';
 import type { WeaponName } from '../player/weapon';
 import { CYAN, GOLD, GREEN, ORANGE, moving, surface, type Surface } from '../render/look';
 import type { Marker } from '../ui/hud';
@@ -39,18 +41,18 @@ export class LastHorizon extends Mission {
   aimed = -1;
   private walls: Array<{ mesh: THREE.Mesh; z: number; phase: number }> = []; private shock = 0;
   private button = new Terminal(PLACES5.button.x, 0, PLACES5.button.z, -Math.PI / 2); private ride = 0;
-  private pads: Array<{ ring: Surface; wait: number }> = []; private safe = v(0, 0, 0); private safeWait = 0;
+  private pads: Array<{ ring: Surface; tip: Surface; wait: number }> = []; private safe = v(0, 0, 0); private safeWait = 0;
   private gust = 6; private blown = 0;
   /** Anchors already released; kept over a death and in the save. */
   released = new Set<number>(); private cables: THREE.Mesh[] = []; private levers: Surface[] = [];
-  prisms: Prism[] = PLACES5.prisms.map((p) => ({ ...p, ready: true })); private crystals: Array<{ mesh: THREE.Mesh; m: Surface; wait: number }> = [];
+  prisms: Prism[] = PLACES5.prisms.map((p) => ({ ...p, ready: true })); private crystals: Array<{ m: Surface; wait: number }> = [];
   private door = new THREE.Group(); private doorSize = 0; private people: THREE.InstancedMesh; private walk = 0; private closing = false;
   private plates: Surface[] = [];
   boss: Horizon | null = null; private reached = 1; private left = Infinity;
 
   constructor(g: Game, private s: Summit) {
     super(g);
-    const solid = s.level.solid, white = moving(surface({ color: 0xd9d5cc, roughness: 0.42, metalness: 0.12 })), dark = moving(surface({ color: 0x24262b, roughness: 0.4, metalness: 0.5 }));
+    const solid = s.level.solid, dark = moving(surface({ color: 0x24262b, roughness: 0.4, metalness: 0.5 }));
     const add = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, parent: THREE.Object3D = this.props) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent.add(o); return o; };
     const lamp = (c: THREE.Color, k = 1) => moving(surface({ color: 0x0a0a0a, emissive: c, emissiveIntensity: k }));
 
@@ -81,25 +83,22 @@ export class LastHorizon extends Mission {
     this.props.add(this.button.root); solid.add(PLACES5.button.x, 0.9, PLACES5.button.z, 0.9, 1.8, 0.9);
 
     for (const p of PLACES5.pads) {
-      const ring = lamp(GOLD, 2.4); this.pads.push({ ring, wait: 0 });
-      add(new THREE.CylinderGeometry(1.35, 1.5, 0.08, 40), dark, p.x, 0.04, p.z);
-      for (const r of [0.45, 0.8, 1.15]) add(new THREE.TorusGeometry(r, 0.045, 8, 44).rotateX(Math.PI / 2), ring, p.x, 0.09, p.z);
+      const ring = moving(surface({ map: texture('pad'), emissiveMap: texture('pad-e'), emissive: 0xffffff, emissiveIntensity: 2.4, roughness: 0.5, metalness: 0.2 })), tip = lamp(GOLD, 2.4); this.pads.push({ ring, tip, wait: 0 });
+      add(new THREE.CylinderGeometry(1.5, 1.6, 0.1, 44, 1, true), dark, p.x, 0.05, p.z); add(new THREE.CircleGeometry(1.5, 44).rotateX(-Math.PI / 2), ring, p.x, 0.1, p.z);
       // A pointer to the landing place.
-      const a = Math.atan2(p.tx - p.x, p.tz - p.z), o = add(new THREE.ConeGeometry(0.16, 0.42, 3).rotateX(Math.PI / 2), ring, p.x + Math.sin(a) * 1.75, 0.1, p.z + Math.cos(a) * 1.75); o.rotation.y = a; o.scale.y = 0.3;
+      const a = Math.atan2(p.tx - p.x, p.tz - p.z), o = add(new THREE.ConeGeometry(0.16, 0.42, 3).rotateX(Math.PI / 2), tip, p.x + Math.sin(a) * 1.85, 0.1, p.z + Math.cos(a) * 1.85); o.rotation.y = a; o.scale.y = 0.3;
     }
 
     // Anchors: claws that hold a cable of light running up to the crown.
     const rope = new THREE.MeshBasicMaterial({ color: GOLD.clone().multiplyScalar(2.6), transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
     for (const p of PLACES5.anchors) {
-      const m = lamp(GOLD, 2); this.levers.push(m); solid.add(p.x, 0.9, p.z, 1.7, 1.8, 1.7);
-      add(new THREE.CylinderGeometry(0.85, 1.05, 0.5, 8), dark, p.x, 0.25, p.z); add(new THREE.CylinderGeometry(0.3, 0.42, 0.9, 16), white, p.x, 0.9, p.z); add(new THREE.TorusGeometry(0.5, 0.06, 8, 30).rotateX(Math.PI / 2), m, p.x, 1.3, p.z);
-      for (let k = 0; k < 4; k++) { const a = (k / 4) * 6.283 + 0.785, o = add(new THREE.BoxGeometry(0.2, 1.2, 0.34), white, p.x + Math.sin(a) * 0.62, 1.1, p.z + Math.cos(a) * 0.62); o.rotation.set(-0.3, a, 0, 'YXZ'); }
-      const a = v(p.x, 1.4, p.z), b = v(PLACES5.heart.x, 13, PLACES5.heart.z), c = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1, 8, 1, true).rotateX(Math.PI / 2).translate(0, 0, 0.5), rope);
+      const m = moving(sheetMaterial('anchor', { emissiveIntensity: 2 })), o = buildRig('anchor', m).root, yaw = Math.atan2(-(PLACES5.heart.x - p.x), -(PLACES5.heart.z - p.z)); this.levers.push(m);
+      o.position.set(p.x, 0.93, p.z); o.rotation.y = yaw; this.props.add(o); solid.add(p.x, 0.9, p.z, 1.5, 1.8, 3.1, yaw);
+      const a = v(0, 0.1, -1.2).applyAxisAngle(v(0, 1, 0), yaw).add(v(p.x, 0.93, p.z)), b = v(PLACES5.heart.x, 13, PLACES5.heart.z), c = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1, 10, 1, true).rotateX(Math.PI / 2).translate(0, 0, 0.5), rope);
       c.position.copy(a); c.lookAt(b); c.scale.z = a.distanceTo(b); c.frustumCulled = false; this.props.add(c); this.cables.push(c);
     }
     for (const p of PLACES5.prisms) {
-      const m = moving(surface({ color: 0x6a4a18, emissive: GOLD, emissiveIntensity: 1.6, roughness: 0.12, metalness: 0.2 })), mesh = add(new THREE.OctahedronGeometry(0.62), m, p.x, 1.9, p.z); mesh.scale.y = 2; this.crystals.push({ mesh, m, wait: 0 });
-      add(new THREE.CylinderGeometry(0.7, 0.9, 0.5, 6), white, p.x, 0.25, p.z); for (const s of [0, 1, 2]) { const a = (s / 3) * 6.283, o = add(new THREE.BoxGeometry(0.12, 2.3, 0.2), dark, p.x + Math.sin(a) * 0.72, 1.5, p.z + Math.cos(a) * 0.72); o.rotation.y = a; }
+      const m = moving(sheetMaterial('prism', { roughness: 0.3, emissiveIntensity: 1.6 })), o = buildRig('prism', m).root; o.position.set(p.x, 1.75, p.z); o.rotation.y = Math.atan2(p.x, p.z + 262); this.props.add(o); this.crystals.push({ m, wait: 0 });
       solid.add(p.x, 1.5, p.z, 1.3, 3, 1.3, 0, true);
     }
 
@@ -116,8 +115,10 @@ export class LastHorizon extends Mission {
     const body = new THREE.LatheGeometry([[0, 0], [0.13, 0], [0.16, 0.45], [0.2, 0.85], [0.24, 1.2], [0.22, 1.36], [0.08, 1.46], [0.07, 1.52], [0.12, 1.6], [0.125, 1.68], [0.08, 1.78], [0, 1.8]].map(([r, y]) => new THREE.Vector2(r, y)), 14).scale(1, 1, 0.7);
     this.people = new THREE.InstancedMesh(body, new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.32, 1.05), transparent: true, opacity: 0.94 }), PEOPLE); this.people.frustumCulled = false; this.people.visible = false; this.props.add(this.people);
 
-    const q = PLACES5.altar; add(new THREE.BoxGeometry(3.4, 0.9, 1), white, q.x, 0.75, q.z); add(new THREE.BoxGeometry(3.6, 0.1, 1.2), dark, q.x, 1.24, q.z); solid.add(q.x, 0.7, q.z, 3.6, 1.4, 1.2);
-    for (const e of [-0.95, 0.95]) { const m = lamp(e < 0 ? GOLD : CYAN, 0.3); this.plates.push(m); add(new THREE.CylinderGeometry(0.42, 0.42, 0.08, 34), m, q.x + e, 1.31, q.z); }
+    const q = PLACES5.altar, desk = buildRig('altar', moving(sheetMaterial('altar', { emissiveIntensity: 1.6 }))).root;
+    // The back of the console looks away from the city, the plates are on the side of the player.
+    desk.position.set(q.x, 0.02, q.z); desk.rotation.y = Math.PI; this.props.add(desk); solid.add(q.x, 0.7, q.z, 2.9, 1.4, 1.2);
+    for (const e of [-0.61, 0.61]) { const m = lamp(e < 0 ? new THREE.Color(1, 0.96, 0.88) : GOLD, 0.3); this.plates.push(m); add(new THREE.CylinderGeometry(0.27, 0.29, 0.07, 34), m, q.x + e, 1.46, q.z); }
   }
 
   // ---- setting up ----------------------------------------------------------------------------------
@@ -164,8 +165,8 @@ export class LastHorizon extends Mission {
     U({ at: v(PLACES5.button.x, 1.4, PLACES5.button.z), reach: 2.7, label: 'Start the lift', scan: 'Lift control', ready: () => this.stage === 'lift', use: () => this.startRide() });
     PLACES5.anchors.forEach((p, i) => U({ at: v(p.x, 1.3, p.z), reach: 2.9, label: 'Release the anchor', scan: `Light anchor ${i + 1}`, ready: () => this.stage === 'roofs' && !this.released.has(i), use: () => this.release(i) }));
     const q = PLACES5.altar, end = (close: boolean) => { this.closing = close; this.ending = close ? ENDING5_CLOSE : ENDING5_OPEN; this.epilogue = close ? 'Everybody is home, and the door is closed. You stood on the roof until the sun was up.' : 'Everybody is home, and the door stays open. Somebody has to say hello first.'; this.enter('over'); this.surge = 1; g.audio.boot(); g.win(); };
-    U({ at: v(q.x - 0.95, 1.3, q.z), reach: 2.6, label: 'Leave the door open for good', scan: 'Plate: open', ready: () => this.stage === 'finish', use: () => end(false) });
-    U({ at: v(q.x + 0.95, 1.3, q.z), reach: 2.6, label: 'Bring everybody home, then close it', scan: 'Plate: close', ready: () => this.stage === 'finish', use: () => end(true) });
+    U({ at: v(q.x - 0.61, 1.3, q.z), reach: 2.6, label: 'Leave the door open for good', scan: 'Plate: open', ready: () => this.stage === 'finish', use: () => end(false) });
+    U({ at: v(q.x + 0.61, 1.3, q.z), reach: 2.6, label: 'Bring everybody home, then close it', scan: 'Plate: close', ready: () => this.stage === 'finish', use: () => end(true) });
     this.placeLogs(LOGS5, PLACES5.logs); this.placeSupplies(PLACES5.supplies);
   }
 
@@ -259,7 +260,7 @@ export class LastHorizon extends Mission {
     const g = this.g, p = g.player;
     PLACES5.pads.forEach((q, i) => {
       const k = this.pads[i], open = !q.locked || this.released.size === 2; k.wait = Math.max(0, k.wait - dt);
-      k.ring.emissive.copy(open ? GOLD : ORANGE); k.ring.emissiveIntensity = open ? 2.2 + Math.sin(this.clock * 4 - i) * 0.8 : 0.25;
+      k.tip.emissive.copy(open ? GOLD : ORANGE); k.ring.emissive.setHex(open ? 0xffffff : 0xff5a20); k.tip.emissiveIntensity = k.ring.emissiveIntensity = open ? 1.1 + Math.sin(this.clock * 4 - i) * 0.4 : 0.2;
       if (!open || k.wait > 0 || !p.grounded || Math.hypot(p.pos.x - q.x, p.pos.z - q.z) > 1.15) return;
       k.wait = 1.5; const time = (2 * UP) / FALL; p.launch((q.tx - q.x) / time, UP, (q.tz - q.z) / time);
       g.audio.enemy('leap', p.pos, 1.5); g.audio.shock(); p.shake(0.6, 0.3); g.particles.flash(v(q.x, 0.4, q.z), GOLD, 2); for (let n = 0; n < 3; n++) g.particles.puff(v(q.x, 0.3, q.z), 3, 0.8, 0.5, 0.6);
@@ -289,8 +290,8 @@ export class LastHorizon extends Mission {
     });
     this.exit.emissive.copy(flow.done ? GREEN : ORANGE); this.exit.emissiveIntensity = flow.done ? 4 : 0.7 + Math.sin(this.clock * 5) * 0.4;
     this.levers.forEach((m, i) => { m.emissiveIntensity = this.released.has(i) ? 0.1 : 2 + Math.sin(this.clock * 4 + i); });
-    this.crystals.forEach((c, i) => { c.wait = Math.max(0, c.wait - dt); this.prisms[i].ready = c.wait <= 0; c.mesh.rotation.y += dt * (c.wait > 0 ? 0.2 : 0.9); c.m.emissiveIntensity = damp(c.m.emissiveIntensity, c.wait > 0 ? 0.05 : 1.7 + Math.sin(this.clock * 3 + i) * 0.5, 5, dt); });
-    this.plates.forEach((m, i) => { m.emissiveIntensity = this.stage === 'finish' ? 2.6 + Math.sin(this.clock * 3 + i * 3) : 0.2; });
+    this.crystals.forEach((c, i) => { c.wait = Math.max(0, c.wait - dt); this.prisms[i].ready = c.wait <= 0; c.m.emissiveIntensity = damp(c.m.emissiveIntensity, c.wait > 0 ? 0.02 : 1.7 + Math.sin(this.clock * 3 + i) * 0.5, 5, dt); });
+    this.plates.forEach((m, i) => { m.emissiveIntensity = this.stage === 'finish' ? 1.3 + Math.sin(this.clock * 3 + i * 3) * 0.5 : 0.2; });
     this.button.draw(this.stage === 'lift' ? ['ROOF LIFT', 'READY'] : this.stage === 'ride' ? ['ROOF LIFT', 'GOING UP'] : ['ROOF LIFT', 'NO POWER'], this.stage === 'ride' ? clamp(this.ride / RIDE, 0, 1) : -1, '#ffe2a6');
   }
   private portal(dt: number, size: number) { this.doorSize = damp(this.doorSize, size, 1.4, dt); this.door.visible = this.doorSize > 0.01; this.door.scale.setScalar(Math.max(0.001, this.doorSize)); this.door.children[1].rotation.z += dt * 0.2; }

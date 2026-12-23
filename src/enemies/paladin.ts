@@ -1,20 +1,32 @@
 import * as THREE from 'three';
-import { dampAngle } from '../core/math';
+import { damp, dampAngle } from '../core/math';
+import { modelData } from '../render/assets';
 import { GOLD } from '../render/look';
-import type { Arena } from './enemy';
+import type { Arena, Zone } from './enemy';
 import { Guard } from './guard';
 
 /** Guard of honour. Shoots like the others, but every now and then it rushes in and strikes; after the strike its shield is open. */
 export class Paladin extends Guard {
   override readonly name: string = 'Paladin';
-  private rush = 2.5 + Math.random() * 2; private dash = -1; private bitten = false; private dir = new THREE.Vector3();
+  override readonly zones: Zone[] = [
+    { node: 'shield', at: [0, 0.16, 0], r: 0.24, factor: 0.05, kind: 'shield' }, { node: 'shield', at: [0, -0.2, 0], r: 0.26, factor: 0.05, kind: 'shield' },
+    { node: 'head', at: [0, 0.12, 0], r: 0.17, factor: 1.9, kind: 'weak' }, { node: 'torso', at: [0, 0.3, 0], r: 0.27, factor: 1, kind: 'body' }, { node: 'pelvis', at: [0, 0, 0], r: 0.21, factor: 0.8, kind: 'body' },
+    { node: 'foreR', at: [0, -0.15, -0.1], r: 0.15, factor: 0.8, kind: 'body' }, ...(['L', 'R'] as const).flatMap((s): Zone[] => [{ node: `thigh${s}`, at: [0, -0.24, 0], r: 0.17, factor: 0.7, kind: 'body' }, { node: `shin${s}`, at: [0, -0.3, 0], r: 0.16, factor: 0.7, kind: 'body' }]),
+  ];
+  private blade: THREE.Mesh; private rush = 2.5 + Math.random() * 2; private dash = -1; private bitten = false; private dir = new THREE.Vector3();
   constructor(a: Arena, x: number, z: number, route: Array<{ x: number; z: number }> = [], yaw = 0) {
-    super(a, x, z, route, yaw, { model: 'guard', health: 190, scale: 1.12 });
-    this.tint.setRGB(1.5, 1.32, 0.95); this.material.emissive.setRGB(1.3, 0.95, 0.35);
+    super(a, x, z, route, yaw, { model: 'paladin', health: 190, scale: 1 });
+    // The blade is light, so it is not cut from the picture.
+    const m = new THREE.MeshBasicMaterial({ color: GOLD.clone().multiplyScalar(3.2) });
+    this.blade = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.034, 1.15, 4).scale(1, 1, 0.45).translate(0, 0.6, 0), m); this.blade.rotation.x = -1.95;
+    const hand = modelData('paladin').points.muzzle; this.blade.position.set(...hand); this.rig.nodes.foreR.add(this.blade);
   }
   override think(dt: number) {
     const p = this.a.player, dx = p.pos.x - this.pos.x, dz = p.pos.z - this.pos.z, d = Math.hypot(dx, dz);
     if (this.mood !== 'attack') this.dash = -1;
+    // Raised for the strike, swept down through it; the cape trails behind.
+    this.blade.rotation.x = damp(this.blade.rotation.x, this.dash < 0 ? -1.95 : this.dash < 0.55 ? -0.3 : this.dash < 1.05 ? -2.3 : -2.7, 12, dt); this.blade.visible = this.mood !== 'stunned';
+    this.rig.nodes.cape.rotation.x = damp(this.rig.nodes.cape.rotation.x, -0.05 - Math.min(0.7, this.speed * 0.1) + Math.sin(this.a.time * 2 + this.pos.x) * 0.03, 5, dt);
     if (this.dash < 0) {
       super.think(dt); this.rush -= dt;
       if (this.mood === 'attack' && this.sees && this.rush <= 0 && d < 11 && d > 2.4 && Math.abs(p.pos.y - this.pos.y) < 1) { this.dash = 0; this.bitten = false; this.path = []; this.a.sound('charge', this.pos, 1); }

@@ -91,7 +91,7 @@ export class Drone extends Enemy {
     const bob = Math.sin(this.a.time * 2.6 + this.seed) * 0.05;
     this.rig.nodes.body.position.y = bob;
     const speed = -this.vel.x * Math.sin(this.yaw) - this.vel.z * Math.cos(this.yaw);
-    for (const n of ['podL', 'podR']) this.rig.nodes[n].rotation.x = damp(this.rig.nodes[n].rotation.x, -speed * 0.09, 6, dt);
+    for (const n of ['podL', 'podR']) if (this.rig.nodes[n]) this.rig.nodes[n].rotation.x = damp(this.rig.nodes[n].rotation.x, -speed * 0.09, 6, dt);
   }
 
   protected shoot(dt: number) {

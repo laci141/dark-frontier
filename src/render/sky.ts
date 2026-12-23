@@ -75,7 +75,7 @@ export class Sky {
           vec3 d = normalize(vDir); float s = max(dot(d, vec3(${vec(SUN_DIR)})), 0.);
           vec3 haze = vec3(${vec(FOG_COLOR)}) + vec3(${vec(FOG_SUN)}) * (.16 * s * s + 0.55 * pow(s, 12.));
           float near = 1. - smoothstep(.05, .5, max(t.r, max(t.g, t.b)));
-          gl_FragColor = vec4(mix(t.rgb * vec3(${mood.ringTint.map((n) => n.toFixed(3)).join(',')}), haze, .52 + .3 * smoothstep(-.12, .03, d.y) - .18 * near), t.a);
+          gl_FragColor = vec4(mix(t.rgb * vec3(${mood.ringTint.map((n) => n.toFixed(3)).join(',')}), haze, (.52 + .3 * smoothstep(-.12, .03, d.y) - .18 * near) * ${(mood.ring.haze ?? 1).toFixed(2)}), t.a);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,

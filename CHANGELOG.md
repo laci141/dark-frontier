@@ -3,6 +3,8 @@
 ## 2026-12-23
 
 ### Added
+- Own pictures for mission 5: Paladin, Halo and Horizon, station gate, marble walls and square, roof plates, turbines, crystals, light anchors, launch pads, the last console, a sky at sunrise and towers above the clouds.
+- Military trucks, a forklift and photographed shipping containers in the earlier missions, made from pictures of Ashfall.
 - Mission 5, Last Horizon, the end of the story: the station forecourt, a turbine hall with timed currents, a circuit to repair, roofs above a sea of clouds with launch pads and a windy bridge, two new machines (Paladin, Halo), the last fight against Horizon and two endings.
 - Own models for the Mite, the Welder, the Custodian, the coolant vents and the control desks; photographed station tiles, tunnel, gravel, terrazzo, armoured walls, blast doors, lift cage and reactor core for mission 4; portraits of Rhea Solberg and Emil Brandt.
 - Mission 4, Dark Facility: underground platform, railway tunnel, signal lock, freight lift, steam corridor, nest, workshop and the reactor. Intro, ending, four audio logs, four checkpoints.
