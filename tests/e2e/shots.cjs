@@ -1,0 +1,9 @@
+// Runs steps in the page and takes pictures. QUAL=high node tests/e2e/shots.cjs <name> 960x540 no "<script>" 300 shot   (touch instead of no: phone)
+// Needs `npm run build` and `npx vite preview --port 5201` first. URL=<address> tests another one, OUT=<folder> takes the pictures.
+const URL=process.env.URL||'http://localhost:5201/#debug';
+const {chromium}=require('playwright');(async()=>{const S=(process.env.OUT||require('os').tmpdir())+'/';const [,,out,size,touch,...steps]=process.argv;const [w,h]=size.split('x').map(Number);
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
+const c=await b.newContext({viewport:{width:w,height:h},hasTouch:touch==='touch',isMobile:touch==='touch'});const p=await c.newPage();p.on('console',m=>{const t=m.text();if(!/vite|GPU stall|GL Driver|fonts/.test(t))console.log('·',t.slice(0,400))});p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,600)));
+await c.addInitScript(q=>{if(q)localStorage.setItem('dark-frontier.settings',JSON.stringify({quality:q}))},process.env.QUAL||'');await p.goto(URL);await p.waitForFunction(()=>document.body.dataset.screen==='title',null,{timeout:50000});await p.evaluate(async()=>{game.instant=true;for(const n of [1,2,3,4,5])await game.prepare(n)}).catch(()=>console.log('no title'));
+let n=0;for(const s of steps){if(/^\d+$/.test(s)){await p.waitForTimeout(+s);continue}if(s==='shot'){await p.screenshot({path:`${S}${out}${n++}.png`,timeout:60000});continue}if(s.startsWith('key:')){await p.keyboard.press(s.slice(4));continue}const r=await p.evaluate(x=>{const g=window.game;return eval(x)},s).catch(e=>'EVAL '+e.message.slice(0,300));if(r!==undefined&&r!==null)console.log(JSON.stringify(r).slice(0,900));}
+await b.close()})()

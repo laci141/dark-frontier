@@ -1,0 +1,93 @@
+# Dark Frontier: átadás (2026-12-23, Europe/Bucharest)
+
+**Hol tartunk:** mind az öt küldetés kész, két befejezéssel. Fent van a GitHubon és mindkét címen. Félbehagyott munka nincs.
+
+| Mi | Hol |
+| --- | --- |
+| Repó (nyilvános) | https://github.com/laci141/dark-frontier, ág: `main` |
+| Utolsó játékot érintő commit | `a9cae2b` |
+| Saját cím | https://dark-frontier.laszlokasa6.workers.dev (minden push után magától frissül) |
+| claude.ai oldal | https://claude.ai/artifact/QChmEUN41xJzWyBMzsfWdH (nyilvános, külön kell frissíteni) |
+
+## Így folytasd egy új chatben
+
+1. Nyiss új Claude Code chatet, és válaszd ki a `laci141/dark-frontier` repót.
+2. Írd be ezt:
+
+```text
+Olvasd el a CLAUDE.md és a docs/HANDOFF.md fájlt, aztán folytassuk a Dark Frontier játékot. Előbb nézd meg a git státuszt, és mondd el röviden, mi a következő lépés.
+```
+
+---
+
+## 1. Kész munkák (2026-12-23)
+
+| Commit | Mi készült el |
+| --- | --- |
+| `c16cb7e` | A játék alapja és három küldetés: First Contact, Lost Signal, Green Shadow. Ultra grafika |
+| `d8c3289` | Licenc: a kód MIT, a képek és modellek jogai fenntartva |
+| `143dae8`, `271e4dc` | Cloudflare Workers, nyilvános cím, link a README-ben |
+| `0878f11` | Gyorsabb betöltés (csak az aktuális küldetés képei), menü nyilakkal |
+| `373ace5` | 4. küldetés, Dark Facility: metró, lámpa, teherlift, reaktor, Custodian |
+| `f7a65fc` | Saját képek és gépek a 4. küldetésbe, a lámpa Low-on is világít |
+| `76a8a35` | 5. küldetés, Last Horizon: turbinacsarnok, áramkör, tetők a felhők fölött, Horizon, két befejezés |
+| `9f0203a` | Saját képek az 5. küldetésbe; teherautó, targonca és konténer az Ashfallból |
+| `a9cae2b` | Címkép betöltéskor és megosztáskor, roncsok, ládák, korlátok, üvegtornyok, hazatérők |
+
+## 2. Ami még hátravan
+
+**Csak te tudod ellenőrizni:**
+- [ ] FPS Low, High és Ultra grafikán a 2–5. küldetésben (Settings → Show FPS). A mért 120 FPS még a játék elejéről való.
+- [ ] Igazi telefon: irányítás, méretek, sebesség. Eddig csak telefonméretű ablakban néztem.
+- [ ] Hangok: itt nem lehet hangot hallani.
+- [ ] Nehézség: mi volt túl nehéz vagy túl könnyű, főleg a 4. küldetés és az 5. végső harca.
+- [ ] A megosztási előnézet képe (például Facebookon vagy Messengerben).
+
+**Amit Claude megcsinálhat:**
+- [ ] A 4. küldetésben a vezérlőrudak keresése a legnehezebb: a bot 39 halálából 31 itt történt. Döntés kell, hogy könnyítsünk-e.
+- [ ] A Credits menü, a `README.md` és az `ASSETS-LICENSE.md` azt írja, hogy minden kép Geminivel készült. Ha az utolsó hatot (címkép, roncs, láda, korlát, üvegtorony, hazatérők) OpenAI-jal csináltad, ezt javítani kell.
+- [ ] Ha valaki legyőzi Horizont, de a döntés előtt kilép, a Continue újra a harccal indul. Kellene oda egy mentési pont.
+- [ ] Az `input.cjs` két téves hibát jelez („mouse turns”, „fire stops, stick stays”). A tesztet kellene javítani, nem a játékot.
+- [ ] Saját domain a workers.dev cím helyett. Nem kötelező.
+
+**Új tartalom nincs eldöntve.** A történet az 5. küldetéssel lezárult.
+
+## 3. Fontos tanulságok
+
+- **A Low grafikát külön meg kell nézni.** Más anyagokat használ, és telefonon ez megy. A lámpa hibája csak ott látszott.
+- **Mérni kell, nem tippelni.** A lámpánál a mérés mutatta meg a bajt: High-on 31-ről 165-re világosított, Low-on csak 33-ról 44-re.
+- **Egy bot-futás nem bizonyíték.** Ugyanaz a változat 1 és 11 halál között szórt. Előbb össze kell mérni a régi változattal, többször.
+- **Nézd is meg, ne csak teszteld.** A föld alá csúszott tornyokat, a csorba kristályt és a kiégett embereket csak a kép mutatta meg.
+- **A darabszám egy helyen legyen.** Az 5. küldetésnél több helyen is be volt írva a 4-es szám.
+- **Minden új küldetésnél próbáld ki az újratöltést mentésből is**, ne csak az új játékot.
+- **A képprompt akkor jó, ha** a háttér tiszta magenta (#FF00FF), a négy nézet távol van egymástól, nincs perspektíva, árnyék és felirat.
+- **A Gemini és az OpenAI nézetei nem mindig egyeznek.** Ilyenkor az elöl- és oldalnézetből kell építeni, a rossz nézetet ki kell hagyni.
+- **Két beszélgetés ne dolgozzon egyszerre egy repóban.** Kezdés előtt `git fetch`, feltöltés előtt még egyszer.
+- **A High ne egyen sok áramot.** Mért adat a gépedről: High 70 °C, 140–160 W; Low 45 °C, 50–60 W. Ezért a tükröződés csak Ultrán van.
+
+## 4. Hibák, amiket már megoldottunk
+
+| Hiba | Ok | Megoldás |
+| --- | --- | --- |
+| 5. küldetésbeli mentéssel nem indult a játék | A betöltő 4-nél megállt | `MISSION_COUNT` mindenhol |
+| Low-on alig világított a lámpa | Az árnyék nélküli mód a lámpát is tompította | A föld alatt nincs tompítás (`look.ts`) |
+| A tornyok a felhők alatt lógtak | A `row` felülről számol, nem alulról | Jó sorszám a `look.ts`-ben |
+| A páncélajtó hátulról fordítva állt | Hátul ugyanaz a képfél látszott | Hátul a másik fél jön (`level.ts`) |
+| Csorba kristályoszlop | A kép lyukai átvágták a sarkokat | A `flat` mód betömi a lyukakat (`build_models.py`) |
+| Nem jelent meg a címkép | A CSS a képet rossz mappából kérte | Rendes `<img>` a betöltőképernyőn |
+| Üres felirattábla maradt a képen | Egy CSS-szabály felülírta az elrejtést | `#subtitle:empty` kap elsőbbséget |
+| A Cloudflare nem a várt oldalt mutatta | Workers lett Pages helyett | `wrangler.jsonc`, `workers_dev: true` |
+| A claude.ai oldal nem töltött be képet | Ott nem lehet `?v=` a címben | `PLAIN_URLS=1` build |
+| A végső ellenfél 33 másodperc alatt elesett | Kevés élete volt | 1500 helyett 3400; a botnak így 1–2,5 perc |
+
+## 5. A claude.ai oldal frissítése (Claude-nak)
+
+- Slug: `bbe47dd3-9ccd-4245-b9aa-2f72062ff0fc`, cím: `Project: Dark Frontier`, élő verzió az átadáskor: `1798050018-d7e5`.
+- Build: `PLAIN_URLS=1 npx vite build --outDir <mappa>`.
+- Előbb `get_artifact`, mert a `base_version` mindig az élő verzió legyen. Utána `publish_files`, `shared_live: "public"`, `artifact_title: "Project: Dark Frontier"`. Az `index.html`, `assets/game.js`, `assets/index.css` és a megváltozott képek kellenek.
+
+## 6. A nap végi állapot
+
+- 41 egységteszt jó. A bot mind az öt küldetést végigvitte. A GitHub és a Cloudflare build sikeres.
+- Első betöltés 20 Mbit/s mellett: High 11,4 MB és kb. 6 mp, Low 7,7 MB és kb. 5 mp.
+- Az eredeti képek a `tools/source/` mappában vannak. A képpromptok nincsenek a repóban, csak a chatben.

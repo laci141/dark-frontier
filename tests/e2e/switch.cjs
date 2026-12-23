@@ -1,0 +1,10 @@
+// Changes between all missions and prints memory and draw calls. node tests/e2e/switch.cjs <low|high|ultra>
+// Needs `npm run build` and `npx vite preview --port 5201` first. URL=<address> tests another one, OUT=<folder> takes the pictures.
+const URL=process.env.URL||'http://localhost:5201/#debug';
+const {chromium}=require('playwright');const S=(process.env.OUT||require('os').tmpdir())+'/';(async()=>{const q=process.argv[2];const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const c=await b.newContext({viewport:{width:640,height:360}});await c.addInitScript(q=>localStorage.setItem('dark-frontier.settings',JSON.stringify({quality:q})),q);const p=await c.newPage();let err=0;p.on('pageerror',e=>{err++;console.log(q,'ERR',e.stack.slice(0,300))});p.on('console',m=>{if(m.type()==='error'||/WebGL.*(error|warn)|GL_INVALID/i.test(m.text())){err++;if(err<4)console.log(q,'console',m.text().slice(0,500))}});
+await p.goto(URL);await p.waitForFunction(()=>document.body.dataset.screen==='title',null,{timeout:50000});await p.evaluate(async()=>{game.instant=true;for(const n of (window.__only||[1,2,3,4,5]))await game.prepare(n)});const ev=f=>p.evaluate(f);
+await ev(()=>{game.input.free=true;game.engine.adapt=()=>{};const o=game.engine;window.mem=()=>[game.mission.number,o.renderer.info.memory.geometries,o.renderer.info.memory.textures,o.renderer.info.programs.length,'calls '+o.renderer.info.render.calls,'ktri '+Math.round(o.renderer.info.render.triangles/1000)].join('/')});
+const m=[];for(const n of [1,5,4,3,2,5]){await p.evaluate(n=>{game.jumpTo(1,n);game.player.suit.damage=()=>0},n);await p.waitForTimeout(q==='ultra'?1800:900);m.push(await ev(()=>mem()))}console.log(q,'mission/geometries/textures/programs:',m.join('  '),'errors',err);
+if(q==='low'){await ev(()=>game.jumpTo(1,3));await p.waitForTimeout(1500);await p.screenshot({path:S+'low2.png'})}
+if(q==='high'){await ev(()=>{game.toTitle();0});await p.setViewportSize({width:1000,height:620});await p.click('#title-menu >> text=Missions');await p.screenshot({path:S+'mis.png'})}
+await b.close()})()

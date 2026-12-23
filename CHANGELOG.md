@@ -3,6 +3,7 @@
 ## 2026-12-23
 
 ### Added
+- Project memory in `CLAUDE.md`, a handoff in `docs/HANDOFF.md`, and the browser tests in `tests/e2e`.
 - Title art on the loading screen and as the preview picture when the link is shared.
 - Wrecked machines, photographed crates and road barriers in all missions, clean glass towers above the clouds, and real outlines of people in the ending.
 - Own pictures for mission 5: Paladin, Halo and Horizon, station gate, marble walls and square, roof plates, turbines, crystals, light anchors, launch pads, the last console, a sky at sunrise and towers above the clouds.
