@@ -3,5 +3,7 @@
   "$schema": "https://unpkg.com/wrangler@latest/config-schema.json",
   "name": "dark-frontier",
   "compatibility_date": "2026-12-01",
+  // Public address: dark-frontier.laszlokasa6.workers.dev
+  "workers_dev": true,
   "assets": { "directory": "./dist" }
 }

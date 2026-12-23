@@ -3,6 +3,10 @@
 A first-person sci-fi shooter that runs in the browser, on PC and Android. One code base, no install.
 Missions 1, *First Contact*, 2, *Lost Signal*, and 3, *Green Shadow*, are complete. Missions 4 and 5 are listed in the menu but not built yet.
 
+## Live
+
+https://dark-frontier.laszlokasa6.workers.dev/
+
 ## Run it
 
 Needs Node.js 20 or newer.

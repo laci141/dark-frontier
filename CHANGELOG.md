@@ -3,6 +3,7 @@
 ## 2026-12-23
 
 ### Added
+- Public address on Cloudflare, linked in the README.
 - Automatic tests on GitHub, license and settings for Cloudflare Workers.
 - Separate license for the pictures and models: all rights reserved. The code is MIT.
 - Own models for the Stalker, the Groundskeeper, the Whisper Bow, the relay and the train; photographed bark, moss walls, forest floor, glasshouse, underground stairs, emitter, water lilies, glowing plants, dawn sky and skyline for mission 3.
