@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { createRng, fbm2, lerp, type Rng } from '../core/math';
 import { hasTexture, modelData, texture, type ModelName } from '../render/assets';
 import { Batch } from '../render/batch';
-import { GREEN, VIOLET, CYAN, NOISE_GLSL, ORANGE, baked, look, mirrorGlsl, mood, moving, shared, surface, type Surface } from '../render/look';
+import { GOLD, GREEN, VIOLET, CYAN, NOISE_GLSL, ORANGE, baked, look, mirrorGlsl, mood, moving, shared, surface, type Surface } from '../render/look';
 import { disposeTree } from '../render/dispose';
 import { partGeometry, sheetMaterial } from '../render/models';
 import { Garden } from '../render/plants';
@@ -471,7 +471,7 @@ export class Level {
       labceil: () => mat({ roughness: 0.85 }, 'labceil'), pipes: () => mat({ roughness: 0.62, metalness: 0.35 }, 'pipes'),
       dish: () => mat({ map: texture('dish'), roughness: 0.8, alphaTest: 0.4, side: THREE.DoubleSide }),
       glowMain: () => this.mainGlow, rock: () => mat({ roughness: 0.97 }, 'cliff'), floor: () => this.floorMaterial(),
-      glowGreen: () => glow(GREEN, 2.6), glowViolet: () => glow(VIOLET, 3), tiles: () => mat({ roughness: 0.5, metalness: 0.02 }, 'tiles'), tunnelwall: () => mat({ roughness: 0.93 }, 'tunnelwall'), gravel: () => mat({ roughness: 0.97 }, 'gravel'), terrazzo: () => mat({ roughness: 0.6 }, 'terrazzo'), dots: () => mat({ roughness: 0.6 }, 'dots'),
+      glowGreen: () => glow(GREEN, 2.6), glowViolet: () => glow(VIOLET, 3), glowGold: () => glow(GOLD, 2.4), tiles: () => mat({ roughness: 0.5, metalness: 0.02 }, 'tiles'), tunnelwall: () => mat({ roughness: 0.93 }, 'tunnelwall'), gravel: () => mat({ roughness: 0.97 }, 'gravel'), terrazzo: () => mat({ roughness: 0.6 }, 'terrazzo'), dots: () => mat({ roughness: 0.6 }, 'dots'),
       reactorwall: () => mat({ roughness: 0.55, metalness: 0.35 }, 'reactorwall'), liftwall: () => mat({ map: texture('liftwall'), roughness: 0.7, metalness: 0.2, alphaTest: 0.35, side: THREE.DoubleSide }), bark: () => mat({ roughness: 0.96 }, 'bark'), root: () => mat({ roughness: 0.96 }, 'root'), mosswall: () => mat({ roughness: 0.95 }, 'mosswall'),
       metro: () => mat({ map: texture('metro'), roughness: 0.9, alphaTest: 0.4, side: THREE.DoubleSide }), glasshouse: () => mat({ map: texture('glasshouse'), roughness: 0.4, alphaTest: 0.4, side: THREE.DoubleSide }), lily: () => mat({ map: texture('lily'), roughness: 0.55, alphaTest: 0.45, side: THREE.DoubleSide }),
       emitter: () => mat({ map: texture('emitter'), emissiveMap: texture('emitter-e'), emissive: 0xffffff, emissiveIntensity: 3, roughness: 0.6, alphaTest: 0.4, side: THREE.DoubleSide }), water: () => this.waterMaterial(),
@@ -540,7 +540,7 @@ export class Level {
   }
 
   finish() {
-    this.batch.build(this.group, this.materials(), new Set(['ground', 'floor', 'labfloor', 'glowCyan', 'glowOrange', 'glowWhite', 'glowMain', 'glowGreen', 'glowViolet', 'pane', 'water']));
+    this.batch.build(this.group, this.materials(), new Set(['ground', 'floor', 'labfloor', 'glowCyan', 'glowOrange', 'glowWhite', 'glowMain', 'glowGreen', 'glowViolet', 'glowGold', 'pane', 'water']));
     this.garden.build(this.group);
     this.buildIvy();
     this.buildRocks();

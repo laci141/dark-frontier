@@ -10,7 +10,7 @@ import { disposeTree } from '../render/dispose';
 import { buildRig, sheetMaterial } from '../render/models';
 import type { Marker } from '../ui/hud';
 import type { Game } from './game';
-import type { Line, Log } from './story';
+import type { Line, Log, Shot } from './story';
 
 export interface Use { at: THREE.Vector3; reach: number; label: string; scan: string; ready: () => boolean; use: () => void; hidden?: () => boolean; object?: THREE.Object3D }
 /** Where Continue starts: position, look direction, weapons carried. */
@@ -143,6 +143,11 @@ export abstract class Mission {
     }
     return list;
   }
+
+  /** Own ending and closing words, for a mission that can end in more than one way. */
+  ending: Shot[] | null = null; epilogue = '';
+  /** Moves things while a film runs. */
+  film(_dt: number) {}
 
   update(dt: number) {
     const g = this.g;

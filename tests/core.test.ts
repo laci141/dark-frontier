@@ -1,3 +1,4 @@
+import { Circuit } from '../src/game/circuit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { parseProgress, emptyProgress, SAVE_VERSION } from '../src/core/save';
 import { DEFAULT_KEYS, defaults, parseSettings } from '../src/core/settings';
@@ -127,5 +128,23 @@ describe('paths', () => {
     expect(way.length).toBeGreaterThan(9);
     expect(way.every((s) => n.isOpen(s))).toBe(true);
     expect(way.some((s) => s.x > 2)).toBe(true);
+  });
+});
+
+describe('last mission', () => {
+  it('has a circuit that starts broken and can be repaired', () => {
+    const c = new Circuit([1, 1, 3, 2, 1, 3, 1, 2, 1]);
+    expect(c.solved).toBe(false);
+    let turns = 0;
+    while (!c.solved && turns < 40) { c.turn(c.wrong); turns++; }
+    expect(c.solved).toBe(true); expect(c.wrong).toBe(-1); expect(turns).toBeLessThan(25);
+    expect(c.flow.tiles).toEqual([3, 0, 1, 2, 5, 4, 7, 8]);
+  });
+  it('knows where the ground ends', () => {
+    const s = new Colliders(); s.land = [[-5, -5, 5, 5], [5, -1, 15, 1]];
+    expect(s.groundAt(0, 0, 0.3, 1)).toBe(0); expect(s.groundAt(0, 9, 0.3, 1)).toBeLessThan(-100);
+    expect(s.onLand(5, 0, 0.45)).toBe(true); expect(s.onLand(10, 0.9, 0.45)).toBe(false);
+    expect(s.raycast({ x: 0, y: 5, z: 9 }, { x: 0, y: -1, z: 0 }, 50)).toBeNull();
+    s.reset(); expect(s.groundAt(0, 9, 0.3, 1)).toBe(0);
   });
 });

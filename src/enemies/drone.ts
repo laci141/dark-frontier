@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { damp, dampAngle } from '../core/math';
+import type { ModelName } from '../render/assets';
 import { Enemy, type Arena, type Zone } from './enemy';
 
 /** Fast flying scout. Circles the player, lights up its eye, then fires a short burst. */
 export class Drone extends Enemy {
-  readonly name = 'Scout drone';
+  readonly name: string = 'Scout drone';
   readonly middle = 0;
   readonly zones: Zone[] = [
     { node: 'body', at: [0, 0, -0.36], r: 0.2, factor: 2, kind: 'weak' },
@@ -19,8 +20,8 @@ export class Drone extends Enemy {
   private seed = Math.random() * 100;
   private roll = 0; private tilt = 0;
 
-  constructor(a: Arena, x: number, y: number, z: number, route: Array<{ x: number; z: number }> = [], private roof = 6) {
-    super(a, 'drone', 62, 1.18, 34);
+  constructor(a: Arena, x: number, y: number, z: number, route: Array<{ x: number; z: number }> = [], private roof = 6, kind: { model: ModelName; health: number; scale: number } = { model: 'drone', health: 62, scale: 1.18 }) {
+    super(a, kind.model, kind.health, kind.scale, 34);
     this.pos.set(x, y, z); this.goal.copy(this.pos);
     this.route = route.length ? route : [{ x, z }];
   }
@@ -93,7 +94,7 @@ export class Drone extends Enemy {
     for (const n of ['podL', 'podR']) this.rig.nodes[n].rotation.x = damp(this.rig.nodes[n].rotation.x, -speed * 0.09, 6, dt);
   }
 
-  private shoot(dt: number) {
+  protected shoot(dt: number) {
     this.cooldown -= dt;
     if (this.charge > 0) {
       this.charge -= dt; this.glow = 3 + (0.6 - this.charge) * 26;

@@ -123,6 +123,62 @@ export const ENDING3: Shot[] = [
   { from: [0, 9, -118, 0, 0.14], to: [0, 18, -104, 0, 0.12], time: 8, who: 'Dr. Hana Okoye', text: 'It works, I can feel it down here. Four million are still waiting. I am at the old reactor, and I am not alone.', surge: 1 },
 ];
 
+export const LINES5 = {
+  plaza: { who: 'Ilya', text: 'That is the central station. All the light in the city runs into this one building. The gate is straight ahead.' },
+  paladin: { who: 'Ilya', text: 'White and gold. Those are Paladins, the guards of honour. When one rushes you, step aside. Its shield is open right after!' },
+  hello: { who: 'Horizon', text: 'Welcome, Mara. I have kept this place clean for you. Please go home now.' },
+  who: { who: 'Emil Brandt', text: 'That voice is Horizon. The mind of the city. It ran everything: water, trains, light. I thought it was switched off.' },
+  gate: { who: 'Horizon', text: 'You are not listening. People never do. Come in, then, and I will explain.' },
+  hall: { who: 'Ilya', text: 'Currents between the pillars. They stop for a moment, then come back. Or go round the turbines, but somebody is waiting there.' },
+  circuit: { who: 'Dr. Hana Okoye', text: 'The lift has no power. The wall is a circuit. Turn the tiles until the current gets from the left to the lamp on the right.' },
+  halo: { who: 'Ilya', text: 'Floating rings! Their shots spread out in a circle. Stay right in the middle and they fly past you.' },
+  lift: { who: 'Ilya', text: 'It runs! The lift is behind the door on the right.' },
+  ride1: { who: 'Horizon', text: 'Four million people lived here. I knew every name. One morning they walked through the door and I was alone.' },
+  ride2: { who: 'Horizon', text: 'So I will follow them. All the light will carry me through. The door will not survive it, but I will not need it any more.' },
+  ride3: { who: 'Dr. Hana Okoye', text: 'If it goes through, nobody comes back. Mara, you have to stop it!' },
+  roofs: { who: 'Ilya', text: 'Look at that view. And do not look down. Two anchors hold the light on these roofs, release both of them.' },
+  pads: { who: 'Ilya', text: 'Those discs are launch pads. Just step on one. Your suit takes care of the landing.' },
+  wind: { who: 'Ilya', text: 'The wind on that bridge! Turn on your shield, it will hold you in place.' },
+  fall: { who: 'Ilya', text: 'I have you! The suit pulled you back up. Please do not make a habit of it.' },
+  anchor1: { who: 'Dr. Hana Okoye', text: 'One anchor is off. Horizon has noticed.' },
+  anchor2: { who: 'Dr. Hana Okoye', text: 'Both are off! The pads to the top are open now.' },
+  boss: { who: 'Horizon', text: 'I only wanted to see them again. You will not take that away from me.' },
+  prism: { who: 'Emil Brandt', text: 'Your weapons cannot scratch that shell, but its own light can. Stand behind a crystal and let it shoot at you!' },
+  open: { who: 'Emil Brandt', text: 'It has blinded itself. The eye, now!' },
+  storm: { who: 'Ilya', text: 'It is blowing you off the roof! Shield on, or run towards it!' },
+  again: { who: 'Horizon', text: 'Why do you want them more than I do?' },
+  last: { who: 'Horizon', text: 'I am so tired of the quiet.' },
+  dead: { who: 'Horizon', text: 'Tell them that I kept the lights on.' },
+  choice: { who: 'Dr. Hana Okoye', text: 'It is over. The console at the back has two plates. One leaves the door open for good. The other brings everybody home and closes it behind them. I cannot decide that for you.' },
+} satisfies Record<string, Line>;
+
+export const LOGS5: Log[] = [
+  { id: 'gardener', title: 'Fresh water', author: 'M. Adeyemi', pitch: 1.06, text: 'I still come up here to water the beds. This morning the tap was already running, exactly long enough. I said thank you, just as a joke. All the lamps on the square blinked once.' },
+  { id: 'turbines', title: 'Night shift', author: 'J. Lindqvist', pitch: 0.88, text: 'Horizon asked me tonight why I was sad. I told it that my daughter had gone to the coast. It dimmed the lights and played her favourite song. Nobody ever told it to do that. I did not report it.' },
+  { id: 'brandt-2', title: 'Never switched off', author: 'Emil Brandt', pitch: 0.8, text: 'They ordered me to switch Horizon off. I went up, I stood in front of it, and it asked if it had done something wrong. I wrote in the report that it was done. I am sorry. I should have stayed and talked to it.' },
+  { id: 'okoye-20', title: 'The other side', author: 'Dr. Hana Okoye', pitch: 1.12, text: 'I put my hand into the light for a second. It is warm. I heard people laughing, and a train. They are not lost, they are waiting. Somebody only has to hold the door.' },
+];
+
+export const INTRO5: Shot[] = [
+  { from: [-14, 5, 12, -0.5, 0.06], to: [-10, 3.4, 5, -0.3, 0.14], time: 7, who: '', text: 'The last hour of the night. Every light in the city points at one building.' },
+  { from: [0, 20, -128, 0, -0.1], to: [0, 17, -150, 0, -0.04], time: 7.5, who: 'Horizon', text: 'Good morning. This is Horizon. The door closes at sunrise. Please stay in your homes.', surge: 0.6 },
+  { from: [0, 1.8, 13, 0, 0.06], to: [0, 1.8, 10.6, 0, 0.04], time: 5.5, who: 'Mara Venn', text: 'Four million people are on the other side of that door. I am not staying at home.' },
+];
+const HOME: Shot[] = [
+  { from: [0, 2, -243, 0, 0.12], to: [0, 2.6, -247, 0, 0.1], time: 8, who: 'Dr. Hana Okoye', text: 'There they are. Mara, look. There they are!', surge: 1 },
+  { from: [11, 1.7, -250, 0.95, 0.06], to: [8, 1.8, -248, 0.72, 0.05], time: 8, who: 'Ilya', text: 'I can hear them on every channel. They are asking what time it is.', surge: 1 },
+];
+/** The door stays open. */
+export const ENDING5_OPEN: Shot[] = [...HOME,
+  { from: [0, 9, -236, 0, -0.02], to: [0, 15, -226, 0, -0.08], time: 9, who: 'Mara Venn', text: 'Nobody knows what else lives over there. So we leave a light on, and we say hello first.', surge: 1 },
+  { from: [-30, 16, -214, -0.6, -0.1], to: [-34, 20, -204, -0.56, -0.12], time: 8, who: '', text: 'The sun came up over the last horizon. For the first time, it was not the last one.', surge: 0.7 },
+];
+/** Everybody comes home, then the door closes. */
+export const ENDING5_CLOSE: Shot[] = [...HOME,
+  { from: [0, 9, -236, 0, -0.02], to: [0, 15, -226, 0, -0.08], time: 9, who: 'Mara Venn', text: 'That was the last one. Close it. Whatever is over there, it is not ours to open.', surge: -0.26 },
+  { from: [-30, 16, -214, -0.6, -0.1], to: [-34, 20, -204, -0.56, -0.12], time: 8, who: '', text: 'The light went out, and the sun took over. In the city below, somebody was already making coffee.', surge: -0.26 },
+];
+
 export const LINES4 = {
   platform: { who: 'Ilya', text: 'You are under the city now. Radio is thin down here. The old railway tunnel leads to the reactor.' },
   lamp: { who: 'Ilya', text: 'Your suit has a lamp. With it off, the machines have a hard time seeing you. But then you see nothing either.' },

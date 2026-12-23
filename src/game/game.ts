@@ -18,6 +18,7 @@ import { buildCity } from '../world/city';
 import { Colliders } from '../world/collision';
 import type { Place } from '../world/place';
 import { buildFacility } from '../world/facility';
+import { buildHorizon } from '../world/horizon';
 import { buildQuarter } from '../world/quarter';
 import { buildStation } from '../world/station';
 import { NavGrid } from '../world/nav';
@@ -26,10 +27,11 @@ import { FirstContact } from './firstContact';
 import { LostSignal } from './lostSignal';
 import type { Mission } from './mission';
 import { DarkFacility } from './darkFacility';
+import { LastHorizon } from './lastHorizon';
 import { GreenShadow } from './greenShadow';
-import { ENDING, ENDING2, ENDING3, ENDING4, INTRO, INTRO2, INTRO3, INTRO4, type Line, type Log, type Shot } from './story';
+import { ENDING, ENDING2, ENDING3, ENDING4, INTRO, INTRO2, INTRO3, INTRO4, INTRO5, type Line, type Log, type Shot } from './story';
 
-const MOOD_OF = [MOODS.dusk, MOODS.storm, MOODS.mist, MOODS.deep];
+const MOOD_OF = [MOODS.dusk, MOODS.storm, MOODS.mist, MOODS.deep, MOODS.dawn];
 export type Mode = 'title' | 'film' | 'play' | 'paused' | 'dead' | 'results';
 
 export class Game {
@@ -47,7 +49,7 @@ export class Game {
   onScreen: (mode: Mode) => void = () => {};
 
   constructor(canvas: HTMLCanvasElement, readonly settings: Settings) {
-    const e = this.engine = new Engine(canvas, MOOD_OF[clamp(this.progress.current?.mission ?? 1, 1, 4) - 1]);
+    const e = this.engine = new Engine(canvas, MOOD_OF[clamp(this.progress.current?.mission ?? 1, 1, MISSION_COUNT) - 1]);
     const q = this.quality;
     e.setQuality(q);
     this.particles = new Particles(e.preset.particles);
@@ -60,7 +62,7 @@ export class Game {
     e.camera.add(this.weapon.group);
     e.unmirrored.push(this.weapon.group, this.particles.group);
     this.arena = { scene: e.scene, solid: this.solid, nav: null as unknown as NavGrid, fx: this.fx, particles: this.particles, player: this.player, all: [], time: 0, veiled: false, quiet: false, sound: (n, at, v) => this.audio.enemy(n, at, v), flash: (p, c, k, d) => this.engine.flash(p, c, k, d, 1) };
-    this.load(clamp(this.progress.current?.mission ?? 1, 1, 4));
+    this.load(clamp(this.progress.current?.mission ?? 1, 1, MISSION_COUNT));
     e.limit = settings.limit;
     this.touchMode = isTouch();
     this.wire();
@@ -74,7 +76,7 @@ export class Game {
     look.twin = n === 2; shared.uPower.value = 1;
     e.setMood(MOOD_OF[n - 1]);
     const grid = (p: Place) => { this.place = p; this.arena.nav = this.nav = new NavGrid(this.solid, ...p.nav, 0.55); };
-    if (n === 4) { const f = buildFacility(detail, this.solid); grid(f); this.mission = new DarkFacility(this, f); } else if (n === 3) { const q = buildQuarter(detail, this.solid); grid(q); this.mission = new GreenShadow(this, q); } else if (n === 2) { const s = buildStation(detail, this.solid); grid(s); this.mission = new LostSignal(this, s); } else { const c = buildCity(detail, this.solid); grid(c); this.mission = new FirstContact(this, c); }
+    if (n === 5) { const h = buildHorizon(detail, this.solid); grid(h); this.mission = new LastHorizon(this, h); } else if (n === 4) { const f = buildFacility(detail, this.solid); grid(f); this.mission = new DarkFacility(this, f); } else if (n === 3) { const q = buildQuarter(detail, this.solid); grid(q); this.mission = new GreenShadow(this, q); } else if (n === 2) { const s = buildStation(detail, this.solid); grid(s); this.mission = new LostSignal(this, s); } else { const c = buildCity(detail, this.solid); grid(c); this.mission = new FirstContact(this, c); }
     e.scene.add(this.place.level.group);
     this.particles.setRain(n === 2, this.place.roofs);
     this.arena.all = this.mission.enemies;
@@ -93,7 +95,7 @@ export class Game {
   private open(n: number, go: () => void) {
     if (this.busy) return;
     if (this.mission.number === n || this.instant) { this.load(n); go(); return; }
-    const name = ['First Contact', 'Lost Signal', 'Green Shadow', 'Dark Facility'][n - 1], pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const name = ['First Contact', 'Lost Signal', 'Green Shadow', 'Dark Facility', 'Last Horizon'][n - 1], pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
     this.busy = true; this.onLoading(`Loading ${name}`, 0);
     (async () => {
       try {
@@ -173,7 +175,7 @@ export class Game {
     this.open(mission, () => {
       this.progress.current = { mission, checkpoint: 0 }; saveProgress(this.progress);
       this.stats = { time: 0, deaths: 0, checkpoint: 0, whole: true }; this.mission.kills = 0;
-      this.play([INTRO, INTRO2, INTRO3, INTRO4][mission - 1], () => this.begin(0));
+      this.play([INTRO, INTRO2, INTRO3, INTRO4, INTRO5][mission - 1], () => this.begin(0));
     });
   }
   continueGame() { const c = this.progress.current; this.jumpTo(c?.checkpoint ?? 0, c?.mission ?? 1); }
@@ -232,8 +234,8 @@ export class Game {
     if (this.stats.whole) { if (n === 1) { if (!p.bestTime || t < p.bestTime) p.bestTime = t; } else if (!p.best[n] || t < p.best[n]) p.best[n] = t; }
     saveProgress(p);
     // Most players go on: fetch the next mission while the ending runs, unless they save data.
-    if (n < 4 && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) this.prepare(n + 1).catch(() => {});
-    this.play([ENDING, ENDING2, ENDING3, ENDING4][n - 1], () => { this.weapon.reset([]); this.go('results'); });
+    if (n < MISSION_COUNT && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) this.prepare(n + 1).catch(() => {});
+    this.play(this.mission.ending ?? [ENDING, ENDING2, ENDING3, ENDING4][n - 1], () => { this.weapon.reset([]); this.go('results'); });
   }
 
   // ---- things that happen to the player ------------------------------------------------------------
@@ -276,7 +278,7 @@ export class Game {
     if ((this.mode === 'play' && !waiting) || this.mode === 'dead') this.world(dt);
     if (this.mode === 'film' && this.film) {
       const f = this.film, s = f.shots[f.i];
-      f.t += dt;
+      f.t += dt; this.mission.film(dt);
       const k = smoothstep(0, 1, f.t / s.time) * 0.55 + (f.t / s.time) * 0.45, m = (i: number) => lerp(s.from[i], s.to[i], k);
       cam.position.set(m(0), m(1), m(2)); cam.rotation.set(m(4), m(3), 0); e.zoom = 1.12; surge = s.surge ?? 0;
       if (f.t >= s.time) this.nextShot();

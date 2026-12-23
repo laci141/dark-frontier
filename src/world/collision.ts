@@ -15,6 +15,8 @@ const CELL = 6;
 /** Upright boxes, each free to turn around the vertical axis, in a grid. The ground is y = 0. */
 export class Colliders {
   readonly boxes: Box[] = [];
+  /** Rectangles with ground (x0, z0, x1, z1); null means ground everywhere. Between them it goes down a long way. */
+  land: Array<[number, number, number, number]> | null = null;
   private grid = new Map<number, Box[]>();
   private stamp = new Map<Box, number>();
   private tick = 0;
@@ -36,7 +38,12 @@ export class Colliders {
   }
 
   /** Empties everything for another map. */
-  reset() { this.boxes.length = 0; this.grid.clear(); this.stamp.clear(); }
+  reset() { this.land = null; this.boxes.length = 0; this.grid.clear(); this.stamp.clear(); }
+
+  /** Is there ground below any part of a disc? */
+  overLand(x: number, z: number, r = 0) { return !this.land || this.land.some(([a, b, c, d]) => x > a - r && x < c + r && z > b - r && z < d + r); }
+  /** Is a square completely above ground? */
+  onLand(x: number, z: number, r: number) { return !this.land || [[-r, -r], [r, -r], [-r, r], [r, r]].every(([i, j]) => this.overLand(x + i, z + j)); }
 
   private near(x: number, z: number, r: number, visit: (b: Box) => void) {
     this.tick++;
@@ -53,7 +60,7 @@ export class Colliders {
 
   /** Highest surface under a disc that is not above `ceiling`. */
   groundAt(x: number, z: number, r: number, ceiling: number) {
-    let best = 0;
+    let best = this.overLand(x, z, r) ? 0 : -200;
     this.near(x, z, r, (b) => {
       const top = b.y + b.hy;
       if (top > ceiling || top <= best) return;
@@ -115,7 +122,7 @@ export class Colliders {
     let limit = max;
     if (d.y < -1e-6) {
       const t = -o.y / d.y;
-      if (t >= 0 && t < limit) { limit = t; best = { t, nx: 0, ny: 1, nz: 0, box: null }; }
+      if (t >= 0 && t < limit && this.overLand(o.x + d.x * t, o.z + d.z * t)) { limit = t; best = { t, nx: 0, ny: 1, nz: 0, box: null }; }
     }
     this.tick++;
     const test = (b: Box) => {

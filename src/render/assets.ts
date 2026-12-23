@@ -37,6 +37,8 @@ const PACKS: Pack[] = [
   // All below ground, so most of what the others share is not needed.
   { sheets: ['rifle', 'pistol', 'cannon', 'rail', 'bow', 'glove', 'drone', 'scout', 'guard', 'turret', 'terminal', 'mite', 'welder', 'custodian', 'valve', 'desk', 'train'], tiles: ['panels', 'concrete', 'cliff', 'tiles', 'tunnelwall', 'gravel', 'terrazzo', 'dots', 'reactorwall'],
     cards: ['entrance', 'blastdoor', 'liftwall', 'core', 'rubble', 'range', 'storm'], plants: ['fern', 'grass'] },
+  { sheets: ['rifle', 'pistol', 'cannon', 'rail', 'bow', 'glove', 'drone', 'scout', 'guard', 'turret', 'terminal', 'car', 'overseer', 'generator'], tiles: ['balcony', 'facade', 'glass', 'panels', 'concrete', 'deck', 'cliff', 'terrazzo', 'labwall', 'labfloor', 'storefront'],
+    cards: ['entrance', 'labdoor', 'ivy', 'rubble', 'sky', 'skyline', 'slab'], plants: ['beech', 'azalea', 'fern', 'grass'] },
 ];
 /** Phones get half-size pictures without relief: about an eighth of the video memory. */
 let light = false;

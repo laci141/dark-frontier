@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { clamp, damp, dampAngle, lerp } from '../core/math';
-import { modelData } from '../render/assets';
+import { modelData, type ModelName } from '../render/assets';
 import { ORANGE } from '../render/look';
 import type { Arena, Zone } from './enemy';
 import { Ground } from './ground';
 
 /** Man-sized guard behind a shield. Go around it, stun it, or shoot over the rim. */
 export class Guard extends Ground {
-  readonly name = 'Guard';
+  readonly name: string = 'Guard';
   readonly middle = 1.1;
   readonly zones: Zone[] = [
     { node: 'shield', at: [0, 0.1, 0], r: 0.33, factor: 0.04, kind: 'shield' }, { node: 'shield', at: [0, -0.22, 0], r: 0.3, factor: 0.04, kind: 'shield' },
@@ -22,8 +22,8 @@ export class Guard extends Ground {
   private slump = 0; private kick = 0; private pitch = 0;
   private shieldAt: THREE.Vector3; private hips: number;
 
-  constructor(a: Arena, x: number, z: number, route: Array<{ x: number; z: number }> = [], yaw = 0) {
-    super(a, 'guard', 120, 1, 30);
+  constructor(a: Arena, x: number, z: number, route: Array<{ x: number; z: number }> = [], yaw = 0, private kind: { model: ModelName; health: number; scale: number } = { model: 'guard', health: 120, scale: 1 }) {
+    super(a, kind.model, kind.health, kind.scale, 30);
     this.pos.set(x, 0, z); this.yaw = yaw; this.route = route; this.bulk = 0.8;
     this.shieldAt = this.rig.nodes.shield.position.clone(); this.hips = this.rig.nodes.pelvis.position.y;
   }
@@ -51,6 +51,9 @@ export class Guard extends Ground {
     this.follow(dt, this.mood === 'patrol' ? 1.2 : this.sees ? 2.2 : 3.4, 0.42);
     this.pose(dt);
   }
+
+  /** For a charge: the subclass moves the body, this moves the limbs. */
+  protected lunge(dt: number, ready: number, slump: number) { this.ready = damp(this.ready, ready, 10, dt); this.slump = damp(this.slump, slump, 7, dt); this.pose(dt); }
 
   private pose(dt: number) {
     const n = this.rig.nodes, old = Math.floor(this.gait / Math.PI), k = clamp(this.speed / 2.2, 0, 1), r = this.ready, s = this.slump;
@@ -83,7 +86,7 @@ export class Guard extends Ground {
       this.gap -= dt;
       if (this.gap <= 0) {
         this.gap = 0.18; this.shots--; this.kick = 1;
-        const m = this.rig.nodes.foreR.localToWorld(new THREE.Vector3(...modelData('guard').points.muzzle));
+        const m = this.rig.nodes.foreR.localToWorld(new THREE.Vector3(...modelData(this.kind.model).points.muzzle));
         this.a.fx.bolt(m, this.aim(m, 28, 0.07), 28, 8);
         this.a.particles.flash(m, ORANGE, 0.6); this.a.sound('shot', m);
         if (!this.shots) { this.cooldown = 1.5 + Math.random() * 1.2; this.glow = 3.2; }

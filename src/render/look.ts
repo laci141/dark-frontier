@@ -28,6 +28,8 @@ export const MOODS = {
     photo: { file: 'dawn', at: 0.7 }, clouds: [0.92, 0.98, 0.9], glow: 0.62, disc: 0.4, column: [0.2, 0.95, 0.42], moss: 0.2, road: -40, rise: 0.34, ring: { file: 'jungle', turns: 4, row: 330 }, ringTint: [0.78, 0.86, 0.74], wet: 0.05, rain: false },
   deep: { name: 'deep', sunDir: [0.2, 0.9, -0.3], sun: [0.6, 0.6, 0.8], power: 0, fog: [0.07, 0.062, 0.1], fogSun: [0, 0, 0], density: 0.02, sky: 0x8a86a8, ground: 0x2a2730, hemi: 0.8, exposure: 1.25,
     photo: { file: 'storm', at: 0.671 }, clouds: [0.12, 0.12, 0.18], glow: 0, disc: 0, column: [0.4, 0.2, 0.9], moss: 0, road: -101, rise: 0.2, ring: { file: 'range', turns: 3, row: 122 }, ringTint: [0.02, 0.02, 0.03], wet: 0, rain: false, deep: 0.0145 },
+  dawn: { name: 'dawn', sunDir: [0.3, 0.2, -0.9], sun: [1, 0.76, 0.5], power: 4.6, fog: [0.4, 0.4, 0.46], fogSun: [1.1, 0.66, 0.32], density: 0.0052, sky: 0xb4bcd2, ground: 0x6a5a4c, hemi: 1.4, exposure: 1.02,
+    photo: { file: 'sky', at: 0.559 }, clouds: [1.12, 1.0, 0.96], glow: 1.1, disc: 1, column: [1, 0.72, 0.3], moss: 0, road: -101, rise: 0.16, ring: { file: 'skyline', turns: 3, row: 142 }, ringTint: [0.72, 0.64, 0.6], wet: 0, rain: false },
 } satisfies Record<string, Mood>;
 
 export const SUN_DIR = new THREE.Vector3();
@@ -45,6 +47,7 @@ export function setMood(m: Mood) {
 export const CYAN = new THREE.Color(0.25, 0.9, 1);
 export const GREEN = new THREE.Color(0.3, 1, 0.45);
 export const VIOLET = new THREE.Color(0.62, 0.36, 1);
+export const GOLD = new THREE.Color(1, 0.72, 0.26);
 export const ORANGE = new THREE.Color(1, 0.42, 0.1);
 
 const v3 = (c: THREE.Color | THREE.Vector3) => (c instanceof THREE.Color ? [c.r, c.g, c.b] : c.toArray()).map((n) => n.toFixed(4)).join(',');

@@ -23,7 +23,7 @@ export class NavGrid {
         p.x = this.x0 + i + 0.5; p.z = this.z0 + j + 0.5; p.y = 0;
         const x = p.x, z = p.z;
         this.c.resolve(p, this.radius, 2, 0.45);
-        this.open[j * this.w + i] = Math.hypot(p.x - x, p.z - z) < 0.3 ? 1 : 0;
+        this.open[j * this.w + i] = Math.hypot(p.x - x, p.z - z) < 0.3 && this.c.onLand(x, z, 0.45) ? 1 : 0;
       }
     }
   }

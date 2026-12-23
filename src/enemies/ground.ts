@@ -7,7 +7,7 @@ export abstract class Ground extends Enemy {
   protected speed = 0;
   protected gait = 0;
   protected follow(dt: number, top: number, radius: number, turn = 4) {
-    const next = this.path[0];
+    const next = this.path[0], x0 = this.pos.x, z0 = this.pos.z;
     let want = 0;
     if (next) {
       const dx = next.x - this.pos.x, dz = next.z - this.pos.z;
@@ -27,6 +27,8 @@ export abstract class Ground extends Enemy {
       if (l < room && l > 0.01) { this.pos.x += (dx / l) * (room - l) * 3 * dt; this.pos.z += (dz / l) * (room - l) * 3 * dt; }
     }
     this.a.solid.resolve(this.pos, radius, 2, 0.5);
+    // Nobody is pushed over an edge.
+    if (!this.a.solid.overLand(this.pos.x, this.pos.z)) { this.pos.x = x0; this.pos.z = z0; }
     this.pos.y = damp(this.pos.y, this.a.solid.groundAt(this.pos.x, this.pos.z, 0.3, this.pos.y + 0.5), 10, dt);
   }
 

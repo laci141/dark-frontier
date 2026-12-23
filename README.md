@@ -1,7 +1,7 @@
 # Project: Dark Frontier
 
 A first-person sci-fi shooter that runs in the browser, on PC and Android. One code base, no install.
-Missions 1, *First Contact*, 2, *Lost Signal*, 3, *Green Shadow*, and 4, *Dark Facility*, are complete. Mission 5 is listed in the menu but not built yet.
+All five missions can be played: *First Contact*, *Lost Signal*, *Green Shadow*, *Dark Facility* and *Last Horizon*, which has two endings.
 
 ## Live
 

@@ -1,5 +1,6 @@
 // A simple automatic player for the browser console or the end-to-end test. It uses the same input as a
 // person: it turns, walks, shoots and presses Interact. window.autoplay(seconds) returns a report.
+var horizonStorm = (m) => m.boss?.storm > 0;
 window.autoplay = (seconds, { god = false, quiet = 0 } = {}) => {
   const g = window.game, p = g.player, m = g.mission, inp = g.input, D = 1 / 30;
   const real = g.engine.render;
@@ -47,7 +48,28 @@ window.autoplay = (seconds, { god = false, quiet = 0 } = {}) => {
     }
     return m.goal ? [m.goal.x, m.goal.z] : null;
   };
+  // Mission 5: pads from roof to roof, and shelter behind a crystal in the last fight.
+  const fifth = () => {
+    const { x, z } = p.pos, left = [-8, -149], right = [8, -149];
+    if (m.stage === 'circuit') return [0, -112];
+    if (m.stage === 'ride') return [12, -124];
+    if (m.stage === 'roofs' || m.stage === 'climb') {
+      const both = m.released.size === 2;
+      if (z < -200) return [0, -219.6];
+      if (z > -153) return m.released.has(0) ? right : left;
+      if (both) return [x < 0 ? -13 : 13, -185.4];
+      if (x < 0) return m.released.has(0) ? [-31, -166.6] : [-24, -181];
+      return m.released.has(1) ? [31, -166.6] : [24, -181];
+    }
+    if (m.boss && m.boss.alive) {
+      const b = m.boss.pos, q = m.prisms.filter((k) => k.ready).sort((a, c) => Math.hypot(a.x - x, a.z - z) - Math.hypot(c.x - x, c.z - z))[0];
+      if (!q) return [x, z];
+      const l = Math.hypot(q.x - b.x, q.z - b.z) || 1; return [q.x + (q.x - b.x) / l * 2.6, q.z + (q.z - b.z) / l * 2.6];
+    }
+    return m.goal ? [m.goal.x, m.goal.z] : null;
+  };
   const target = () => {
+    if (m.number === 5) return fifth();
     if (m.number === 2) return second();
     if (m.number === 3) return third();
     if (m.number === 4) return fourth();
@@ -70,20 +92,28 @@ window.autoplay = (seconds, { god = false, quiet = 0 } = {}) => {
       if (keeper && !keeper.open && foes[0] === keeper) foes.shift();
       const custodian = m.boss && m.boss.name === 'Custodian' && m.boss.alive ? m.boss : null;
       if (custodian && !custodian.frozen) { const i = foes.indexOf(custodian); if (i >= 0) foes.splice(i, 1); }
+      const horizon = m.boss && m.boss.name === 'Horizon' && m.boss.alive ? m.boss : null;
+      if (horizon && !horizon.open) { const i = foes.indexOf(horizon); if (i >= 0) foes.splice(i, 1); }
+      if (m.number === 5 && !m.boss && m.stage !== 'plaza') while (foes.length && foes[0].pos.distanceTo(p.pos) > 26) foes.shift();
+      if (p.flight) { inp.stick.x = inp.stick.y = 0; g.frame(D); t += D; continue; }
+      if (m.stage === 'circuit' && !foes.length && p.pos.z < -109 && Math.abs(p.pos.x) < 3) {
+        const i = m.circuit.wrong; walk(p.pos.x, p.pos.z, false); face((i % 3 - 1) * 1.7, 3 - (Math.floor(i / 3) - 1) * 1.7, -117.4); m.near();
+        if (m.aimed === i && Math.random() < 0.2) press('interact'); g.frame(D); t += D; continue;
+      }
       const foe = foes[0], w = g.weapon;
       think -= D;
       if (near && !/Play log/.test(near.label) && !(/coolant vent/.test(near.label) && angleGap(m.uses.find((k) => k.use === near.use).at) > 0.4) && !(/panel/.test(near.label) && m.uses.filter((k) => /panel/.test(k.label))[m.nextPanel]?.use !== near.use) && !(/mirror/.test(near.label) && m.uses.filter((k) => /mirror/.test(k.label))[m.wrongMirror]?.use !== near.use) && !(/valve/.test(near.label) && m.uses.filter((k) => /valve/.test(k.label))[valve()].use !== near.use) && Math.random() < 0.3) press('interact');
       let goal = target();
       inp.held.delete('fire');
       if (foe) {
-        const warden = foe.name === 'Warden', d = foe.pos.distanceTo(p.pos), c = foe === custodian ? custodian.rig.nodes.body.localToWorld(foe.center().set(0, 0.06, -2.3)) : foe === keeper ? keeper.rig.nodes.body.localToWorld(foe.center().set(0, 1, -1.55)) : foe === boss ? boss.rig.nodes.body.localToWorld(foe.center().set(0, 0.12, -2.35)) : foe.center();
+        const warden = foe.name === 'Warden', d = foe.pos.distanceTo(p.pos), c = foe === horizon ? horizon.rig.nodes.body.localToWorld(foe.center().set(0, 0.12, -2.35)) : foe === custodian ? custodian.rig.nodes.body.localToWorld(foe.center().set(0, 0.06, -2.3)) : foe === keeper ? keeper.rig.nodes.body.localToWorld(foe.center().set(0, 1, -1.55)) : foe === boss ? boss.rig.nodes.body.localToWorld(foe.center().set(0, 0.12, -2.35)) : foe.center();
         if (warden && foe.venting) {
           const core = foe.rig.nodes.core.getWorldPosition(foe.pos.clone());
           const bx = foe.pos.x + Math.sin(foe.yaw) * 7, bz = foe.pos.z + Math.cos(foe.yaw) * 7;
           face(core.x, core.y, core.z); walk(bx, bz, true); if (w.owned.has('rail')) w.select('rail'); else w.select('rifle');
         } else {
-          if (foe.name === 'Guard' && w.owned.has('cannon') && d < 13 && foe.mood !== 'stunned') w.select('cannon'); else w.select(w.owned.has('rifle') ? 'rifle' : 'pistol');
-          face(c.x, c.y + (foe.name === 'Guard' ? 0.62 : 0), c.z, 0.3);
+          if (/Guard|Paladin/.test(foe.name) && w.owned.has('cannon') && d < 13 && foe.mood !== 'stunned') w.select('cannon'); else w.select(w.owned.has('rifle') ? 'rifle' : 'pistol');
+          face(c.x, c.y + (/Guard|Paladin/.test(foe.name) ? 0.62 : 0), c.z, 0.3);
           if (think <= 0) { think = 0.8 + Math.random(); side = Math.random() < 0.5 ? -1 : 1; }
           const ax = Math.cos(p.yaw) * side, az = -Math.sin(p.yaw) * side, pull = d > (warden ? 20 : 14) ? 0.7 : d < (warden ? 13 : 5) ? -0.8 : 0;
           walk(p.pos.x + ax + (foe.pos.x - p.pos.x) / d * pull, p.pos.z + az + (foe.pos.z - p.pos.z) / d * pull, warden);
@@ -115,6 +145,9 @@ window.autoplay = (seconds, { god = false, quiet = 0 } = {}) => {
       } else { walk(p.pos.x, p.pos.z, false); inp.stick.x = Math.sin(t) * 0.6; inp.stick.y = 0; if (m.stage === 'hold') { const c = m.enemies.find((e) => e.alive); if (c) face(c.pos.x, 1.5, c.pos.z, 0.1); } }
       if (Math.round(t * 30) % 60 === 0) { if (goal && !foe && Math.hypot(p.pos.x - last.x, p.pos.z - last.z) < 0.4) { stuck++; press('jump'); inp.stick.x = side; } last = { x: p.pos.x, z: p.pos.z }; }
     }
+    // On the roofs: no step over the edge while dodging.
+    if (m.number === 5 && g.mode === 'play' && p.grounded && p.pos.z < -128) { const s = Math.sin(p.yaw), c = Math.cos(p.yaw), ix = inp.stick.x, iy = inp.stick.y; if (!g.solid.overLand(p.pos.x + (ix * c - iy * s) * 1.6, p.pos.z + (-ix * s - iy * c) * 1.6)) inp.stick.x = inp.stick.y = 0; if (horizonStorm(m) && !p.suit.shield) press('shield'); }
+    if (p.pos.y < -10.5 && g.mode === 'play') window.botFalls = (window.botFalls ?? 0) + 1;
     g.frame(D);
     if (quiet && Math.round(t * 30) % (quiet * 30) === 0) log.push(out());
   }

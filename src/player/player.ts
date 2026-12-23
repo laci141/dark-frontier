@@ -16,6 +16,8 @@ export class Player {
   readonly suit = new Suit();
   yaw = 0; pitch = 0;
   grounded = true;
+  /** Thrown by a launch pad: no steering until the feet are down. */
+  flight = false;
   sprinting = false;
   /** Suit lamp, only of use below ground. */
   lamp = false;
@@ -35,11 +37,12 @@ export class Player {
 
   place(x: number, z: number, yaw: number, y = 0) {
     this.pos.set(x, y, z); this.vel.set(0, 0, 0); this.yaw = yaw; this.pitch = 0;
-    this.eyeY = y + EYE; this.dip = this.kick = this.shakeLeft = 0; this.grounded = true;
+    this.eyeY = y + EYE; this.dip = this.kick = this.shakeLeft = 0; this.grounded = true; this.flight = false;
     this.eye.set(x, this.eyeY, z);
   }
 
   jump() { this.wantJump = 0.12; }
+  launch(x: number, y: number, z: number) { this.vel.set(x, y, z); this.grounded = false; this.flight = true; this.air = 1; this.wantJump = 0; }
   recoil(up: number) { this.kick += up; }
   shake(power: number, time: number) { if (power * time > this.shakePower * this.shakeLeft) { this.shakePower = power; this.shakeLeft = time; } }
 
@@ -57,7 +60,7 @@ export class Player {
     this.sprinting = input.held.has('sprint') && wish.y > 0.3 && this.aimZoom < 0.4;
     const top = (this.sprinting ? SPRINT : WALK) * (1 - this.aimZoom * 0.42);
     const tx = (wish.x * c - wish.y * s) * top, tz = (-wish.x * s - wish.y * c) * top;
-    const grip = this.grounded ? (wish.x || wish.y ? 11 : 13) : 2.6;
+    const grip = this.grounded ? (wish.x || wish.y ? 11 : 13) : this.flight ? 0 : 2.6;
     this.vel.x = damp(this.vel.x, tx, grip, dt);
     this.vel.z = damp(this.vel.z, tz, grip, dt);
 
@@ -90,7 +93,7 @@ export class Player {
     if (y <= floor || (was && this.vel.y <= 0 && y - floor < STEP * 0.8)) {
       y = floor; this.vel.y = 0;
       if (!was && before < -3) { this.dip = Math.min(0.24, -before * 0.022); this.onLand(-before); }
-      this.grounded = true;
+      this.grounded = true; this.flight = false;
     } else this.grounded = false;
     this.pos.y = y;
 
