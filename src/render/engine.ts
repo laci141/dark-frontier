@@ -3,7 +3,7 @@ import { clamp, damp, lerp } from '../core/math';
 import { PRESETS, guessQuality, type Preset } from '../core/device';
 import type { Quality } from '../core/settings';
 import { setSharpness } from './assets';
-import { FOG_COLOR, MOODS, SUN_COLOR, SUN_DIR, look, mood, setMood, shared, type Mood } from './look';
+import { FOG_COLOR, SUN_COLOR, SUN_DIR, look, mood, setMood, shared, type Mood } from './look';
 import { Mirror } from './mirror';
 import { Pipeline } from './pipeline';
 import { Sky } from './sky';
@@ -42,7 +42,7 @@ export class Engine {
   /** Frames per second the game is held to; 0 = no limit. */
   limit = 0;
 
-  constructor(readonly canvas: HTMLCanvasElement) {
+  constructor(readonly canvas: HTMLCanvasElement, first: Mood) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
     if (!this.renderer.capabilities.isWebGL2) throw new Error('WebGL 2 is required');
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -53,7 +53,7 @@ export class Engine {
     this.camera.rotation.order = 'YXZ';
     this.scene.add(this.hemi, this.sun, this.sun.target, this.camera);
     for (let i = 0; i < 2; i++) { const l = new THREE.PointLight(0xffffff, 0, 16, 1.8); this.flashes.push(l); if (!look.cheap) this.scene.add(l); }
-    this.setMood(MOODS.dusk);
+    this.setMood(first);
     this.scene.environmentIntensity = 0.62;
     const s = this.sun.shadow;
     s.camera.near = 1; s.camera.far = 190; s.bias = -0.0006; s.normalBias = 0.05; s.intensity = 0.96;

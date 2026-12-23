@@ -1,7 +1,8 @@
 import { guessQuality } from './core/device';
 import { loadSettings } from './core/settings';
 import { Game } from './game/game';
-import { loadAssets } from './render/assets';
+import { loadProgress } from './core/save';
+import { loadPack, packFiles, touched } from './render/assets';
 import { look } from './render/look';
 import { $ } from './ui/hud';
 import { Menu } from './ui/menu';
@@ -17,12 +18,14 @@ async function boot() {
   probe.getExtension('WEBGL_lose_context')?.loseContext();
   look.cheap = level === 'low';
   $('load-bar').style.transform = 'scaleX(0)';
-  await loadAssets((k) => { $('load-bar').style.transform = `scaleX(${k})`; }, level === 'low');
-  text('Building the city');
+  const share = (k: number) => { $('load-bar').style.transform = `scaleX(${k})`; };
+  await loadPack(Math.min(3, Math.max(1, loadProgress().current?.mission ?? 1)), share, level === 'low');
+  text('Building the world');
   await new Promise((r) => setTimeout(r, 30));
   const game = new Game(canvas, settings);
   new Menu(game);
-  if (import.meta.env.DEV || location.hash === '#debug') Object.assign(window, { game });
+  game.onLoading = (t, k = 0) => { $('loading').hidden = t === null; if (t !== null) { text(t); share(k); } };
+  if (import.meta.env.DEV || location.hash === '#debug') Object.assign(window, { game, assets: { touched, packFiles } });
 
   const upright = matchMedia('(orientation: portrait)');
   const turn = () => { $('rotate').hidden = !(game.touchMode && upright.matches); if (game.touchMode && upright.matches) game.pause(); };

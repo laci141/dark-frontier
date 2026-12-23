@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { clamp } from '../core/math';
 import { SUIT, type Ability, type Suit } from '../player/suit';
+import { assetUrl } from '../render/assets';
 import { ORDER, WEAPONS, type Weapon, type WeaponName } from '../player/weapon';
 
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -20,7 +21,10 @@ export class Hud {
   private lineEnd = 0;
   onPrompt: () => void = () => {};
 
+  private faces: HTMLImageElement[] = [];
   constructor(private keys: Record<string, string>) {
+    // Fetched early, or a face would show up after its line.
+    for (const f of Object.values(FACES)) this.faces.push(Object.assign(new Image(), { src: assetUrl(`face-${f}.webp`) }));
     for (const [id, name] of ABILITIES) {
       const e = document.createElement('div');
       e.className = 'ability';
@@ -53,7 +57,7 @@ export class Hud {
     s.textContent = '';
     const face = FACES[who];
     s.classList.toggle('faced', !!face);
-    if (face) { const i = document.createElement('img'); i.src = `assets/face-${face}.webp`; i.alt = ''; s.append(i); }
+    if (face) { const i = document.createElement('img'); i.src = assetUrl(`face-${face}.webp`); i.alt = ''; s.append(i); }
     if (who) { const b = document.createElement('b'); b.textContent = who; s.append(b); }
     const line = document.createElement('span'); line.append(...s.querySelectorAll('b'), text); s.append(line);
     this.lineEnd = performance.now() + seconds * 1000;

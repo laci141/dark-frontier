@@ -9,6 +9,7 @@ import type { Arena } from '../enemies/enemy';
 import { Player } from '../player/player';
 import { ORDER, WEAPONS, Weapon } from '../player/weapon';
 import { Engine } from '../render/engine';
+import { keepOnly, loadPack } from '../render/assets';
 import { MOODS, look, shared } from '../render/look';
 import { Particles } from '../render/particles';
 import { $, Hud, keyName } from '../ui/hud';
@@ -26,6 +27,7 @@ import type { Mission } from './mission';
 import { GreenShadow } from './greenShadow';
 import { ENDING, ENDING2, ENDING3, INTRO, INTRO2, INTRO3, type Line, type Log, type Shot } from './story';
 
+const MOOD_OF = [MOODS.dusk, MOODS.storm, MOODS.mist];
 export type Mode = 'title' | 'film' | 'play' | 'paused' | 'dead' | 'results';
 
 export class Game {
@@ -43,7 +45,7 @@ export class Game {
   onScreen: (mode: Mode) => void = () => {};
 
   constructor(canvas: HTMLCanvasElement, readonly settings: Settings) {
-    const e = this.engine = new Engine(canvas);
+    const e = this.engine = new Engine(canvas, MOOD_OF[clamp(this.progress.current?.mission ?? 1, 1, 3) - 1]);
     const q = this.quality;
     e.setQuality(q);
     this.particles = new Particles(e.preset.particles);
@@ -68,13 +70,38 @@ export class Game {
     const e = this.engine, detail = { plants: e.preset.plants, anisotropy: e.preset.anisotropy, reliefMaps: e.preset.relief && !look.cheap };
     this.mission?.dispose(); this.place?.level.dispose(); this.solid.reset(); this.fx.clear(); this.particles.clear();
     look.twin = n === 2; shared.uPower.value = 1;
-    e.setMood([MOODS.dusk, MOODS.storm, MOODS.mist][n - 1]);
+    e.setMood(MOOD_OF[n - 1]);
     const grid = (p: Place) => { this.place = p; this.arena.nav = this.nav = new NavGrid(this.solid, ...p.nav, 0.55); };
     if (n === 3) { const q = buildQuarter(detail, this.solid); grid(q); this.mission = new GreenShadow(this, q); } else if (n === 2) { const s = buildStation(detail, this.solid); grid(s); this.mission = new LostSignal(this, s); } else { const c = buildCity(detail, this.solid); grid(c); this.mission = new FirstContact(this, c); }
     e.scene.add(this.place.level.group);
     this.particles.setRain(n === 2, this.place.roofs);
     this.arena.all = this.mission.enemies;
+    keepOnly(n);
     e.setQuality(e.quality); // everything new needs its shaders
+  }
+
+  /** Shown while a mission is fetched and built: text and share, or null when it is done. */
+  onLoading: (text: string | null, share?: number) => void = () => {};
+  /** Tests switch missions without the loading screen; the files must be there already. */
+  instant = false;
+  private busy = false;
+  prepare(n: number, progress?: (share: number) => void) { return loadPack(n, progress); }
+  /** Gets a mission ready, with a loading screen if it is another one, and goes on with `go`. */
+  private open(n: number, go: () => void) {
+    if (this.busy) return;
+    if (this.mission.number === n || this.instant) { this.load(n); go(); return; }
+    const name = ['First Contact', 'Lost Signal', 'Green Shadow'][n - 1], pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    this.busy = true; this.onLoading(`Loading ${name}`, 0);
+    (async () => {
+      try {
+        await this.prepare(n, (k) => this.onLoading(`Loading ${name}`, k));
+        this.onLoading(`Building ${name}`, 1); await pause(40);
+        this.load(n); this.onLoading(null); this.busy = false; go();
+      } catch (e) {
+        console.error(e); this.onLoading('Could not load the mission. Check your connection and try again.', 0);
+        await pause(3200); this.onLoading(null); this.busy = false;
+      }
+    })();
   }
 
   get quality(): Quality { return this.settings.quality === 'auto' ? this.engine.detected : this.settings.quality; }
@@ -139,18 +166,20 @@ export class Game {
   }
 
   newGame(mission = 1) {
-    this.progress.current = { mission, checkpoint: 0 }; saveProgress(this.progress);
-    this.stats = { time: 0, deaths: 0, checkpoint: 0, whole: true };
-    this.load(mission); this.mission.kills = 0;
-    this.play([INTRO, INTRO2, INTRO3][mission - 1], () => this.begin(0));
+    this.open(mission, () => {
+      this.progress.current = { mission, checkpoint: 0 }; saveProgress(this.progress);
+      this.stats = { time: 0, deaths: 0, checkpoint: 0, whole: true }; this.mission.kills = 0;
+      this.play([INTRO, INTRO2, INTRO3][mission - 1], () => this.begin(0));
+    });
   }
   continueGame() { const c = this.progress.current; this.jumpTo(c?.checkpoint ?? 0, c?.mission ?? 1); }
   /** Starts in the middle; such a run does not count for the best time. */
   jumpTo(checkpoint: number, mission = this.mission.number) {
-    this.stats = { time: 0, deaths: 0, checkpoint, whole: false };
-    this.load(mission); this.mission.kills = 0;
-    if (this.progress.current?.mission !== mission || this.progress.current.checkpoint !== checkpoint) this.progress.current = { mission, checkpoint };
-    this.begin(Math.min(checkpoint, this.mission.checkpoints.length - 1));
+    this.open(mission, () => {
+      this.stats = { time: 0, deaths: 0, checkpoint, whole: false }; this.mission.kills = 0;
+      if (this.progress.current?.mission !== mission || this.progress.current.checkpoint !== checkpoint) this.progress.current = { mission, checkpoint };
+      this.begin(Math.min(checkpoint, this.mission.checkpoints.length - 1));
+    });
   }
 
   begin(checkpoint: number) {
@@ -198,6 +227,8 @@ export class Game {
     p.completed = [...new Set([...p.completed, n])]; p.unlocked = Math.min(MISSION_COUNT, Math.max(p.unlocked, n + 1)); p.current = null;
     if (this.stats.whole) { if (n === 1) { if (!p.bestTime || t < p.bestTime) p.bestTime = t; } else if (!p.best[n] || t < p.best[n]) p.best[n] = t; }
     saveProgress(p);
+    // Most players go on: fetch the next mission while the ending runs, unless they save data.
+    if (n < 3 && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) this.prepare(n + 1).catch(() => {});
     this.play([ENDING, ENDING2, ENDING3][n - 1], () => { this.weapon.reset([]); this.go('results'); });
   }
 

@@ -145,9 +145,16 @@ def pack(part, scale, pivot):
             'uv': b64((np.clip(uv, 0, 1) * 65535).astype('<u2')), 'index': b64(index.astype('<u2')), 'count': len(pos), 'tris': len(index) // 3}
 
 
+def shrink(im, path, q):
+    """Reliefs stand strong compression; pictures that stay large get a little more of it."""
+    im.save(path, quality=min(q, 60) if path.stem.endswith(('-n', '-normal')) else q, method=6)
+    if path.stat().st_size > 220_000 and not path.stem.endswith(('-n', '-normal')):
+        im.save(path, quality=72, method=6)
+
+
 def save_sheet(name, a, solid, glow, size=1024):
     base = bleed(a, solid)
-    save = lambda arr, suffix, q: Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8)).resize((size, size), 3).save(OUT / f'{name}{suffix}.webp', quality=q, method=6)
+    save = lambda arr, suffix, q: shrink(Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8)).resize((size, size), 3), OUT / f'{name}{suffix}.webp', q)
     save(base, '', 86)
     save(normal_map(base), '-n', 82)
     g = nd.gaussian_filter((glow & solid).astype(np.float32), 1.2)[..., None]
@@ -592,7 +599,8 @@ if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(4) as pool:
         models = dict(zip(JOBS, pool.map(run_job, JOBS)))
-    (OUT / 'models.json').write_text(json.dumps(models, separators=(',', ':')))
+    for k, m in models.items():
+        (OUT / f'model-{k}.json').write_text(json.dumps(m, separators=(',', ':')))
     for k, m in models.items():
         print(k, [(p['name'], p['tris'], p['count']) for p in m['parts']])
-    print('models.json', (OUT / 'models.json').stat().st_size // 1024, 'KB')
+    print('models', sum(p.stat().st_size for p in OUT.glob('model-*.json')) // 1024, 'KB')

@@ -32,7 +32,40 @@ export class Menu {
       if (m === 'title') this.title(); else if (m === 'paused') { if (g.view === 'journal') this.journal(); else this.paused(); g.view = 'menu'; } else if (m === 'results') this.results();
     };
     addEventListener('keydown', (e) => { if (e.code === 'Tab' && this.reading) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) g.resume(); return; } if (e.code === 'Escape' && this.back && !this.waiting) { e.stopImmediatePropagation(); this.back(); } }, true);
+    addEventListener('keydown', (e) => this.steer(e));
+    // The mouse takes the highlight along, so there is never one entry lit by the mouse and another by the keys.
+    document.addEventListener('pointerover', (e) => {
+      const b = e.pointerType === 'mouse' && e.target instanceof Element ? e.target.closest<HTMLElement>('button') : null;
+      if (b && this.shown?.contains(b) && !(b as HTMLButtonElement).disabled && !this.waiting) b.focus({ preventScroll: true });
+    });
     document.addEventListener('click', (e) => { if (e.target instanceof HTMLButtonElement) { g.audio.unlock(); g.audio.tick(); } });
+  }
+
+  /** The menu on screen, if any. */
+  private get shown() { return !$('loading').hidden ? null : !$('panel').hidden ? $('panel-body') : !$('title').hidden ? $('title-menu') : null; }
+
+  /** Arrow keys or W and S walk through the entries, left and right change a value, Enter chooses. */
+  private steer(e: KeyboardEvent) {
+    const box = this.shown;
+    if (!box || this.waiting || e.altKey || e.ctrlKey || e.metaKey) return;
+    const list = [...box.querySelectorAll<HTMLElement>('button:not(:disabled), select, input')], at = list.indexOf(document.activeElement as HTMLElement), now = list[at];
+    const code = ({ KeyW: 'ArrowUp', KeyS: 'ArrowDown', KeyA: 'ArrowLeft', KeyD: 'ArrowRight' } as Record<string, string>)[e.code] ?? e.code;
+    const go = (i: number) => { const n = list[(i + list.length) % list.length]; n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'nearest' }); if (list.length > 1) this.g.audio.tick(); };
+    const vertical = code === 'ArrowUp' ? -1 : code === 'ArrowDown' ? 1 : 0, sideways = code === 'ArrowLeft' ? -1 : code === 'ArrowRight' ? 1 : 0;
+    if (vertical) {
+      // A page of text with a single button: the keys scroll it.
+      if (list.length < 2) box.scrollBy({ top: vertical * 90 }); else go(at < 0 ? (vertical > 0 ? 0 : -1) : at + vertical);
+    } else if (sideways && now instanceof HTMLSelectElement) {
+      const i = now.selectedIndex + sideways;
+      if (i >= 0 && i < now.options.length) { now.selectedIndex = i; now.dispatchEvent(new Event('change')); }
+    } else if (sideways && now instanceof HTMLInputElement && now.type === 'range') {
+      if (sideways > 0) now.stepUp(); else now.stepDown();
+      now.dispatchEvent(new Event('input'));
+    } else if (sideways && now instanceof HTMLButtonElement) go(at + sideways);
+    else if (code === 'Home') go(0); else if (code === 'End') go(-1);
+    else if (code === 'Enter' && now instanceof HTMLInputElement && now.type === 'checkbox') now.click();
+    else return;
+    e.preventDefault();
   }
 
   private open(wide: number, back: (() => void) | null, ...content: Child[]) {

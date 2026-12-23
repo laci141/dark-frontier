@@ -1,6 +1,7 @@
 <!doctype html><body style="margin:0;background:#889"><script type="module">
 import * as THREE from 'three';
-const m=await (await fetch('/assets/models.json')).json();
+const want=(new URLSearchParams(location.search).get('m')||'rifle').split(',').map(x=>x.split(':')[0]);
+const m=Object.fromEntries(await Promise.all(want.map(async n=>[n,await (await fetch(`/assets/model-${n}.json`)).json()])));
 const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(1500,1000); document.body.append(r.domElement);
 const s=new THREE.Scene(); s.background=new THREE.Color(0x8a929c); s.add(new THREE.HemisphereLight(0xffffff,0x555555,2.2)); const d=new THREE.DirectionalLight(0xffffff,2.5); d.position.set(-3,5,-4); s.add(d);
 const L=new THREE.TextureLoader();

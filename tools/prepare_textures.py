@@ -3,11 +3,11 @@ Run:  python3 tools/prepare_textures.py"""
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
-from build_models import OUT, SRC, load, normal_map
+from build_models import OUT, SRC, load, normal_map, shrink
 
 
 def save(a, name, q=84):
-    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(OUT / f'{name}.webp', quality=q, method=6)
+    shrink(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)), OUT / f'{name}.webp', q)
 
 
 def wrap_normal(a, strength):

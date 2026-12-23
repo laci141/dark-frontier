@@ -61,13 +61,6 @@ export class Weapon {
   onHit: (e: Enemy, s: Strike, dealt: number, killed: boolean) => void = () => {};
 
   constructor(private solid: Colliders, private fx: Fx, private particles: Particles, private player: Player) {
-    for (const name of ORDER) {
-      const m = moving(sheetMaterial(name, { emissiveIntensity: 2.4, roughness: 0.46 }), true);
-      this.lit[name] = m; this.materials.push(m);
-      const body = buildRig(name, m).root;
-      body.visible = false;
-      this.bodies[name] = body; this.group.add(body);
-    }
     const skin = moving(sheetMaterial('glove', { emissiveIntensity: 2.2, roughness: 0.6, metalness: 0.15 }), true);
     this.materials.push(skin);
     const part = modelData('glove').parts[0];
@@ -85,15 +78,24 @@ export class Weapon {
   get cell() { return this.cells[this.current]; }
   get scoped() { return !!this.spec.scope && this.player.aimZoom > 0.82; }
 
+  /** Models are built when a weapon is carried for the first time; no mission has to load all of them. */
+  private build(name: WeaponName) {
+    if (this.bodies[name]) return;
+    const m = moving(sheetMaterial(name, { emissiveIntensity: 2.4, roughness: 0.46 }), true), body = buildRig(name, m).root;
+    this.lit[name] = m; this.materials.push(m); this.bodies[name] = body;
+    body.visible = false; body.traverse((o) => { o.castShadow = false; o.frustumCulled = false; }); this.group.add(body);
+  }
+
   private show(name: WeaponName) {
-    this.current = name;
-    for (const n of ORDER) this.bodies[n].visible = n === name;
+    this.current = name; this.build(name);
+    for (const n of ORDER) if (this.bodies[n]) this.bodies[n].visible = n === name;
     const s = WEAPONS[name];
     this.bodies[name].add(this.rightHand, this.leftHand);
     this.rightHand.position.set(...s.right); this.leftHand.position.set(...s.left); this.leftHand.rotation.set(...s.leftTurn, 'YXZ');
   }
 
   reset(owned: WeaponName[]) {
+    owned.forEach((o) => this.build(o));
     this.owned.clear(); owned.forEach((o) => this.owned.add(o));
     this.enabled = owned.length > 0; this.recharging = this.wait = this.swap = 0; this.next = null; this.down = 1; this.bloom = 0;
     for (const n of ORDER) this.cells[n] = WEAPONS[n].cell;
@@ -101,7 +103,7 @@ export class Weapon {
     this.group.visible = this.enabled;
   }
 
-  give(name: WeaponName) { this.owned.add(name); this.cells[name] = WEAPONS[name].cell; this.enabled = true; this.group.visible = true; this.select(name); }
+  give(name: WeaponName) { this.build(name); this.owned.add(name); this.cells[name] = WEAPONS[name].cell; this.enabled = true; this.group.visible = true; this.select(name); }
 
   select(name: WeaponName) {
     if (this.enabled && !this.owned.has(name)) { this.onMissing(name); return; }

@@ -3,6 +3,8 @@
 ## 2026-12-23
 
 ### Added
+- Menus: arrow keys or W and S walk through the entries, left and right change a value, Enter chooses.
+- Loading screen when changing missions; the next mission is fetched while an ending runs.
 - Public address on Cloudflare, linked in the README.
 - Automatic tests on GitHub, license and settings for Cloudflare Workers.
 - Separate license for the pictures and models: all rights reserved. The code is MIT.
@@ -32,6 +34,8 @@
 - "Click to capture the mouse" notice; the game waits until the mouse is captured.
 
 ### Changed
+- Faster start: only the pictures and models of the current mission are loaded, and the pictures are smaller.
+- Files carry a build number, so browsers keep them and later visits hardly load anything.
 - Every mission has its own sun, haze, sky and weather.
 - Mission 1: after a scan the next breaker stays marked.
 - Low graphics uses simpler shading and smaller downloads.

@@ -120,10 +120,10 @@ export class Batch {
     return out;
   }
 
-  build(group: THREE.Group, materials: Record<string, THREE.Material>, shadowless: Set<string>) {
+  build(group: THREE.Group, materials: (name: string) => THREE.Material | undefined, shadowless: Set<string>) {
     for (const [key, b] of this.bins) {
       const name = key.split('|')[0];
-      const material = materials[name];
+      const material = materials(name);
       if (!material) throw new Error(`Unknown material: ${name}`);
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));

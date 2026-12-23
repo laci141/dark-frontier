@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { createRng, fbm2, lerp, type Rng } from '../core/math';
 import { hasTexture, modelData, texture, type ModelName } from '../render/assets';
 import { Batch } from '../render/batch';
-import { GREEN, CYAN, NOISE_GLSL, ORANGE, baked, look, mirrorGlsl, mood, moving, shared, surface } from '../render/look';
+import { GREEN, CYAN, NOISE_GLSL, ORANGE, baked, look, mirrorGlsl, mood, moving, shared, surface, type Surface } from '../render/look';
 import { disposeTree } from '../render/dispose';
 import { partGeometry, sheetMaterial } from '../render/models';
 import { Garden } from '../render/plants';
@@ -445,33 +445,36 @@ export class Level {
       vertexColors: true, ...(tiles ? { map: texture(tiles), ...(relief && hasTexture(`${tiles}-n`) ? { normalMap: texture(`${tiles}-n`) } : {}), ...(rough && hasTexture(`${tiles}-r`) ? { roughnessMap: texture(`${tiles}-r`) } : {}) } : {}), ...o, ...(rough && !hasTexture(`${tiles}-r`) ? { roughness: 0.62 } : {}),
     }));
     const glow = (c: THREE.Color, k: number) => mat({ color: 0x0a0a0a, emissive: c, emissiveIntensity: k, roughness: 0.4 });
-    return {
-      facade: mat({ roughness: 1, metalness: 0.08 }, 'facade', true),
-      balcony: mat({ roughness: 1, metalness: 0 }, 'balcony', true),
-      glass: mat({ roughness: 1, metalness: 0.35 }, 'glass', true),
-      deck: mat({ roughness: 0.93 }, 'deck'),
-      entrance: mat({ roughness: 0.85 }, 'entrance'),
-      bridge: mat({ roughness: 0.92, alphaTest: 0.42, side: THREE.DoubleSide }, 'bridge'),
-      slab: mat({ roughness: 0.95, alphaTest: 0.42, side: THREE.DoubleSide }, 'slab'),
-      panels: mat({ roughness: 1, metalness: 0.45 }, 'panels', true),
-      concrete: mat({ roughness: 0.93, metalness: 0 }, 'concrete'),
-      storefront: mat({ roughness: 0.8, metalness: 0.05 }, 'storefront'),
-      dark: mat({ color: 0x0d1012, roughness: 0.25, metalness: 0.3 }),
-      metal: mat({ color: 0x4a5055, roughness: 0.55, metalness: 0.65 }),
-      rust: mat({ color: 0x5a3420, roughness: 0.9, metalness: 0.3 }),
-      orange: mat({ color: 0xb0561d, roughness: 0.75, metalness: 0.1 }),
-      labwall: mat({ roughness: 0.46, metalness: 0.04 }, 'labwall'), labfloor: this.floorMaterial('labfloor'),
-      rack: mat({ map: texture('rack'), emissiveMap: texture('rack-e'), emissive: 0xffffff, emissiveIntensity: 7, roughness: 0.5, metalness: 0.4 }),
-      labceil: mat({ roughness: 0.85 }, 'labceil'), pipes: mat({ roughness: 0.62, metalness: 0.35 }, 'pipes'),
-      dish: mat({ map: texture('dish'), roughness: 0.8, alphaTest: 0.4, side: THREE.DoubleSide }),
-      glowMain: this.mainGlow, rock: mat({ roughness: 0.97 }, 'cliff'), floor: this.floorMaterial(),
-      glowGreen: glow(GREEN, 2.6), bark: mat({ roughness: 0.96 }, 'bark'), root: mat({ roughness: 0.96 }, 'root'), mosswall: mat({ roughness: 0.95 }, 'mosswall'),
-      metro: mat({ map: texture('metro'), roughness: 0.9, alphaTest: 0.4, side: THREE.DoubleSide }), glasshouse: mat({ map: texture('glasshouse'), roughness: 0.4, alphaTest: 0.4, side: THREE.DoubleSide }), lily: mat({ map: texture('lily'), roughness: 0.55, alphaTest: 0.45, side: THREE.DoubleSide }),
-      emitter: mat({ map: texture('emitter'), emissiveMap: texture('emitter-e'), emissive: 0xffffff, emissiveIntensity: 3, roughness: 0.6, alphaTest: 0.4, side: THREE.DoubleSide }), water: this.waterMaterial(),
-      pane: mat({ color: 0x9fc6b4, transparent: true, opacity: 0.17, roughness: 0.08, depthWrite: false }),
-      glowCyan: glow(CYAN, 2.6), glowOrange: glow(ORANGE, 2.8), glowWhite: glow(new THREE.Color(0.85, 0.95, 1), 1.9),
-      ground: this.groundMaterial(),
-    } as Record<string, THREE.Material>;
+    // Made only when something asks for them: a mission must not need the pictures of the others.
+    const recipes: Record<string, () => THREE.Material> = {
+      facade: () => mat({ roughness: 1, metalness: 0.08 }, 'facade', true),
+      balcony: () => mat({ roughness: 1, metalness: 0 }, 'balcony', true),
+      glass: () => mat({ roughness: 1, metalness: 0.35 }, 'glass', true),
+      deck: () => mat({ roughness: 0.93 }, 'deck'),
+      entrance: () => mat({ roughness: 0.85 }, 'entrance'),
+      bridge: () => mat({ roughness: 0.92, alphaTest: 0.42, side: THREE.DoubleSide }, 'bridge'),
+      slab: () => mat({ roughness: 0.95, alphaTest: 0.42, side: THREE.DoubleSide }, 'slab'),
+      panels: () => mat({ roughness: 1, metalness: 0.45 }, 'panels', true),
+      concrete: () => mat({ roughness: 0.93, metalness: 0 }, 'concrete'),
+      storefront: () => mat({ roughness: 0.8, metalness: 0.05 }, 'storefront'),
+      dark: () => mat({ color: 0x0d1012, roughness: 0.25, metalness: 0.3 }),
+      metal: () => mat({ color: 0x4a5055, roughness: 0.55, metalness: 0.65 }),
+      rust: () => mat({ color: 0x5a3420, roughness: 0.9, metalness: 0.3 }),
+      orange: () => mat({ color: 0xb0561d, roughness: 0.75, metalness: 0.1 }),
+      labwall: () => mat({ roughness: 0.46, metalness: 0.04 }, 'labwall'), labfloor: () => this.floorMaterial('labfloor'),
+      rack: () => mat({ map: texture('rack'), emissiveMap: texture('rack-e'), emissive: 0xffffff, emissiveIntensity: 7, roughness: 0.5, metalness: 0.4 }),
+      labceil: () => mat({ roughness: 0.85 }, 'labceil'), pipes: () => mat({ roughness: 0.62, metalness: 0.35 }, 'pipes'),
+      dish: () => mat({ map: texture('dish'), roughness: 0.8, alphaTest: 0.4, side: THREE.DoubleSide }),
+      glowMain: () => this.mainGlow, rock: () => mat({ roughness: 0.97 }, 'cliff'), floor: () => this.floorMaterial(),
+      glowGreen: () => glow(GREEN, 2.6), bark: () => mat({ roughness: 0.96 }, 'bark'), root: () => mat({ roughness: 0.96 }, 'root'), mosswall: () => mat({ roughness: 0.95 }, 'mosswall'),
+      metro: () => mat({ map: texture('metro'), roughness: 0.9, alphaTest: 0.4, side: THREE.DoubleSide }), glasshouse: () => mat({ map: texture('glasshouse'), roughness: 0.4, alphaTest: 0.4, side: THREE.DoubleSide }), lily: () => mat({ map: texture('lily'), roughness: 0.55, alphaTest: 0.45, side: THREE.DoubleSide }),
+      emitter: () => mat({ map: texture('emitter'), emissiveMap: texture('emitter-e'), emissive: 0xffffff, emissiveIntensity: 3, roughness: 0.6, alphaTest: 0.4, side: THREE.DoubleSide }), water: () => this.waterMaterial(),
+      pane: () => mat({ color: 0x9fc6b4, transparent: true, opacity: 0.17, roughness: 0.08, depthWrite: false }),
+      glowCyan: () => glow(CYAN, 2.6), glowOrange: () => glow(ORANGE, 2.8), glowWhite: () => glow(new THREE.Color(0.85, 0.95, 1), 1.9),
+      ground: () => this.groundMaterial(),
+    };
+    const made: Record<string, THREE.Material> = {};
+    return (name: string) => (made[name] ??= recipes[name]?.());
   }
 
   private groundMaterial() {
@@ -481,9 +484,9 @@ export class Level {
         s.uniforms[u] = { value: texture(t) };
         if (relief) s.uniforms[`${u}N`] = { value: texture(`${t}-n`) };
       }
-      s.uniforms.uForest = { value: texture('forest') };
+      if (mood.name === 'mist') s.uniforms.uForest = { value: texture('forest') };
       s.fragmentShader = s.fragmentShader
-        .replace('#include <common>', `#include <common>\nuniform sampler2D uForest, uRoad, uSoil, uSlab, uRoadN, uSoilN, uSlabN; ${NOISE_GLSL} float gMoss, gRoad, gWet;`)
+        .replace('#include <common>', `#include <common>\nuniform sampler2D ${mood.name === 'mist' ? 'uForest, ' : ''}uRoad, uSoil, uSlab, uRoadN, uSoilN, uSlabN; ${NOISE_GLSL} float gMoss, gRoad, gWet;`)
         .replace('float fbm(vec2 p){ return vnoise(p) * .55 + vnoise(p * 2.1 + 7.) * .3 + vnoise(p * 4.3 + 3.) * .15; }', look.cheap ? 'float fbm(vec2 p){ return vnoise(p) * .66 + vnoise(p * 2.7 + 7.) * .34; }' : 'float fbm(vec2 p){ return vnoise(p) * .55 + vnoise(p * 2.1 + 7.) * .3 + vnoise(p * 4.3 + 3.) * .15; }')
         .replace('#include <map_fragment>', `
           vec2 gp = vWorld.xz; float gn = fbm(gp * .085), gf = fbm(gp * .7 + 9.);
@@ -509,7 +512,8 @@ export class Level {
 
   /** Lamps on the main power line. */
   /** Benches; their screens need the main power. */
-  readonly screens = moving(sheetMaterial('bench', { roughness: 0.5, metalness: 0.15, emissiveIntensity: 1.6 }));
+  private _screens: Surface | null = null;
+  get screens() { return this._screens ??= moving(sheetMaterial('bench', { roughness: 0.5, metalness: 0.15, emissiveIntensity: 1.6 })); }
   readonly mainGlow = baked(surface({ vertexColors: true, color: 0x1a1d20, emissive: new THREE.Color(0.85, 0.95, 1), emissiveIntensity: 2.2, roughness: 0.4 }));
 
   private floorMaterial(tiles = 'panels') {

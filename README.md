@@ -23,6 +23,8 @@ npm run build
 npm run preview
 ```
 
+Every file address carries a build number, and `public/_headers` lets browsers keep the files for good. For hosts that serve files by their exact name only, build with `PLAIN_URLS=1`.
+
 `npm run build` checks the types and writes the deployable site to `dist/`. Any static web host can serve that folder.
 
 ## Controls
@@ -38,6 +40,7 @@ npm run preview
 | Q / C / F | Scanner / energy shield / camouflage |
 | Tab, M | Journal, sound on or off |
 | Esc or P | Pause |
+| Arrows or W S, Enter | Walk through menus, choose |
 
 All keys except 1 to 5 and Esc can be changed in Settings. Phones and tablets get a joystick, a look area and buttons.
 
@@ -66,6 +69,8 @@ cd tools
 python3 build_models.py
 python3 prepare_textures.py
 ```
+
+A new picture also has to be listed in `PACKS` in `src/render/assets.ts`, which says what each mission loads. The browser console warns about names that are missing there.
 
 `prepare_textures.py` also needs the plant, asphalt, concrete, ground and cliff textures that are already in `public/assets`.
 
