@@ -26,6 +26,7 @@ export const CHECKPOINTS4: Checkpoint<Stage>[] = [
   { name: 'Security hall', x: 6, z: -104.6, yaw: 0, stage: 'signals', weapons: ALL },
   { name: 'Level minus 9', x: 0, z: -163.6, yaw: 0, stage: 'rods', weapons: ALL },
   { name: 'The reactor', x: 0, z: -224, yaw: 0, stage: 'custodian', weapons: ALL },
+  { name: 'After the Custodian', x: 0, z: -272, yaw: 0, stage: 'finish', weapons: ALL },
 ];
 const COLOURS = [CYAN, GREEN, ORANGE, VIOLET], RODS = ['Nest', 'Workshop'], RIDE = 30;
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -38,7 +39,9 @@ export class DarkFacility extends Mission {
   private strips = new THREE.Group(); private ride = 0; private wave = 0;
   private jets: Array<{ z: number; mesh: THREE.Mesh; phase: number }> = []; private jetWait = 0;
   /** Control rods already picked up; kept over a death and in the save. */
-  private found = new Set<number>(); private rodMeshes: THREE.Object3D[] = []; private sockets: Surface[] = [];
+  private found = new Set<number>();
+  /** Machines around the rods that are already beaten, by their place in `guardDeep`; they stay down after a death and in the save. */
+  private beaten = new Set<number>(); private rodMeshes: THREE.Object3D[] = []; private sockets: Surface[] = [];
   private plasma: THREE.Mesh[] = []; private console = new Terminal(PLACES4.console.x, 0, PLACES4.console.z); private button = new Terminal(PLACES4.button.x, 0, PLACES4.button.z, -Math.PI / 2);
   private vents: Array<{ lamp: Surface; wait: number; blow: number }> = [];
   boss: Custodian | null = null; private reached = 1; private left = Infinity;
@@ -119,29 +122,42 @@ export class DarkFacility extends Mission {
     const cp = CHECKPOINTS4[index], g = this.g, d = this.f.doors;
     this.clear();
     g.player.place(cp.x, cp.z, cp.yaw, cp.y ?? 0); g.player.suit.reset(); g.player.suit.online = true; g.player.lamp = true; g.weapon.reset(cp.weapons);
-    if (index < 2) this.found.clear(); else for (const r of g.progress.current?.extra ?? []) this.found.add(r);
-    if (index > 2) this.found = new Set([0, 1]);
+    // The save holds rods as 0 and 1, beaten machines from RODS.length on. A death adds what was beaten since then.
+    const saved = index === 2 ? g.progress.current?.extra ?? [] : [];
+    this.found = new Set(index > 2 ? [0, 1] : saved.filter((n) => n < RODS.length));
+    this.beaten = new Set([...(index === 2 && g.stats.deaths ? this.beaten : []), ...saved.filter((n) => n >= RODS.length).map((n) => n - RODS.length)]);
     if (index < 3 || !g.stats.deaths) { this.reached = 1; this.left = Infinity; }
     this.lock = new Sequence(4, [2, 3, 4], () => Math.floor(Math.random() * 4)); this.show = -1; this.flash.fill(0);
     this.ride = 0; this.wave = 0; this.boss = null; for (const k of this.vents) k.wait = k.blow = 0;
     for (const o of Object.values(d)) o.set(false, true);
-    d.security.set(index < 2, true); d.liftOut.set(index === 2, true); d.west.set(index === 2, true); d.east.set(index === 2, true);
+    d.security.set(index < 2, true); d.liftOut.set(index === 2, true); d.west.set(index === 2, true); d.east.set(index === 2, true); d.blast.set(index === 4, true);
     g.nav.rebuild(); this.buildUses(index); this.populate(index); this.enter(cp.stage);
   }
   override clear() { super.clear(); this.boss = null; this.rodMeshes = []; }
 
-  private mites(n: number, x: number, z: number, r = 2, awake = false) { for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + Math.random(), m = this.spawn(new Mite(this.arena, x + Math.sin(a) * r, z + Math.cos(a) * r, [{ x: x + 2, z }, { x: x - 2, z: z - 2 }, { x, z: z + 2 }])); if (awake) m.alarm(false); } }
+  /** One of a swarm around a point; `part` from 0 to 1 is its place on the circle. */
+  private mite(part: number, x: number, z: number, r: number) { const a = part * 6.283 + Math.random(); return this.spawn(new Mite(this.arena, x + Math.sin(a) * r, z + Math.cos(a) * r, [{ x: x + 2, z }, { x: x - 2, z: z - 2 }, { x, z: z + 2 }])); }
+  private mites(n: number, x: number, z: number, r = 2, awake = false) { for (let i = 0; i < n; i++) { const m = this.mite(i / n, x, z, r); if (awake) m.alarm(false); } }
   private populate(i: number) {
     const a = this.arena, S = (e: Enemy) => this.spawn(e);
     if (i === 0) { S(new Drone(a, -8, 4.4, -28, [{ x: -8, z: -30 }, { x: -9, z: -16 }], 5.6)); this.mites(3, 6, -62); this.mites(4, 6, -84); S(new Scout(a, 7, -99, [{ x: 7, z: -101 }, { x: 5, z: -90 }], Math.PI)); }
     if (i <= 1) { S(new Guard(a, 0, -121, [{ x: 0, z: -121 }, { x: 0, z: -113 }, { x: -8, z: -113 }], Math.PI)); S(new Guard(a, 9, -142, [{ x: 9, z: -143 }, { x: -9, z: -143 }], Math.PI / 2)); S(new Turret(a, -15.6, -128, -Math.PI / 2, 0.9)); }
     if (i === 2) this.guardDeep();
   }
+  /** Rods and beaten machines as one list for the save. */
+  private get done() { return [...this.found, ...[...this.beaten].map((n) => n + RODS.length)]; }
+  /** Every machine has a fixed number, so that a beaten one can stay away; the save has room for numbers up to 18. */
   private guardDeep() {
     const a = this.arena;
-    if (!this.found.has(0)) { this.mites(4, -16, -200); this.mites(4, -28, -204); this.mites(3, -28, -195); }
-    if (!this.found.has(1)) { this.spawn(new Welder(a, 24, -200, [{ x: 24, z: -196 }, { x: 24, z: -204 }], Math.PI / 2)); this.spawn(new Drone(a, 14, 3.8, -200, [{ x: 12, z: -200 }, { x: 28, z: -194 }], 4.6)); this.spawn(new Guard(a, 29, -206, [{ x: 29.4, z: -206 }, { x: 17, z: -204.4 }], Math.PI / 2)); }
-    this.spawn(new Guard(a, 0, -214, [{ x: 0, z: -218 }, { x: 0, z: -205 }], Math.PI));
+    const post = (n: number, make: () => Enemy) => { if (this.beaten.has(n)) return; const e = make(); e.onDeath = () => { this.kills++; this.beaten.add(n); }; };
+    const nest = (first: number, count: number, x: number, z: number) => { for (let i = 0; i < count; i++) post(first + i, () => this.mite(i / count, x, z, 2)); };
+    if (!this.found.has(0)) { nest(0, 4, -16, -200); nest(4, 4, -28, -204); nest(8, 3, -28, -195); }
+    if (!this.found.has(1)) {
+      post(11, () => this.spawn(new Welder(a, 24, -200, [{ x: 24, z: -196 }, { x: 24, z: -204 }], Math.PI / 2)));
+      post(12, () => this.spawn(new Drone(a, 14, 3.8, -200, [{ x: 12, z: -200 }, { x: 28, z: -194 }], 4.6)));
+      post(13, () => this.spawn(new Guard(a, 29, -206, [{ x: 29.4, z: -206 }, { x: 17, z: -204.4 }], Math.PI / 2)));
+    }
+    post(14, () => this.spawn(new Guard(a, 0, -214, [{ x: 0, z: -218 }, { x: 0, z: -205 }], Math.PI)));
   }
 
   private buildUses(i: number) {
@@ -155,8 +171,8 @@ export class DarkFacility extends Mission {
       o.position.set(r.x, 1.3, r.z); this.props.add(o); this.rodMeshes.push(o); this.spinning.push({ o, y: 1.3 });
       const u: Use = { at: v(r.x, 1.3, r.z), reach: 2.6, label: 'Take the control rod', scan: `Control rod, ${RODS[n].toLowerCase()}`, object: o, ready: () => this.stage === 'rods', use: () => {
         this.drop(u); this.found.add(n); g.audio.recharge(true); g.hud.toast(`Control rod from the ${RODS[n].toLowerCase()}`);
-        if (n === 0) this.mites(5, -22, -200, 5, true);
-        this.say(this.found.size === 1 ? LINES4.rod1 : LINES4.rod2, 0.2, true); g.checkpoint(2, [...this.found]); this.rodText();
+        if (n === 0) this.mites(3, -22, -200, 5, true);
+        this.say(this.found.size === 1 ? LINES4.rod1 : LINES4.rod2, 0.2, true); g.checkpoint(2, this.done); this.rodText();
       } };
       U(u);
     });
@@ -254,7 +270,7 @@ export class DarkFacility extends Mission {
     b.onDrop = (at) => { if (this.enemies.filter((e) => e.alive && e instanceof Mite).length > 5) return; const m = this.spawn(new Mite(this.arena, at.x, at.z)); m.alarm(false); g.particles.puff(v(at.x, 0.3, at.z), 3, 0.5, 0.4); };
     b.onJet = () => { this.once('jet', () => this.say(LINES4.jet, 0, true)); g.hud.objective('Stop the Custodian', 'Lure it to a vent and open the valve'); };
     b.onPhase = (n) => { this.reached = n; this.say(LINES4.again, 0, true); g.hud.objective('Stop the Custodian', 'Lure it to a vent and open the valve'); };
-    b.onDeath = () => { this.kills++; g.audio.boom(); g.player.shake(2.6, 1.2); this.spawns = []; for (const e of this.enemies) if (e.alive && e !== b) e.damage(999, null, g.player.pos); d.blast.set(true); this.enter('finish'); };
+    b.onDeath = () => { this.kills++; g.audio.boom(); g.player.shake(2.6, 1.2); this.spawns = []; for (const e of this.enemies) if (e.alive && e !== b) e.damage(999, null, g.player.pos); d.blast.set(true); this.enter('finish'); g.checkpoint(4); };
   }
   private vent(n: number) {
     const g = this.g, p = PLACES4.vents[n], k = this.vents[n], hit = this.boss!.freeze(Math.atan2(p.x - PLACES4.core.x, p.z - PLACES4.core.z));

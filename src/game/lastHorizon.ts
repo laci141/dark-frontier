@@ -26,6 +26,7 @@ export const CHECKPOINTS5: Checkpoint<Stage>[] = [
   { name: 'Turbine hall', x: 0, z: -54.6, yaw: 0, stage: 'hall', weapons: ALL },
   { name: 'Above the clouds', x: 12, z: -131.4, yaw: 0.5, stage: 'roofs', weapons: ALL },
   { name: 'The last horizon', x: 0, z: -242, yaw: 0, stage: 'horizon', weapons: ALL },
+  { name: 'After Horizon', x: 0, z: -276, yaw: 0, stage: 'finish', weapons: ALL },
 ];
 const RIDE = 21, UP = 12.4, FALL = 17, PEOPLE = 26;
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -246,7 +247,7 @@ export class LastHorizon extends Mission {
     b.onStorm = () => { this.once('storm', () => this.say(LINES5.storm, 0, true)); g.hud.objective('Stop Horizon', 'Shield on, or run towards it'); };
     b.onCall = () => { if (this.enemies.filter((e) => e.alive).length > 2) return; const s = Math.random() < 0.5 ? -1 : 1; this.spawn(new Halo(this.arena, s * 16, 9, -262, [], 7)).alarm(false); };
     b.onPhase = (n) => { this.reached = n; this.say(n === 2 ? LINES5.again : LINES5.last, 0, true); g.hud.objective('Stop Horizon', aim); };
-    b.onDeath = () => { this.kills++; g.audio.boom(); g.player.shake(2.6, 1.4); g.blink('#ffe9b8'); this.spawns = []; for (const e of this.enemies) if (e.alive && e !== b) e.damage(999, null, g.player.pos); this.enter('finish'); };
+    b.onDeath = () => { this.kills++; g.audio.boom(); g.player.shake(2.6, 1.4); g.blink('#ffe9b8'); this.spawns = []; for (const e of this.enemies) if (e.alive && e !== b) e.damage(999, null, g.player.pos); this.enter('finish'); g.checkpoint(4); };
   }
 
   // ---- every frame ---------------------------------------------------------------------------------

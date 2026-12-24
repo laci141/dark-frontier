@@ -34,6 +34,6 @@ Browser first-person sci-fi shooter: three.js 0.180, TypeScript (strict), Vite. 
 ## Tests
 
 - `npm test` = unit tests. `tests/playthrough.js` = the automatic player; `tests/e2e/*.cjs` use it. Usage is in the first line of each file.
-- Before a release: bot through all changed missions, `pack.cjs` for them on high and low, `switch.cjs`, `input.cjs pc` and `phone`, and look at pictures from `shots.cjs`.
+- Before a release: bot through all changed missions, `pack.cjs` for them on high and low, `switch.cjs`, `saves.cjs`, `input.cjs pc` and `phone`, and look at pictures from `shots.cjs`.
 - Bot results scatter widely (mission 4: 0 to 11 deaths). Compare at least four runs with the old build before calling it a regression.
 - There is no graphics card in the cloud: FPS measured there says nothing about real FPS.

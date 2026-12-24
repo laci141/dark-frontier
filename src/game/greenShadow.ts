@@ -25,6 +25,7 @@ export const CHECKPOINTS3: Checkpoint<Stage>[] = [
   { name: 'The clearing', x: 0, z: -46, yaw: 0, stage: 'relays', weapons: ALL },
   { name: 'The north gate', x: 0, z: -98.6, yaw: 0, stage: 'grove', weapons: ALL },
   { name: 'The Groundskeeper', x: 0, z: -114, yaw: 0, stage: 'keeper', weapons: ALL },
+  { name: 'After the Groundskeeper', x: 0, z: -148, yaw: 0, stage: 'finish', weapons: ALL },
 ];
 const NAMES = ['Pool', 'Glasshouse', 'Station'];
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -83,7 +84,7 @@ const box = buildRig('relay', moving(sheetMaterial('relay', { roughness: 0.55, m
     if (index < 3 || !g.stats.deaths) { this.reached = 1; this.left = Infinity; }
     this.light = new LightPath(PLACES3.light, [2, 1, 3]); if (this.found.has(1)) this.light.solve();
     this.holding = -1; this.held = 0; this.awake = 0; this.boss = null;
-    this.q.gate.set(index === 2, true); g.nav.rebuild();
+    this.q.gate.set(index === 2 || index === 4, true); g.nav.rebuild();
     this.buildUses(index); this.populate(index); this.aimMirrors(true);
     this.enter(cp.stage);
   }
@@ -191,7 +192,7 @@ const box = buildRig('relay', moving(sheetMaterial('relay', { roughness: 0.55, m
     b.onWind = () => g.hud.objective('Stop the Groundskeeper', 'It charges! Pillar behind you, then jump aside');
     b.onCrash = () => g.player.shake(1.6, 0.5);
     b.onPhase = (n) => { this.reached = n; this.say(LINES3.calls, 0, true); for (let i = 0; i < n - 1; i++) this.spawns.push({ at: this.clock + 1.5 + i * 2, make: () => { this.spawn(new Stalker(this.arena, i ? 24 : -24, -150)).alarm(false); } }); };
-    b.onDeath = () => { this.kills++; g.audio.boom(); g.player.shake(2.4, 1); this.spawns = []; for (const e of this.enemies) if (e.alive && e !== b) e.damage(999, null, g.player.pos); this.q.gate.set(true); this.enter('finish'); };
+    b.onDeath = () => { this.kills++; g.audio.boom(); g.player.shake(2.4, 1); this.spawns = []; for (const e of this.enemies) if (e.alive && e !== b) e.damage(999, null, g.player.pos); this.q.gate.set(true); this.enter('finish'); g.checkpoint(4); };
   }
 
   // ---- every frame ---------------------------------------------------------------------------------

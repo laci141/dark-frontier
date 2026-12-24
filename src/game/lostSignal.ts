@@ -26,6 +26,7 @@ export const CHECKPOINTS2: Checkpoint<Stage>[] = [
   { name: 'Lights on', x: -17.6, z: -72, yaw: -Math.PI / 2, stage: 'records', weapons: ALL },
   { name: 'The records', x: 0, z: -67.5, yaw: 0, stage: 'terminal', weapons: ALL },
   { name: 'The Overseer', x: 0, z: -66.5, yaw: 0, stage: 'overseer', weapons: ALL },
+  { name: 'After the Overseer', x: 0, z: -66.5, yaw: 0, stage: 'finish', weapons: ALL },
 ];
 const RECORDS = ['Data centre', 'Cold laboratory', 'Observation laboratory'];
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -125,7 +126,7 @@ export class LostSignal extends Mission {
     if (index > 1) this.valves.open.fill(true);
     this.setPower(index > 1, true);
     for (const o of Object.values(d)) o.set(false, true);
-    d.side.set(index > 0, true); d.hall.set(index > 1, true); d.server.set(index > 1, true); d.cold.set(index > 1, true); d.main.set(index === 2 || index === 3, true); d.lab.set(index > 1 && this.found.size > 1, true);
+    d.side.set(index > 0, true); d.hall.set(index > 1, true); d.server.set(index > 1, true); d.cold.set(index > 1, true); d.main.set(index > 1 && index !== 4, true); d.lab.set(index > 1 && this.found.size > 1, true);
     this.copy = -1; this.copied = 0; this.decode = 0; this.alarmed = 0; this.boss = null;
     this.paint();
     this.buildUses(index); this.populate(index);
@@ -303,7 +304,7 @@ export class LostSignal extends Mission {
       this.kills++; g.audio.boom(); g.player.shake(2.4, 1); this.spawns = [];
       for (const e of this.enemies) if (e.alive && e !== b) e.damage(999, null, g.player.pos);
       for (const o of [d.main, d.hall]) o.set(true);
-      this.enter('finish');
+      this.enter('finish'); g.checkpoint(5);
     };
   }
 

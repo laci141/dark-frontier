@@ -29,6 +29,7 @@ export const CHECKPOINTS: Checkpoint<Stage>[] = [
   { name: 'Relay plaza', x: 0, z: -195.5, yaw: 0, stage: 'plaza', weapons: ['pistol', 'rifle', 'cannon'] },
   { name: 'The relay', x: 0, z: -242.5, yaw: Math.PI, stage: 'hold', weapons: ['pistol', 'rifle', 'cannon', 'rail'], y: 0.9 },
   { name: 'The Warden', x: 0, z: -242.5, yaw: Math.PI, stage: 'warden', weapons: ['pistol', 'rifle', 'cannon', 'rail'], y: 0.9 },
+  { name: 'After the Warden', x: 0, z: -242.5, yaw: 0, stage: 'finish', weapons: ['pistol', 'rifle', 'cannon', 'rail'], y: 0.9 },
 ];
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
@@ -132,7 +133,8 @@ export class FirstContact extends Mission {
     this.buildUses(index);
     this.populate(index);
     g.nav.rebuild();
-    if (cp.stage === 'warden') { this.seal(); this.callWarden(); } else this.enter(cp.stage);
+    if (index > 5) this.seal();
+    if (cp.stage === 'warden') this.callWarden(); else this.enter(cp.stage);
   }
 
   override clear() {
@@ -274,7 +276,7 @@ export class FirstContact extends Mission {
     b.onDeath = () => {
       this.kills++; this.g.audio.boom(); this.g.player.shake(2, 0.8);
       for (const e of this.enemies) if (e.alive) e.damage(999, null, this.g.player.pos);
-      this.spawns = []; this.enter('finish');
+      this.spawns = []; this.enter('finish'); this.g.checkpoint(7);
     };
   }
 

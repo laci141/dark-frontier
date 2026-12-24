@@ -5,7 +5,7 @@
 | Mi | Hol |
 | --- | --- |
 | Repó (nyilvános) | https://github.com/laci141/dark-frontier, ág: `main` |
-| Utolsó játékot érintő commit | `a9cae2b` |
+| Utolsó játékot érintő változás | 2026-12-24, lásd `CHANGELOG.md` |
 | Saját cím | https://dark-frontier.laszlokasa6.workers.dev (minden push után magától frissül) |
 | claude.ai oldal | https://claude.ai/artifact/QChmEUN41xJzWyBMzsfWdH (nyilvános, külön kell frissíteni) |
 
@@ -44,9 +44,10 @@ Olvasd el a CLAUDE.md és a docs/HANDOFF.md fájlt, aztán folytassuk a Dark Fro
 - [ ] A megosztási előnézet képe (például Facebookon vagy Messengerben).
 
 **Amit Claude megcsinálhat:**
-- [ ] A 4. küldetésben a vezérlőrudak keresése a legnehezebb: a bot 39 halálából 31 itt történt. Döntés kell, hogy könnyítsünk-e.
+- [x] A 4. küldetésben könnyebb a vezérlőrudak keresése (2026-12-24): a legyőzött gépek halál után nem jönnek vissza, és a Nest rúdjánál 5 helyett 3 Mite ébred. 24-24 bot-futás alapján itt átlagosan 1,8 helyett 1,0 a halálok száma.
 - [x] A Credits menü, a `README.md` és az `ASSETS-LICENSE.md` már mindhárom képkészítőt írja: Google Gemini, OpenAI és Muse (2026-12-24).
-- [ ] Ha valaki legyőzi Horizont, de a döntés előtt kilép, a Continue újra a harccal indul. Kellene oda egy mentési pont.
+- [x] Mind az öt küldetésben van mentési pont a főellenség után (2026-12-24). A Missions menüben is választható.
+- [ ] A claude.ai oldal még a 2026-12-23-i változat, frissíteni kell (5. rész).
 - [ ] Az `input.cjs` két téves hibát jelez („mouse turns”, „fire stops, stick stays”). A tesztet kellene javítani, nem a játékot.
 - [ ] Saját domain a workers.dev cím helyett. Nem kötelező.
 
