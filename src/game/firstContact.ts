@@ -10,7 +10,7 @@ import type { WeaponName } from '../player/weapon';
 import { modelData, texture } from '../render/assets';
 import { CYAN, ORANGE, moving, surface, type Surface } from '../render/look';
 import { partGeometry, sheetMaterial } from '../render/models';
-import { Sign } from '../render/signs';
+import { Neon, Sign } from '../render/signs';
 import type { Marker } from '../ui/hud';
 import { PLACES, type City } from '../world/city';
 import type { Game } from './game';
@@ -37,7 +37,7 @@ const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 export class FirstContact extends Mission {
   override stage: Stage = 'pod';
-  private fenceLamps: Surface; private fenceSign: Sign; private knob: Surface; private dome: THREE.Mesh;
+  private fenceLamps: Surface; private neon = new Neon(1.7, 0.85); private knob: Surface; private dome: THREE.Mesh;
   /** The laser wall: 1 stands, 0 is down; it sinks while `sinking`. */
   private wallUp = 1; private sinking = false; private suitParts = new THREE.Group();
   private fence: THREE.Mesh; private arc: THREE.LineSegments;
@@ -104,8 +104,10 @@ export class FirstContact extends Mission {
     add(round(0.45, 0.45, 0.14), dark, BUTTON.x, BUTTON.y, bz + 0.07);
     const ring = moving(surface({ color: 0xd8dcde, emissive: 0xffffff, emissiveIntensity: 0.35, roughness: 0.4 })); add(new THREE.TorusGeometry(0.405, 0.03, 10, 48), ring, BUTTON.x, BUTTON.y, bz + 0.15);
     this.knob = moving(surface({ color: 0x500000, emissive: RED, emissiveIntensity: 0.9, roughness: 0.4 })); this.dome = add(new THREE.SphereGeometry(0.36, 36, 18).scale(1, 1, 0.45), this.knob, BUTTON.x, BUTTON.y, bz + 0.13);
-    this.fenceSign = new Sign(0.84, 0.36, { lines: ['Shoot'], back: '#1a1310', ink: '#ffc48a', bar: '#ff7a2a', glow: 1.1 }).at(BUTTON.x, 2.55, bz + 0.02);
-    this.props.add(this.fenceSign.mesh);
+    // Wide enough to be read from the place where the player takes the rifle.
+    this.neon.mesh.position.set(BUTTON.x, 2.78, bz + 0.1);
+    add(new THREE.BoxGeometry(0.5, 0.3, 0.1), dark, BUTTON.x, 2.78, bz + 0.03);
+    this.props.add(this.neon.mesh);
     // Light strips on both pylons: orange while the fence is live, cyan once the way is free.
     this.fenceLamps = moving(surface({ color: 0x0a0a0a, emissive: ORANGE, emissiveIntensity: 2.8 }));
     for (const e of [-1, 1]) { add(new THREE.BoxGeometry(0.06, 2.6, 0.2), this.fenceLamps, e * 2.72, 1.7, P.fenceZ); add(new THREE.BoxGeometry(0.5, 0.08, 0.06), this.fenceLamps, e * 3.2, 3.1, P.fenceZ + 0.47); }
@@ -124,7 +126,7 @@ export class FirstContact extends Mission {
     this.city.fence.active = this.fence.visible = on; this.wallUp = on ? 1 : 0; this.sinking = false; this.shapeWall();
     this.knob.emissive.copy(on ? RED : OPEN); this.knob.color.setHex(on ? 0x500000 : 0x003a0c); this.dome.position.z = PLACES.fenceZ + (on ? 0.58 : 0.52);
     this.fenceLamps.emissive.copy(on ? ORANGE : CYAN);
-    this.fenceSign.write(on ? { lines: ['Shoot'], ink: '#ffc48a', bar: '#ff7a2a', back: '#1a1310' } : { lines: ['Open'], ink: '#c9f3fa', bar: '#4fd6ea', back: '#0f191c' });
+    on ? this.neon.write('SHOOT', '#ff1f3d') : this.neon.write('OPEN', '#19ff7a');
   }
 
   private shapeWall() { const k = Math.max(this.wallUp, 0.001); this.fence.scale.y = k; this.fence.position.y = 0.15 + 1.55 * k; }
@@ -139,6 +141,8 @@ export class FirstContact extends Mission {
   }
   private sinkWall(dt: number) {
     this.knob.emissiveIntensity = this.city.fence.active && !this.sinking ? 0.85 + Math.sin(this.g.arena.time * 5) * 0.4 : 0.7;
+    // The tubes flutter now and then, like old gas.
+    const t = this.g.arena.time; this.neon.dim(Math.sin(t * 1.3) > 0.96 && Math.sin(t * 47) > 0 ? 0.55 : 1.05 + Math.sin(t * 5) * 0.12);
     if (!this.sinking) return;
     this.wallUp -= dt / 0.9; this.shapeWall();
     if (this.wallUp <= 0) { this.setFence(false); this.g.nav.rebuild(); }

@@ -56,3 +56,34 @@ export class Sign {
   write(change: Partial<SignSpec>) { Object.assign(this.spec, change); drawSign(this.canvas, this.spec); this.map.needsUpdate = true; }
   at(x: number, y: number, z: number, yaw = 0, roll = 0) { this.mesh.position.set(x, y, z); this.mesh.rotation.set(0, yaw, roll); return this; }
 }
+
+/** Neon lettering on dark glass: bright tubes with a halo, an angular frame and arrows that point down. */
+export class Neon {
+  readonly mesh: THREE.Mesh;
+  private canvas = document.createElement('canvas'); private map: THREE.CanvasTexture; private text = ''; private light = '';
+  constructor(width: number, height: number) {
+    this.canvas.width = 1024; this.canvas.height = Math.round((1024 * height) / width);
+    this.map = new THREE.CanvasTexture(this.canvas); this.map.colorSpace = THREE.SRGBColorSpace; this.map.anisotropy = 8;
+    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ map: this.map, transparent: true, fog: false, toneMapped: false }));
+    document.fonts?.load('700 40px "Saira Condensed"').then(() => this.draw()).catch(() => {});
+  }
+  write(text: string, light: string) { this.text = text; this.light = light; this.draw(); }
+  /** 1 = full light; for the flicker of the tubes. */
+  dim(k: number) { (this.mesh.material as THREE.MeshBasicMaterial).color.setScalar(k); }
+  private draw() {
+    const c = this.canvas, p = c.getContext('2d')!, w = c.width, h = c.height, m = h * 0.07, cut = h * 0.16;
+    p.clearRect(0, 0, w, h);
+    const frame = () => { p.beginPath(); p.moveTo(m + cut, m); p.lineTo(w - m, m); p.lineTo(w - m, h - m - cut); p.lineTo(w - m - cut, h - m); p.lineTo(m, h - m); p.lineTo(m, m + cut); p.closePath(); };
+    frame(); p.fillStyle = 'rgba(5,8,12,.94)'; p.fill();
+    p.lineJoin = p.lineCap = 'round'; p.textAlign = 'center'; p.textBaseline = 'middle';
+    // Each tube is drawn as halo, coloured glass and white core.
+    const tube = (thick: number, stroke: () => void) => { for (const [k, blur, ink] of [[1.5, h * 0.09, this.light], [1, h * 0.03, this.light], [0.34, 0, '#ffffff']] as const) { p.lineWidth = thick * k; p.strokeStyle = ink; p.shadowColor = this.light; p.shadowBlur = blur; stroke(); } p.shadowBlur = 0; };
+    tube(h * 0.022, () => { frame(); p.stroke(); });
+    let size = h * 0.62; const font = () => { p.font = `700 ${size}px "Saira Condensed", "Arial Narrow", sans-serif`; };
+    font(); size *= Math.min(1, (w * 0.8) / p.measureText(this.text).width); font();
+    p.fillStyle = this.light; p.globalAlpha = 0.35; p.fillText(this.text, w / 2, h * 0.43); p.globalAlpha = 1;
+    tube(h * 0.05, () => p.strokeText(this.text, w / 2, h * 0.43));
+    for (const x of [-0.09, 0, 0.09]) tube(h * 0.03, () => { p.beginPath(); p.moveTo(w / 2 + w * x - h * 0.055, h * 0.79); p.lineTo(w / 2 + w * x, h * 0.86); p.lineTo(w / 2 + w * x + h * 0.055, h * 0.79); p.stroke(); });
+    this.map.needsUpdate = true;
+  }
+}
