@@ -11,6 +11,7 @@
 ### Changed
 - Spoken lines are smaller and lie at the bottom edge instead of under the crosshair; long ones come in short parts. On phones armour and weapon stand side by side below them.
 - Spoken lines use 11 pixel letters while playing, on phones and computers.
+- The panel with armour, energy and abilities is 35 percent smaller on computers and 25 percent on phones; scanner, shield and camouflage stand further apart.
 - Goal labels turn faint near the crosshair, and the prompt to interact sits a little lower on a computer.
 - Mission 4, control rods: machines that are already beaten stay down after a death, and three Mites instead of five wake up when the rod in the nest is taken.
 - The claude.ai page has the same version as the public address, the new subtitles included.
