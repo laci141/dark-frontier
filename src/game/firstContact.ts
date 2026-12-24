@@ -125,17 +125,18 @@ export class FirstContact extends Mission {
     this.city.fence.active = this.fence.visible = on; this.wallUp = on ? 1 : 0; this.sinking = false; this.shapeWall();
     this.knob.emissive.copy(on ? RED : OPEN); this.knob.color.setHex(on ? 0x500000 : 0x003a0c); this.dome.position.z = PLACES.fenceZ + (on ? 0.58 : 0.52);
     this.fenceLamps.emissive.copy(on ? ORANGE : CYAN);
-    if (on) this.neon.write('LOCKED', '#ff9a2e'); else this.neon.write('OPEN', '#19ff7a');
+    if (!on) this.neon.write('OPEN', '#19ff7a');
   }
 
   private shapeWall() { const k = Math.max(this.wallUp, 0.001); this.fence.scale.y = k; this.fence.position.y = 0.15 + 1.55 * k; }
   /** The button was hit or pressed: the laser wall sinks into the ground. */
+  private get armed() { return this.g.player.suit.online && this.g.weapon.owned.has('rifle'); }
   private openWall() {
     const g = this.g;
     if (this.sinking || !this.city.fence.active) return;
-    if (this.stage !== 'fence') {
+    if (!this.armed) {
       // Said every time, or the button seems broken.
-      if (this.clock > this.refused) { this.refused = this.clock + 1.5; g.audio.refuse(); g.hud.toast(this.stage === 'scan' ? 'Button locked: use the scanner first' : 'Button locked: take the rifle first'); g.hud.nudge(); }
+      if (this.clock > this.refused) { this.refused = this.clock + 1.5; g.audio.refuse(); g.hud.toast(g.player.suit.online ? 'Button locked: take the rifle first' : 'Button locked: put on the suit first'); g.hud.nudge(); }
       return;
     }
     this.setFence(false); this.city.fence.active = this.fence.visible = true; this.wallUp = 1; this.sinking = true; this.shapeWall();
@@ -143,7 +144,8 @@ export class FirstContact extends Mission {
     g.hud.toast('Laser wall down'); this.enter('avenue'); g.checkpoint(1);
   }
   private sinkWall(dt: number) {
-    this.knob.emissiveIntensity = this.city.fence.active && !this.sinking ? this.stage !== 'fence' ? 0.12 : 0.85 + Math.sin(this.g.arena.time * 5) * 0.4 : 0.7;
+    this.knob.emissiveIntensity = this.city.fence.active && !this.sinking ? !this.armed ? 0.12 : 0.85 + Math.sin(this.g.arena.time * 5) * 0.4 : 0.7;
+    if (this.city.fence.active && !this.sinking) this.neon.write(this.armed ? 'SHOOT' : 'LOCKED', this.armed ? '#ff1f3d' : '#ff9a2e');
     // The tubes flutter now and then, like old gas.
     const t = this.g.arena.time; this.neon.dim(Math.sin(t * 1.3) > 0.96 && Math.sin(t * 47) > 0 ? 0.55 : 1.05 + Math.sin(t * 5) * 0.12);
     if (!this.sinking) return;
@@ -202,14 +204,14 @@ export class FirstContact extends Mission {
   }
 
   protected override taken(name: WeaponName) {
-    if (name === 'rifle') { if (!this.g.touchMode) this.g.hud.toast(`Right mouse button aims, ${this.g.key('recharge')} recharges`); if (this.stage === 'rifle') this.enter('fence'); } else if (name !== 'pistol') this.say(LINES[name as 'cannon' | 'rail'], 0.4);
+    if (name === 'rifle') { if (!this.g.touchMode) this.g.hud.toast(`Right mouse button aims, ${this.g.key('recharge')} recharges`); if (this.stage === 'rifle' || this.stage === 'scan') this.enter('fence'); } else if (name !== 'pistol') this.say(LINES[name as 'cannon' | 'rail'], 0.4);
   }
 
   private buildUses(i: number) {
     const g = this.g, P = PLACES, owned = CHECKPOINTS[i].weapons, U = (u: Use) => this.uses.push(u);
     if (i === 0) {
       U({ at: v(P.pod.x, 1.4, P.pod.z), reach: 3, label: 'Put on the suit', scan: 'Suit pod', ready: () => this.stage === 'pod', use: () => this.wear() });
-      U({ at: v(BUTTON.x, BUTTON.y, P.fenceZ + 0.6), reach: 2.6, label: 'Press the button', scan: 'Laser wall, shoot the button', hidden: () => !this.flags.has('scanned'), ready: () => this.stage === 'fence', use: () => this.openWall() });
+      U({ at: v(BUTTON.x, BUTTON.y, P.fenceZ + 0.6), reach: 2.6, label: 'Press the button', scan: 'Laser wall, shoot the button', ready: () => this.armed && this.city.fence.active, use: () => this.openWall() });
       g.weapon.targets.push({ at: v(BUTTON.x, BUTTON.y, P.fenceZ + 0.6), radius: 0.34, hit: () => this.openWall() });
     }
     if (!owned.includes('rifle')) this.pickup('rifle', P.rifle);
@@ -230,7 +232,7 @@ export class FirstContact extends Mission {
       case 'pod': set('Reach the suit pod', hint(`Move with ${['forward', 'left', 'back', 'right'].map((k) => g.key(k as 'forward')).join(' ')}, look with the mouse, ${g.key('sprint')} runs`, 'Left thumb moves, right thumb looks'), v(P.pod.x, 1.6, P.pod.z)); this.say(LINES.pod, 1); break;
       case 'scan': set('Scan your surroundings', hint(`Press ${K('scanner')}`, 'Tap the scanner button'), null); break;
       case 'rifle': set('Take the rifle', 'It lies on the crate by the fence', v(P.rifle.x, P.rifle.y + 0.4, P.rifle.z)); this.say(LINES.rifle); break;
-      case 'fence': this.neon.write('SHOOT', '#ff1f3d'); set('Shoot the red button', 'On the right pylon. It takes the laser wall down', v(BUTTON.x, 3.7, P.fenceZ + 0.6)); this.say(LINES.fence); break;
+      case 'fence': set('Shoot the red button', 'On the right pylon. It takes the laser wall down', v(BUTTON.x, 3.7, P.fenceZ + 0.6)); this.say(LINES.fence); break;
       case 'avenue': set('Get through the avenue', hint(`Fight, or press ${K('cloak')} and slip past`, 'Fight, or use the camouflage and slip past'), v(0, 1.6, -99)); this.say(LINES.avenue, 0.6); break;
       case 'square': this.breakerText(); this.goal = null; g.audio.objective(); this.say(LINES.square, 0.4); this.paintBreakers(); break;
       case 'tunnel': set('Cross the service tunnel', hint(`Unnoticed machines can be switched off by hand with ${K('interact')}`, 'Unnoticed machines can be switched off by hand'), v(0, 1.6, -193)); this.say(LINES.tunnel, 1); break;
@@ -247,7 +249,8 @@ export class FirstContact extends Mission {
     g.audio.boot(); g.blink('#bfeaf2'); this.suitParts.visible = false;
     g.player.suit.online = true; g.weapon.give('pistol');
     g.hud.toast('Exploration suit online'); this.say(LINES.suit, 0.6);
-    this.enter('scan');
+    // Whoever took the rifle before the suit goes straight to the button.
+    this.enter(this.armed ? 'fence' : 'scan');
   }
 
   override onScan() {

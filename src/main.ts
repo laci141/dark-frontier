@@ -1,4 +1,5 @@
 import { guessQuality, isTouch } from './core/device';
+import { Pace } from './core/pace';
 import { loadSettings } from './core/settings';
 import { Game } from './game/game';
 import { MISSION_COUNT, loadProgress } from './core/save';
@@ -32,13 +33,12 @@ async function boot() {
   upright.addEventListener('change', turn); turn();
 
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); game.pause(); $('loading').hidden = false; text('The graphics card was reset. Reload the page to go on from your checkpoint.'); });
-  let last = performance.now();
+  const pace = new Pace(performance.now());
   game.engine.renderer.setAnimationLoop((now: number) => { 
     // In the game the machine may give what it has, unless the player sets a limit. Menus stop at 60.
     const limit = game.mode === 'play' || game.mode === 'film' ? settings.limit : Math.min(settings.limit || 60, 60);
-    if (limit && now - last < 1000 / limit - 2.5) return;
-    const dt = Math.max(0, (now - last) / 1000);
-    last = limit ? Math.max(last + 1000 / limit, now - 1000 / limit) : now;
+    const dt = pace.next(now, limit);
+    if (dt === null) return;
     game.engine.limit = limit;
     game.frame(dt);
   });

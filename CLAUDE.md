@@ -40,6 +40,8 @@ Browser first-person sci-fi shooter: three.js 0.180, TypeScript (strict), Vite. 
 - Phones (`look.coarse`): the number of drawing commands is the likely brake, not pixels. Map pieces are larger there, small machines beyond 110 m are not drawn, HUD panels have no background blur, and the resolution goes back up when lowering it did not help.
 - Aim assist (`assist` in `game.ts`) may only turn the view while the thumb turns or a shot is fired, never against the thumb. `tests/e2e/aim.cjs` checks it.
 - `arena.ease` slows ordinary machines on phones (0.62) while aim assist is on; bosses keep their speed. Presses of Fire go through `input.fire()`, or quick taps get lost at low frame rates.
+- The frame limit lives in `core/pace.ts`: the time of a frame is always the real time since the last one shown.
+- Steps of a mission must not depend on the order in which things are picked up: check what the player has, not only `stage`.
 
 ## Tests
 
