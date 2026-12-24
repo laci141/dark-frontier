@@ -48,7 +48,7 @@ A 2026-12-23-i munka (az öt küldetés, grafika, képek, Cloudflare) a `CHANGEL
 - [ ] A megosztási előnézet képe (például Facebookon vagy Messengerben).
 
 **Amit Claude megcsinálhat:**
-- [ ] A munkaág Cloudflare buildje mindig elbukik (piros jel a GitHubon), a `main` buildje jó. Az ok nem ismert: a naplót a Cloudflare oldalán kell megnézni.
+- [x] A munkaág Cloudflare buildje javítva (2026-12-24): a `wrangler.jsonc` fájlból hiányzott a `previews` blokk. Ne töröld ki.
 - [x] Az `input.cjs` két téves hibája javítva (2026-12-24): mostantól minden FAIL igazi hibát jelent.
 - [ ] Az átvezető filmekben a felirat még a nagyobb betűs. Csak akkor kell hozzányúlni, ha zavar.
 - [ ] Saját domain a workers.dev cím helyett. Nem kötelező.
