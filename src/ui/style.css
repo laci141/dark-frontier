@@ -2,6 +2,7 @@
   color-scheme: dark;
   --ink: #f2f0ea; --dim: #c3c8c8; --amber: #ffab4a; --ice: #bfeaf2; --red: #ff6a4d; --deep: #11161a;
   --blur: 15px; --pad: 20px;
+  --suit: 1; /* size of the panel with armour, energy and abilities */
   --l: max(18px, env(safe-area-inset-left)); --r: max(18px, env(safe-area-inset-right)); --t: max(16px, env(safe-area-inset-top)); --b: max(16px, env(safe-area-inset-bottom));
   font: 400 16px/1.5 Saira, system-ui, sans-serif;
 }
@@ -62,7 +63,7 @@ select { font: 500 16px Saira, sans-serif; color: var(--ink); background: #28303
 #boss { position: absolute; top: var(--t); left: 50%; transform: translateX(-50%); width: min(400px, 34vw); padding: 8px 16px 12px; text-align: center; font-size: 19px; font-weight: 600; } #boss .bar { height: 7px; margin-top: 3px; } #boss .bar i { background: var(--red); transition: transform .2s; }
 #veil { position: absolute; top: calc(var(--t) + 122px); left: 50%; transform: translateX(-50%); font-size: 16px; font-weight: 600; color: #b9ffd0; text-shadow: 0 1px 3px #000; }
 #alert { position: absolute; top: calc(var(--t) + 78px); left: 50%; transform: translateX(-50%); display: grid; justify-items: center; font-size: 17px; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,.8); } #alert i { width: 130px; height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--amber) var(--k, 0%), rgba(255,255,255,.22) 0); } #alert.found { color: var(--red); } #alert.found i { background: var(--red); }
-#suit { position: absolute; left: var(--l); bottom: var(--b); width: 292px; padding: 14px 16px; display: grid; gap: 8px; }
+#suit { position: absolute; left: var(--l); bottom: var(--b); transform: scale(var(--suit)); transform-origin: left bottom; width: 292px; padding: 14px 16px; display: grid; gap: 8px; }
 .line { display: grid; grid-template-columns: 62px 1fr; align-items: center; font-size: 16px; } #bar-integrity.low { background: var(--red); } .energy i { background: var(--ice); }
 #abilities { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 2px; }
 .ability { position: relative; border-radius: 10px; padding: 5px 8px 5px; background: rgba(255,255,255,.07); overflow: hidden; font-size: 15px; line-height: 1.15; font-weight: 500; } .ability kbd { font: 600 15px 'Saira Condensed', sans-serif; color: var(--amber); display: block; } .ability::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--ice); transform: scaleX(var(--ready, 1)); transform-origin: left; } .ability.on { background: var(--ice); color: #0d2026; } .ability.on kbd { color: #0d2026; } .ability.cold { opacity: .6; }
@@ -79,9 +80,9 @@ select { font: 500 16px Saira, sans-serif; color: var(--ink); background: #28303
 #subtitle { position: fixed; left: 0; right: 0; margin: 0 auto; bottom: 14vh; text-align: center; font-size: 17px; line-height: 1.35; text-shadow: 0 1px 3px #000, 0 0 14px rgba(0,0,0,.9); pointer-events: none; padding: 6px 14px 7px; border-radius: 12px; background: rgba(10,14,17,.5); width: fit-content; max-width: min(640px, 74vw); } #subtitle:empty { display: none !important; } body.no-lines #subtitle { display: none; } #subtitle b { color: var(--amber); font-weight: 600; margin-right: 6px; }
 #subtitle.faced { display: flex; align-items: center; gap: 10px; text-align: left; padding: 6px 14px 6px 7px; } body.no-lines #subtitle.faced { display: none; } #subtitle img { flex: none; width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,.28); }
 /* While playing the line lies at the bottom edge, between the two lower panels: far from the crosshair. */
-body:not(.film):not(.touch) #subtitle { font-size: 15px; bottom: var(--b); left: calc(var(--l) + 300px); right: calc(var(--r) + 194px); max-width: 560px; }
-@media (min-width: 1240px) { body:not(.film):not(.touch) #subtitle { left: 0; right: 0; max-width: min(620px, calc(100vw - 700px)); font-size: 16px; } }
-@media (max-width: 860px) { body:not(.film):not(.touch) #subtitle { font-size: 14px; } body:not(.film):not(.touch) #subtitle img { display: none; } }
+body:not(.film):not(.touch) #subtitle { font-size: 11px; padding: 4px 10px 4px 5px; gap: 8px; bottom: var(--b); left: calc(var(--l) + 292px * var(--suit) + 8px); right: calc(var(--r) + 194px); max-width: 460px; } body:not(.film):not(.touch) #subtitle img { width: 30px; height: 30px; border-radius: 6px; }
+@media (min-width: 1240px) { body:not(.film):not(.touch) #subtitle { left: 0; right: 0; max-width: 460px; } }
+@media (max-width: 860px) { body:not(.film):not(.touch) #subtitle img { display: none; } }
 @media (max-width: 660px) { body:not(.film):not(.touch) #subtitle { left: 12px; right: 12px; bottom: calc(var(--b) + 156px); } }
 #bars i { position: fixed; left: 0; right: 0; height: 11vh; background: #000; transition: transform .8s; pointer-events: none; } #bars i:first-child { top: 0; transform: translateY(-100%); } #bars i:last-child { bottom: 0; transform: translateY(100%); } body.film #bars i { transform: none; }
 #skip { position: fixed; right: var(--r); bottom: var(--b); }
@@ -98,10 +99,10 @@ body:not(.deep) #touch [data-id=lamp] { display: none; }
 
 body.touch #abilities, body.touch #slots { display: none; }
 /* Phones: armour and weapon side by side at the edge, the spoken line right above them. */
-body.touch #suit { left: auto; right: calc(50% + 20px); bottom: 6px; width: 148px; padding: 6px 10px; gap: 2px; } body.touch .line { font-size: 13px; grid-template-columns: 44px 1fr; } body.touch .bar { height: 6px; }
+body.touch #suit { transform-origin: right bottom; left: auto; right: calc(50% + 20px); bottom: 6px; width: 148px; padding: 6px 10px; gap: 2px; } body.touch .line { font-size: 13px; grid-template-columns: 44px 1fr; } body.touch .bar { height: 6px; }
 body.touch #weapon { right: auto; left: calc(50% - 14px); bottom: 6px; padding: 5px 12px; min-width: 0; text-align: left; white-space: nowrap; } body.touch #cell { font-size: 21px; } body.touch #cell-max, body.touch #weapon p { font-size: 13px; line-height: 1.2; }
 body.touch #objective { padding: 8px 13px; max-width: 36vw; border-radius: 13px; } body.touch #objective h2 { font-size: 18px; } body.touch #objective p { font-size: 13px; }
-body.touch #toast { top: calc(var(--t) + 84px); font-size: 15px; } body.touch:not(.film) #subtitle { font-size: 13px; line-height: 1.3; left: 206px; right: 236px; bottom: 66px; max-width: 380px; } body.touch:not(.film) #subtitle.faced { gap: 7px; padding: 4px 10px 4px 5px; } body.touch:not(.film) #subtitle img { width: 30px; height: 30px; border-radius: 6px; } body.touch.film #subtitle { font-size: 15px; bottom: 13vh; } body.touch #prompt { top: 55%; padding: 4px 14px; font-size: 16px; }
+body.touch #toast { top: calc(var(--t) + 84px); font-size: 15px; } body.touch:not(.film) #subtitle { font-size: 11px; line-height: 1.3; left: 206px; right: 236px; bottom: 66px; max-width: 380px; } body.touch:not(.film) #subtitle.faced { gap: 7px; padding: 4px 10px 4px 5px; } body.touch:not(.film) #subtitle img { width: 26px; height: 26px; border-radius: 5px; } body.touch.film #subtitle { font-size: 15px; bottom: 13vh; } body.touch #prompt { top: 55%; padding: 4px 14px; font-size: 16px; }
 body.touch #boss { width: 30vw; padding: 5px 12px 8px; font-size: 16px; } body.touch #fps { top: calc(var(--t) + 56px); }
 @media (max-width: 760px), (max-height: 460px) {
   :root { --blur: 11px; --l: max(12px, env(safe-area-inset-left)); --r: max(12px, env(safe-area-inset-right)); --t: max(10px, env(safe-area-inset-top)); --b: max(10px, env(safe-area-inset-bottom)); }

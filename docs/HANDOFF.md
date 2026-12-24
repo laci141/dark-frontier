@@ -49,6 +49,8 @@ Olvasd el a CLAUDE.md és a docs/HANDOFF.md fájlt, aztán folytassuk a Dark Fro
 - [x] Mind az öt küldetésben van mentési pont a főellenség után (2026-12-24). A Missions menüben is választható.
 - [x] A feliratok lejjebb vannak, kisebbek és kikapcsolhatók (2026-12-24).
 - [x] A claude.ai oldalon is fent van a felirat javítása (2026-12-24).
+- [ ] A 11 képpontos felirat a claude.ai oldalon még nincs fent.
+- [ ] A bal alsó panel legyen kisebb: 25, 35 vagy 45%, a próbaképek alapján kell dönteni. A méret a `style.css` elején a `--suit`.
 - [ ] Az `input.cjs` két téves hibát jelez („mouse turns”, „fire stops, stick stays”). A tesztet kellene javítani, nem a játékot.
 - [ ] Saját domain a workers.dev cím helyett. Nem kötelező.
 
