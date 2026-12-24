@@ -11,6 +11,7 @@
 - Browser test for these checkpoints and for the save around the control rods, `tests/e2e/saves.cjs`.
 
 ### Changed
+- Project memory and handoff rewritten for the state of 2026-12-24; finished and outdated notes removed.
 - Mission 1: the fence beside the laser wall is higher, has bars and reaches the houses on both sides.
 - Spoken lines are smaller and lie at the bottom edge instead of under the crosshair; long ones come in short parts. On phones armour and weapon stand side by side below them.
 - Spoken lines use 11 pixel letters while playing, on phones and computers.

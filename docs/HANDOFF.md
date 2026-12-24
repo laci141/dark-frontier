@@ -1,12 +1,12 @@
-# Dark Frontier: átadás (2026-12-23, Europe/Bucharest)
+# Dark Frontier: átadás (2026-12-24, Europe/Bucharest)
 
-**Hol tartunk:** mind az öt küldetés kész, két befejezéssel. Fent van a GitHubon és mindkét címen. Félbehagyott munka nincs.
+**Hol tartunk:** mind az öt küldetés kész, két befejezéssel. A mai javítások fent vannak a GitHubon és mindkét címen. Félbehagyott munka nincs.
 
 | Mi | Hol |
 | --- | --- |
 | Repó (nyilvános) | https://github.com/laci141/dark-frontier, ág: `main` |
-| Utolsó játékot érintő változás | 2026-12-24, lásd `CHANGELOG.md` |
-| Saját cím | https://dark-frontier.laszlokasa6.workers.dev (minden push után magától frissül) |
+| Utolsó játékot érintő commit | `0736136` |
+| Saját cím | https://dark-frontier.laszlokasa6.workers.dev (minden `main` push után magától frissül) |
 | claude.ai oldal | https://claude.ai/artifact/QChmEUN41xJzWyBMzsfWdH (nyilvános, külön kell frissíteni) |
 
 ## Így folytasd egy új chatben
@@ -20,80 +20,87 @@ Olvasd el a CLAUDE.md és a docs/HANDOFF.md fájlt, aztán folytassuk a Dark Fro
 
 ---
 
-## 1. Kész munkák (2026-12-23)
+## 1. Kész munkák (2026-12-24)
 
 | Commit | Mi készült el |
 | --- | --- |
-| `c16cb7e` | A játék alapja és három küldetés: First Contact, Lost Signal, Green Shadow. Ultra grafika |
-| `d8c3289` | Licenc: a kód MIT, a képek és modellek jogai fenntartva |
-| `143dae8`, `271e4dc` | Cloudflare Workers, nyilvános cím, link a README-ben |
-| `0878f11` | Gyorsabb betöltés (csak az aktuális küldetés képei), menü nyilakkal |
-| `373ace5` | 4. küldetés, Dark Facility: metró, lámpa, teherlift, reaktor, Custodian |
-| `f7a65fc` | Saját képek és gépek a 4. küldetésbe, a lámpa Low-on is világít |
-| `76a8a35` | 5. küldetés, Last Horizon: turbinacsarnok, áramkör, tetők a felhők fölött, Horizon, két befejezés |
-| `9f0203a` | Saját képek az 5. küldetésbe; teherautó, targonca és konténer az Ashfallból |
-| `a9cae2b` | Címkép betöltéskor és megosztáskor, roncsok, ládák, korlátok, üvegtornyok, hazatérők |
+| `f111df8` | A képek forrása mindenhol: Google Gemini, OpenAI és Muse |
+| `f251931` | Mentési pont mind az öt főellenség után. A 4. küldetésben a legyőzött gépek halál után nem jönnek vissza a rudaknál |
+| `c7bbe14` | A beszéd felirata a képernyő aljára került, rövid részekben jön, és kikapcsolható (szünet menü és Settings) |
+| `af5f8c0` | 11 képpontos felirat játék közben, gépen és telefonon |
+| `d6c83e2` | Kisebb Armour/Energy panel (gépen 35, telefonon 25%), nagyobb hely a Scanner, Shield és Camouflage között |
+| `5994cf0` | A panel szövege nagyobb, vastagabb, sötétebb háttéren |
+| `ff248f3` | 1. küldetés: piros gomb, amire lőni kell, lesüllyedő lézerfal, kerítés a házakig |
+| `cacdcf7`, `0736136` | Neon SHOOT/OPEN felirat az oszlopon belül, 53 cm-es gomb |
+
+**Mért adat a rudaknál (24-24 bot-futás):** a halálok átlaga 1,8-ról 1,0-ra csökkent, az átlagos idő 275-ről 198 mp-re.
+
+A 2026-12-23-i munka (az öt küldetés, grafika, képek, Cloudflare) a `CHANGELOG.md`-ben van.
 
 ## 2. Ami még hátravan
 
 **Csak te tudod ellenőrizni:**
+- [ ] Igazi telefon: eléred-e a Scanner gombot, olvasható-e a 11-es felirat, látszik-e a páncél csíkja, könnyű-e eltalálni a piros gombot.
 - [ ] FPS Low, High és Ultra grafikán a 2–5. küldetésben (Settings → Show FPS). A mért 120 FPS még a játék elejéről való.
-- [ ] Igazi telefon: irányítás, méretek, sebesség. Eddig csak telefonméretű ablakban néztem.
-- [ ] Hangok: itt nem lehet hangot hallani.
-- [ ] Nehézség: mi volt túl nehéz vagy túl könnyű, főleg a 4. küldetés és az 5. végső harca.
+- [ ] Hangok: a felhőben nem lehet hangot hallani.
+- [ ] Nehézség: könnyebb lett-e a 4. küldetésben a rudak keresése, és milyen az 5. végső harca.
+- [ ] A claude.ai oldalon indítsd el egyszer a játékot. Ott csak a feltöltött fájlok méretét ellenőriztük.
 - [ ] A megosztási előnézet képe (például Facebookon vagy Messengerben).
 
 **Amit Claude megcsinálhat:**
-- [x] A 4. küldetésben könnyebb a vezérlőrudak keresése (2026-12-24): a legyőzött gépek halál után nem jönnek vissza, és a Nest rúdjánál 5 helyett 3 Mite ébred. 24-24 bot-futás alapján itt átlagosan 1,8 helyett 1,0 a halálok száma.
-- [x] A Credits menü, a `README.md` és az `ASSETS-LICENSE.md` már mindhárom képkészítőt írja: Google Gemini, OpenAI és Muse (2026-12-24).
-- [x] Mind az öt küldetésben van mentési pont a főellenség után (2026-12-24). A Missions menüben is választható.
-- [x] A feliratok lejjebb vannak, kisebbek és kikapcsolhatók (2026-12-24).
-- [x] A claude.ai oldalon is fent van a felirat javítása (2026-12-24).
-- [x] A 11 képpontos felirat mindkét címen fent van (2026-12-24).
-- [x] A panel gépen 35, telefonon 25%-kal kisebb (`--suit` a `style.css`-ben). A Scanner, Shield és Camouflage közt gépen kb. 6 mm, telefonon 15 képpont a hely (`touch.ts`).
-- [x] A panel nagyobb, vastagabb feliratai mindkét címen fent vannak (2026-12-24).
-- [x] 1. küldetés: piros gomb, amire lőni kell, neon felirat az oszlopon, és kerítés háztól házig, mindkét címen (2026-12-24).
-- [ ] Az `input.cjs` két téves hibát jelez („mouse turns”, „fire stops, stick stays”). A tesztet kellene javítani, nem a játékot.
+- [ ] A munkaág Cloudflare buildje mindig elbukik (piros jel a GitHubon), a `main` buildje jó. Az ok nem ismert: a naplót a Cloudflare oldalán kell megnézni.
+- [ ] Az `input.cjs` két téves hibát jelez („mouse turns”, „fire stops, stick stays”). A tesztet kell javítani, nem a játékot.
+- [ ] Az átvezető filmekben a felirat még a nagyobb betűs. Csak akkor kell hozzányúlni, ha zavar.
 - [ ] Saját domain a workers.dev cím helyett. Nem kötelező.
 
 **Új tartalom nincs eldöntve.** A történet az 5. küldetéssel lezárult.
 
 ## 3. Fontos tanulságok
 
-- **A Low grafikát külön meg kell nézni.** Más anyagokat használ, és telefonon ez megy. A lámpa hibája csak ott látszott.
-- **Mérni kell, nem tippelni.** A lámpánál a mérés mutatta meg a bajt: High-on 31-ről 165-re világosított, Low-on csak 33-ról 44-re.
-- **Egy bot-futás nem bizonyíték.** Ugyanaz a változat 1 és 11 halál között szórt. Előbb össze kell mérni a régi változattal, többször.
-- **Nézd is meg, ne csak teszteld.** A föld alá csúszott tornyokat, a csorba kristályt és a kiégett embereket csak a kép mutatta meg.
-- **A darabszám egy helyen legyen.** Az 5. küldetésnél több helyen is be volt írva a 4-es szám.
-- **Minden új küldetésnél próbáld ki az újratöltést mentésből is**, ne csak az új játékot.
-- **A képprompt akkor jó, ha** a háttér tiszta magenta (#FF00FF), a négy nézet távol van egymástól, nincs perspektíva, árnyék és felirat.
-- **A Gemini és az OpenAI nézetei nem mindig egyeznek.** Ilyenkor az elöl- és oldalnézetből kell építeni, a rossz nézetet ki kell hagyni.
-- **Két beszélgetés ne dolgozzon egyszerre egy repóban.** Kezdés előtt `git fetch`, feltöltés előtt még egyszer.
-- **A High ne egyen sok áramot.** Mért adat a gépedről: High 70 °C, 140–160 W; Low 45 °C, 50–60 W. Ezért a tükröződés csak Ultrán van.
+**Mai:**
+- **Kinézetnél előbb kép, aztán feltöltés.** Eredeti és javított egymás mellett, gépen és telefonon, több méretben. Így gyorsan lehet választani.
+- **A méretnél kérdezni kell, ha kétértelmű.** A „80%” egyszer kisebbet jelentett Claude-nak, pedig nagyobb hely kellett.
+- **A képernyő közepe legyen üres.** Oda célzol. A feliratot minden ablakméretben mérni kell, mert 1240 képpont alatt máshogy állt, mint nagy ablakban.
+- **Ha valami átjárhatónak látszik, az is hiba.** A kerítés szélén láthatatlan fal állt, de a szem lyukat látott.
+- **Az erős fény kifehéríti a színt.** A piros gomb 2,6-os fénnyel barack színű volt, 0,9-essel piros.
+- **Ami egy helyen hiányzik, azt nézd meg mindenhol.** A mentési pont nem csak Horizonnál hiányzott, hanem mind az öt küldetésben.
+- **Egyszerre sok teszt hamis hibát ad.** A „recharge” egyszer elbukott a túlterhelt gépen, egyedül futtatva kétszer is jó volt.
+
+**Régebbi, de még érvényes:**
+- **A Low grafikát külön meg kell nézni.** Más anyagokat használ, és telefonon ez megy.
+- **Mérni kell, nem tippelni.** Egy bot-futás nem bizonyíték, a halálok száma nagyon szór.
+- **Nézd is meg, ne csak teszteld.** Sok hibát csak a kép mutat meg.
+- **Próbáld ki az újratöltést mentésből is**, ne csak az új játékot.
+- **Két beszélgetés ne dolgozzon egyszerre egy repóban.** Kezdés és feltöltés előtt `git fetch`.
+- **A High ne egyen sok áramot.** Mért adat: High 70 °C, 140–160 W; Low 45 °C, 50–60 W. Ezért a tükröződés csak Ultrán van.
+- **A jó képprompt:** tiszta magenta háttér (#FF00FF), a négy nézet távol egymástól, nincs perspektíva, árnyék és felirat. Ha a nézetek nem egyeznek, az elöl- és oldalnézetből kell építeni.
 
 ## 4. Hibák, amiket már megoldottunk
 
 | Hiba | Ok | Megoldás |
 | --- | --- | --- |
+| A főellenség után kilépve újra kellett harcolni | Nem volt mentés a harc és a küldetés vége között | Új mentési pont mind az öt küldetésben |
+| A rudaknál minden halál után újraéledt mindenki | A gépek listája mindig elölről indult | Minden gépnek száma van, a legyőzötteket a mentés is tárolja |
+| A felirat eltakarta a célkeresztet | 1240 képpontnál keskenyebb ablakban és telefonon középre csúszott | Alulra került, és `core/pages.ts` rövid részekre vágja |
+| A panel szövege nem látszott világos padlón | Vékony, kicsi betű halvány háttéren | Nagyobb, vastagabb betű, árnyék, sötétebb gombok |
+| A kerítés mellett átjárhatónak tűnt az út | A rács a ház előtt véget ért | Rács és korlát a házak faláig |
+| A piros gomb baracknak látszott | Túl erős saját fény | Gyengébb fény, tiszta piros |
+| A SHOOT felirat kilógott az oszlopról | 170 cm széles volt a 90 cm-es oszlopon | 84 cm széles neon |
+| A próbaszerver nem indult el | A Vite projektenként egyet enged | A régi leállítása; a régi buildet sima fájlszerver adja |
 | 5. küldetésbeli mentéssel nem indult a játék | A betöltő 4-nél megállt | `MISSION_COUNT` mindenhol |
 | Low-on alig világított a lámpa | Az árnyék nélküli mód a lámpát is tompította | A föld alatt nincs tompítás (`look.ts`) |
-| A tornyok a felhők alatt lógtak | A `row` felülről számol, nem alulról | Jó sorszám a `look.ts`-ben |
-| A páncélajtó hátulról fordítva állt | Hátul ugyanaz a képfél látszott | Hátul a másik fél jön (`level.ts`) |
-| Csorba kristályoszlop | A kép lyukai átvágták a sarkokat | A `flat` mód betömi a lyukakat (`build_models.py`) |
-| Nem jelent meg a címkép | A CSS a képet rossz mappából kérte | Rendes `<img>` a betöltőképernyőn |
-| Üres felirattábla maradt a képen | Egy CSS-szabály felülírta az elrejtést | `#subtitle:empty` kap elsőbbséget |
-| A Cloudflare nem a várt oldalt mutatta | Workers lett Pages helyett | `wrangler.jsonc`, `workers_dev: true` |
 | A claude.ai oldal nem töltött be képet | Ott nem lehet `?v=` a címben | `PLAIN_URLS=1` build |
-| A végső ellenfél 33 másodperc alatt elesett | Kevés élete volt | 1500 helyett 3400; a botnak így 1–2,5 perc |
 
 ## 5. A claude.ai oldal frissítése (Claude-nak)
 
-- Slug: `bbe47dd3-9ccd-4245-b9aa-2f72062ff0fc`, cím: `Project: Dark Frontier`, élő verzió 2026-12-24-én: `1798124676-54ac`.
+- Csak akkor, ha Laci kéri. Slug: `bbe47dd3-9ccd-4245-b9aa-2f72062ff0fc`, cím: `Project: Dark Frontier`, élő verzió 2026-12-24-én: `1798124676-54ac`.
 - Build: `PLAIN_URLS=1 npx vite build --outDir <mappa>`.
-- Előbb `get_artifact`, mert a `base_version` mindig az élő verzió legyen. Utána `publish_files`, `shared_live: "public"`, `artifact_title: "Project: Dark Frontier"`. Az `index.html`, `assets/game.js`, `assets/index.css` és a megváltozott képek kellenek.
+- `get_artifact` adja a `base_version` értékét. Ha nem a fenti verzió él, előbb nézd meg, mi változott.
+- `publish_files`: `mode: "patch"`, `shared_live: "public"`, `artifact_title: "Project: Dark Frontier"`. Csak a megváltozott fájlok kellenek, általában az `assets/game.js` és az `assets/index.css`.
+- Utána írd be ide az új verziót.
 
 ## 6. A nap végi állapot
 
-- 41 egységteszt jó. A bot mind az öt küldetést végigvitte. A GitHub és a Cloudflare build sikeres.
-- Első betöltés 20 Mbit/s mellett: High 11,4 MB és kb. 6 mp, Low 7,7 MB és kb. 5 mp.
-- Az eredeti képek a `tools/source/` mappában vannak. A képpromptok nincsenek a repóban, csak a chatben.
+- 46 egységteszt jó. A bot ma mind az öt küldetést végigvitte.
+- Mai új tesztek: `saves.cjs` (mentések), `lines.cjs` (a felirat helye), `gate.cjs` (az 1. küldetés kapuja).
+- Az eredeti képek a `tools/source/` mappában vannak. A képpromptok nincsenek a repóban.

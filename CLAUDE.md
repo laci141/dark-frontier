@@ -10,6 +10,7 @@ Browser first-person sci-fi shooter: three.js 0.180, TypeScript (strict), Vite. 
 - This repository is **public**: no private details in it. `dist/`, `.claude/` and `PROMPT.md` stay out of commits.
 - A push to `main` deploys https://dark-frontier.laszlokasa6.workers.dev by itself. The claude.ai page is separate and needs its own publish (see the handoff).
 - Keep the glass panels on phone and desktop, and say in the answer whether they are in.
+- For changes to the look: show pictures first (before and after, computer and phone), let Laci choose sizes, then push. Publish the claude.ai page only when he says so.
 - No frame limit by default. Mirrors on wet ground only on Ultra: on High they made the graphics card too hot.
 
 ## Map of the code
@@ -30,6 +31,9 @@ Browser first-person sci-fi shooter: three.js 0.180, TypeScript (strict), Vite. 
 - `batch` materials are made on demand from `recipes` in `level.ts`.
 - Nothing may cover the middle of the screen: spoken lines stay at the bottom edge and are cut into parts by `core/pages.ts`.
 - Things to shoot at that are not machines go into `weapon.targets` (see the button in `firstContact.ts`); `Mission.clear()` empties the list.
+- Strong `emissiveIntensity` bleaches colours: a red that must stay red needs about 0.9, not 2.6.
+- Every mission has a checkpoint with stage `finish` after its boss. Mission 4 keeps rods (0, 1) and beaten machines (2 and up) in `extra` of the save; numbers above 20 are dropped.
+- HUD sizes are in `ui/style.css`: `--suit` scales the armour panel, spoken lines use 11 px while playing. Buttons for phones are in `ui/touch.ts`.
 - `Level.model()` puts scenery without collision; add a box to `solid` for it.
 - The claude.ai page refuses `?v=` in addresses: build it with `PLAIN_URLS=1`.
 
@@ -37,5 +41,7 @@ Browser first-person sci-fi shooter: three.js 0.180, TypeScript (strict), Vite. 
 
 - `npm test` = unit tests. `tests/playthrough.js` = the automatic player; `tests/e2e/*.cjs` use it. Usage is in the first line of each file.
 - Before a release: bot through all changed missions, `pack.cjs` for them on high and low, `switch.cjs`, `saves.cjs`, `gate.cjs`, `lines.cjs pc` and `phone`, `input.cjs pc` and `phone`, and look at pictures from `shots.cjs`.
+- `input.cjs` always reports two false failures: 'mouse turns' (pc) and 'fire stops, stick stays' (phone).
+- Only one `vite preview` runs per project; stop your own before starting another. Too many browser tests at once give false failures: three at a time are fine.
 - Bot results scatter widely (mission 4: 0 to 11 deaths). Compare at least four runs with the old build before calling it a regression.
 - There is no graphics card in the cloud: FPS measured there says nothing about real FPS.
