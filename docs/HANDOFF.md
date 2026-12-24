@@ -47,7 +47,7 @@ Olvasd el a CLAUDE.md és a docs/HANDOFF.md fájlt, aztán folytassuk a Dark Fro
 - [x] A 4. küldetésben könnyebb a vezérlőrudak keresése (2026-12-24): a legyőzött gépek halál után nem jönnek vissza, és a Nest rúdjánál 5 helyett 3 Mite ébred. 24-24 bot-futás alapján itt átlagosan 1,8 helyett 1,0 a halálok száma.
 - [x] A Credits menü, a `README.md` és az `ASSETS-LICENSE.md` már mindhárom képkészítőt írja: Google Gemini, OpenAI és Muse (2026-12-24).
 - [x] Mind az öt küldetésben van mentési pont a főellenség után (2026-12-24). A Missions menüben is választható.
-- [ ] A claude.ai oldal még a 2026-12-23-i változat, frissíteni kell (5. rész).
+- [x] A claude.ai oldal is az új változat (2026-12-24).
 - [ ] Az `input.cjs` két téves hibát jelez („mouse turns”, „fire stops, stick stays”). A tesztet kellene javítani, nem a játékot.
 - [ ] Saját domain a workers.dev cím helyett. Nem kötelező.
 
@@ -83,7 +83,7 @@ Olvasd el a CLAUDE.md és a docs/HANDOFF.md fájlt, aztán folytassuk a Dark Fro
 
 ## 5. A claude.ai oldal frissítése (Claude-nak)
 
-- Slug: `bbe47dd3-9ccd-4245-b9aa-2f72062ff0fc`, cím: `Project: Dark Frontier`, élő verzió az átadáskor: `1798050018-d7e5`.
+- Slug: `bbe47dd3-9ccd-4245-b9aa-2f72062ff0fc`, cím: `Project: Dark Frontier`, élő verzió 2026-12-24-én: `1798100311-9a6d`.
 - Build: `PLAIN_URLS=1 npx vite build --outDir <mappa>`.
 - Előbb `get_artifact`, mert a `base_version` mindig az élő verzió legyen. Utána `publish_files`, `shared_live: "public"`, `artifact_title: "Project: Dark Frontier"`. Az `index.html`, `assets/game.js`, `assets/index.css` és a megváltozott képek kellenek.
 

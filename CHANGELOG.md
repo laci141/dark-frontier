@@ -8,6 +8,7 @@
 
 ### Changed
 - Mission 4, control rods: machines that are already beaten stay down after a death, and three Mites instead of five wake up when the rod in the nest is taken.
+- The claude.ai page has the same version as the public address.
 
 ### Fixed
 - Credits, README and the picture license name all three picture tools: Google Gemini, OpenAI and Muse.
