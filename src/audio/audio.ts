@@ -1,4 +1,5 @@
 // Every sound is made here from oscillators and noise: no recordings, nothing to license.
+import { englishVoice } from '../core/voice';
 import { clamp } from '../core/math';
 import type { Settings } from '../core/settings';
 import type { Sound } from '../enemies/enemy';
@@ -151,11 +152,12 @@ export class Sfx {
   speak(text: string, pitch = 1, rate = 1) {
     if (!this.settings.spokenLogs || this.settings.mute || !('speechSynthesis' in window)) return;
     try {
-      const voices = speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang));
-      if (!voices.length) return;
+      const english = englishVoice(speechSynthesis.getVoices());
+      if (!english) return;
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.voice = voices.find((v) => /natural|google|samantha|daniel/i.test(v.name)) ?? voices[0];
+      // Android goes by the language, not the voice; without it the phone's own language reads the English text.
+      u.voice = english.voice; u.lang = english.lang;
       u.pitch = pitch; u.rate = rate; u.volume = clamp(this.settings.master * this.settings.effects, 0, 1);
       this.voiceOn = true; speechSynthesis.speak(u);
     } catch { /* speech is an extra */ }

@@ -1,4 +1,5 @@
 import { Circuit } from '../src/game/circuit';
+import { englishVoice } from '../src/core/voice';
 import { Pace } from '../src/core/pace';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { pages } from '../src/core/pages';
@@ -176,5 +177,13 @@ describe('frame limit', () => {
   it('keeps to the limit, and to the screen if that is slower', () => {
     for (const limit of [60, 90, 120]) expect(play(60, limit).fps).toBeGreaterThan(57);
     for (const limit of [30, 60, 90]) { const { fps } = play(120, limit); expect(fps).toBeGreaterThan(limit * 0.94); expect(fps).toBeLessThan(limit * 1.06); }
+  });
+});
+
+describe('voice', () => {
+  const v = (name: string, lang: string) => ({ name, lang });
+  it('is English or silent', () => {
+    expect(englishVoice([v('Magyar', 'hu_HU'), v('Romana', 'ro-RO')])).toBeNull();
+    expect(englishVoice([v('Magyar', 'hu_HU'), v('English India', 'en_IN'), v('English US', 'en_US')])).toMatchObject({ lang: 'en-US', voice: { name: 'English US' } });
   });
 });
