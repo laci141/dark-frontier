@@ -312,7 +312,7 @@ export class Game {
       this.arena.ease = helped ? 0.62 : 1;
       if (this.touchMode) this.input.smooth = true;
       if (helped) this.assist(dt); else this.input.friction = 1;
-      const auto = this.touchMode && this.settings.autoFire && !!target && target.enemy.mood !== 'patrol' && !suit.cloak && target.strike.zone.kind !== 'shield';
+      const auto = this.touchMode && this.settings.selfFire && !!target && target.enemy.mood !== 'patrol' && !suit.cloak && target.strike.zone.kind !== 'shield';
       this.autoFiring = auto;
       p.update(dt, input);
       w.steady = this.touchMode ? 0.35 : 1; p.steady = this.touchMode ? 0.5 : 1;

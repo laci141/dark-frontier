@@ -23,7 +23,8 @@ export interface Settings {
   limit: number;
   mouse: number; touch: number; invertY: boolean;
   master: number; music: number; effects: number; mute: boolean;
-  headBob: boolean; shake: boolean; aimAssist: boolean; autoFire: boolean; spokenLogs: boolean; subtitles: boolean; showFps: boolean;
+  /** selfFire: phones shoot by themselves over a machine. Its old name, autoFire, was on by default and saved as such. */
+  headBob: boolean; shake: boolean; aimAssist: boolean; selfFire: boolean; spokenLogs: boolean; subtitles: boolean; showFps: boolean;
   keys: Record<Action, string>;
 }
 
@@ -31,7 +32,7 @@ const KEY = 'dark-frontier.settings';
 
 export const defaults = (): Settings => ({
   hero: 'mara', quality: 'auto', limit: 0, mouse: 1, touch: 1, invertY: false, master: 0.8, music: 0.6, effects: 0.9, mute: false,
-  headBob: true, shake: true, aimAssist: true, autoFire: true, spokenLogs: true, subtitles: true, showFps: false, keys: { ...DEFAULT_KEYS },
+  headBob: true, shake: true, aimAssist: true, selfFire: false, spokenLogs: true, subtitles: true, showFps: false, keys: { ...DEFAULT_KEYS },
 });
 
 /** Takes over only what is valid, so an old or damaged save can never break the game. */
@@ -46,7 +47,7 @@ export function parseSettings(raw: unknown): Settings {
     if (typeof v === 'number' && Number.isFinite(v)) s[k] = clamp(v, a, b);
   };
   range('mouse', 0.1, 4); range('touch', 0.1, 4); range('master', 0, 1); range('music', 0, 1); range('effects', 0, 1);
-  for (const k of ['invertY', 'mute', 'headBob', 'shake', 'aimAssist', 'autoFire', 'spokenLogs', 'subtitles', 'showFps'] as const) {
+  for (const k of ['invertY', 'mute', 'headBob', 'shake', 'aimAssist', 'selfFire', 'spokenLogs', 'subtitles', 'showFps'] as const) {
     const v = raw[k];
     if (typeof v === 'boolean') s[k] = v;
   }
