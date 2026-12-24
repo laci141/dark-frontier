@@ -5,5 +5,7 @@
   "compatibility_date": "2026-12-01",
   // Public address: dark-frontier.laszlokasa6.workers.dev
   "workers_dev": true,
-  "assets": { "directory": "./dist" }
+  "assets": { "directory": "./dist" },
+  // Needed by `wrangler preview`, which builds every branch other than main. It may stay empty.
+  "previews": {}
 }

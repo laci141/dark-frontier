@@ -24,6 +24,7 @@
 ### Fixed
 - Credits, README and the picture license name all three picture tools: Google Gemini, OpenAI and Muse.
 - Browser test `input.cjs`: 'mouse turns' and 'fire stops, stick stays' no longer fail falsely.
+- Cloudflare builds of branches other than `main`: the `previews` block was missing in `wrangler.jsonc`.
 
 ## 2026-12-23
 
