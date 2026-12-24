@@ -4,8 +4,8 @@
 
 ### Added
 - A checkpoint after every boss: whoever leaves before the end of a mission no longer has to repeat the fight.
-- Mission 1: a big red button beside the laser wall; a shot turns it green and the wall sinks into the ground. Browser test `tests/e2e/gate.cjs`.
-- Mission 1: a neon sign above the button, red SHOOT and green OPEN, readable from a distance.
+- Mission 1: a red button beside the laser wall; a shot turns it green and the wall sinks into the ground. Browser test `tests/e2e/gate.cjs`.
+- Mission 1: a neon sign on the pylon above the button, red SHOOT and green OPEN.
 - Subtitles can be switched off, in the pause menu and in Settings.
 - Browser test for the place of the spoken lines, `tests/e2e/lines.cjs`.
 - Browser test for these checkpoints and for the save around the control rods, `tests/e2e/saves.cjs`.

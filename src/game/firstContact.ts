@@ -37,7 +37,7 @@ const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 export class FirstContact extends Mission {
   override stage: Stage = 'pod';
-  private fenceLamps: Surface; private neon = new Neon(1.7, 0.85); private knob: Surface; private dome: THREE.Mesh;
+  private fenceLamps: Surface; private neon = new Neon(0.84, 0.52); private knob: Surface; private dome: THREE.Mesh;
   /** The laser wall: 1 stands, 0 is down; it sinks while `sinking`. */
   private wallUp = 1; private sinking = false; private suitParts = new THREE.Group();
   private fence: THREE.Mesh; private arc: THREE.LineSegments;
@@ -101,12 +101,11 @@ export class FirstContact extends Mission {
     });
     // The button to shoot at: a red dome in a white ring, with a sign above it. Stronger light would bleach the red.
     const bz = P.fenceZ + 0.45, round = (r0: number, r1: number, h: number) => new THREE.CylinderGeometry(r0, r1, h, 40).rotateX(Math.PI / 2);
-    add(round(0.45, 0.45, 0.14), dark, BUTTON.x, BUTTON.y, bz + 0.07);
-    const ring = moving(surface({ color: 0xd8dcde, emissive: 0xffffff, emissiveIntensity: 0.35, roughness: 0.4 })); add(new THREE.TorusGeometry(0.405, 0.03, 10, 48), ring, BUTTON.x, BUTTON.y, bz + 0.15);
-    this.knob = moving(surface({ color: 0x500000, emissive: RED, emissiveIntensity: 0.9, roughness: 0.4 })); this.dome = add(new THREE.SphereGeometry(0.36, 36, 18).scale(1, 1, 0.45), this.knob, BUTTON.x, BUTTON.y, bz + 0.13);
-    // Wide enough to be read from the place where the player takes the rifle.
-    this.neon.mesh.position.set(BUTTON.x, 2.78, bz + 0.1);
-    add(new THREE.BoxGeometry(0.5, 0.3, 0.1), dark, BUTTON.x, 2.78, bz + 0.03);
+    add(round(0.265, 0.265, 0.14), dark, BUTTON.x, BUTTON.y, bz + 0.07);
+    const ring = moving(surface({ color: 0xd8dcde, emissive: 0xffffff, emissiveIntensity: 0.35, roughness: 0.4 })); add(new THREE.TorusGeometry(0.238, 0.018, 10, 48), ring, BUTTON.x, BUTTON.y, bz + 0.15);
+    this.knob = moving(surface({ color: 0x500000, emissive: RED, emissiveIntensity: 0.9, roughness: 0.4 })); this.dome = add(new THREE.SphereGeometry(0.212, 36, 18).scale(1, 1, 0.6), this.knob, BUTTON.x, BUTTON.y, bz + 0.13);
+    // The pylon is 0.9 m wide; the neon stays inside it.
+    this.neon.mesh.position.set(BUTTON.x, 2.52, bz + 0.03);
     this.props.add(this.neon.mesh);
     // Light strips on both pylons: orange while the fence is live, cyan once the way is free.
     this.fenceLamps = moving(surface({ color: 0x0a0a0a, emissive: ORANGE, emissiveIntensity: 2.8 }));
@@ -207,7 +206,7 @@ export class FirstContact extends Mission {
     if (i === 0) {
       U({ at: v(P.pod.x, 1.4, P.pod.z), reach: 3, label: 'Put on the suit', scan: 'Suit pod', ready: () => this.stage === 'pod', use: () => this.wear() });
       U({ at: v(BUTTON.x, BUTTON.y, P.fenceZ + 0.6), reach: 2.6, label: 'Press the button', scan: 'Laser wall, shoot the button', hidden: () => !this.flags.has('scanned'), ready: () => this.stage === 'fence', use: () => this.openWall() });
-      g.weapon.targets.push({ at: v(BUTTON.x, BUTTON.y, P.fenceZ + 0.6), radius: 0.46, hit: () => this.openWall() });
+      g.weapon.targets.push({ at: v(BUTTON.x, BUTTON.y, P.fenceZ + 0.6), radius: 0.34, hit: () => this.openWall() });
     }
     if (!owned.includes('rifle')) this.pickup('rifle', P.rifle);
     if (!owned.includes('cannon') && i <= 3) this.pickup('cannon', P.cannon);

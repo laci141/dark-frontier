@@ -80,7 +80,7 @@ export class Neon {
     const tube = (thick: number, stroke: () => void) => { for (const [k, blur, ink] of [[1.5, h * 0.09, this.light], [1, h * 0.03, this.light], [0.34, 0, '#ffffff']] as const) { p.lineWidth = thick * k; p.strokeStyle = ink; p.shadowColor = this.light; p.shadowBlur = blur; stroke(); } p.shadowBlur = 0; };
     tube(h * 0.022, () => { frame(); p.stroke(); });
     let size = h * 0.62; const font = () => { p.font = `700 ${size}px "Saira Condensed", "Arial Narrow", sans-serif`; };
-    font(); size *= Math.min(1, (w * 0.8) / p.measureText(this.text).width); font();
+    font(); size *= Math.min(1, (w * 0.84) / p.measureText(this.text).width); font();
     p.fillStyle = this.light; p.globalAlpha = 0.35; p.fillText(this.text, w / 2, h * 0.43); p.globalAlpha = 1;
     tube(h * 0.05, () => p.strokeText(this.text, w / 2, h * 0.43));
     for (const x of [-0.09, 0, 0.09]) tube(h * 0.03, () => { p.beginPath(); p.moveTo(w / 2 + w * x - h * 0.055, h * 0.79); p.lineTo(w / 2 + w * x, h * 0.86); p.lineTo(w / 2 + w * x + h * 0.055, h * 0.79); p.stroke(); });
