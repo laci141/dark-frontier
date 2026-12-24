@@ -52,8 +52,7 @@ Olvasd el a CLAUDE.md és a docs/HANDOFF.md fájlt, aztán folytassuk a Dark Fro
 - [x] A 11 képpontos felirat mindkét címen fent van (2026-12-24).
 - [x] A panel gépen 35, telefonon 25%-kal kisebb (`--suit` a `style.css`-ben). A Scanner, Shield és Camouflage közt gépen kb. 6 mm, telefonon 15 képpont a hely (`touch.ts`).
 - [x] A panel nagyobb, vastagabb feliratai mindkét címen fent vannak (2026-12-24).
-- [x] 1. küldetés: piros gomb, amire lőni kell, és kerítés háztól házig (2026-12-24).
-- [ ] Ez az 1. küldetéses javítás a claude.ai oldalon még nincs fent.
+- [x] 1. küldetés: piros gomb, amire lőni kell, neon felirat az oszlopon, és kerítés háztól házig, mindkét címen (2026-12-24).
 - [ ] Az `input.cjs` két téves hibát jelez („mouse turns”, „fire stops, stick stays”). A tesztet kellene javítani, nem a játékot.
 - [ ] Saját domain a workers.dev cím helyett. Nem kötelező.
 
@@ -89,7 +88,7 @@ Olvasd el a CLAUDE.md és a docs/HANDOFF.md fájlt, aztán folytassuk a Dark Fro
 
 ## 5. A claude.ai oldal frissítése (Claude-nak)
 
-- Slug: `bbe47dd3-9ccd-4245-b9aa-2f72062ff0fc`, cím: `Project: Dark Frontier`, élő verzió 2026-12-24-én: `1798113790-df55`.
+- Slug: `bbe47dd3-9ccd-4245-b9aa-2f72062ff0fc`, cím: `Project: Dark Frontier`, élő verzió 2026-12-24-én: `1798124676-54ac`.
 - Build: `PLAIN_URLS=1 npx vite build --outDir <mappa>`.
 - Előbb `get_artifact`, mert a `base_version` mindig az élő verzió legyen. Utána `publish_files`, `shared_live: "public"`, `artifact_title: "Project: Dark Frontier"`. Az `index.html`, `assets/game.js`, `assets/index.css` és a megváltozott képek kellenek.
 
