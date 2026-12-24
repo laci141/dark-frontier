@@ -31,6 +31,8 @@ export class Engine {
   /** Share of the full resolution, lowered on its own when frames take too long. */
   private scale = 1;
   private fast = 0;
+  /** The same in percent, for the counter. */
+  get share() { return Math.round(this.scale * 100); }
   zoom = 1;
   onResize: (pixelsPerMetre: number) => void = () => {};
   suitView = new THREE.Vector4(0, 0, 0, 1);
@@ -82,7 +84,7 @@ export class Engine {
   setQuality(q: Quality) {
     this.quality = q;
     const p = this.preset = PRESETS[q];
-    this.scale = 1;
+    this.scale = 1; this.step = null; this.rest = 0;
     setSharpness(Math.min(p.anisotropy, this.renderer.capabilities.getMaxAnisotropy()));
     this.renderer.shadowMap.enabled = p.shadow > 0;
     this.sun.castShadow = p.shadow > 0;
@@ -124,6 +126,8 @@ export class Engine {
 
   /** Called when even the lowest resolution is too slow, so the game can fall back one graphics level. */
   onTooSlow: () => void = () => {};
+  /** Phones: the last step down, to see whether it helped; and how long to leave the resolution alone if not. */
+  private step: { fps: number; scale: number } | null = null; private rest = 0;
   private windowTime = 0; private windowFrames = 0; private badWindows = 0;
 
   /**
@@ -135,15 +139,22 @@ export class Engine {
     this.windowTime += frame; this.windowFrames++;
     if (this.windowTime < 0.7) return;
     const fps = this.windowFrames / this.windowTime;
+    this.rest -= this.windowTime;
     this.windowTime = this.windowFrames = 0;
-    const wanted = this.limit ? Math.min(34, this.limit * 0.85) : 34, plenty = this.limit ? Math.min(55, this.limit * 0.9) : 55;
+    if (look.coarse && this.step) {
+      // Where the processor is the brake, fewer pixels only blur the picture: take the step back.
+      const s = this.step; this.step = null;
+      if (fps < s.fps * 1.06) { this.scale = s.scale; this.rest = 25; this.badWindows = 0; this.resize(); return; }
+    }
+    const aim = look.coarse ? 45 : 34, wanted = this.limit ? Math.min(aim, this.limit * 0.85) : aim, plenty = this.limit ? Math.min(55, this.limit * 0.9) : 55;
     if (fps < wanted) {
       this.fast = 0;
+      if (this.rest > 0) return;
       // One slow window may be a loading hitch; two in a row, or a very slow one, is not.
       if (++this.badWindows < 2 && fps > 12) return;
       this.badWindows = 0;
-      const least = this.quality === 'low' ? 0.34 : 0.6;
-      if (this.scale > least) { this.scale = Math.max(least, this.scale * clamp(Math.sqrt(fps / 42), 0.45, 0.93)); this.resize(); } else if (this.quality !== 'low') this.onTooSlow();
+      const least = this.quality === 'low' ? (look.coarse && fps > 28 ? 0.7 : 0.34) : 0.6;
+      if (this.scale > least) { this.step = { fps, scale: this.scale }; this.scale = Math.max(least, this.scale * clamp(Math.sqrt(fps / 42), 0.45, 0.93)); this.resize(); } else if (this.quality !== 'low' && fps < 34) this.onTooSlow();
     } else {
       this.badWindows = 0;
       this.fast = fps > plenty ? this.fast + 0.7 : 0;
@@ -205,7 +216,7 @@ export class Engine {
     if (this.measure) this.startTimer();
     // Mirror image and shadows change slowly: every second frame is enough and saves a third of the work.
     this.count++;
-    this.renderer.shadowMap.autoUpdate = !this.preset.ao || this.count % 2 === 0;
+    this.renderer.shadowMap.autoUpdate = !(this.preset.ao || look.coarse) || this.count % 2 === 0;
     if (this.mirror && (this.count % 2 === 1 || !shared.uMirrorOn.value)) this.mirror.render(this.renderer, this.scene, this.camera);
     if (this.pipeline) {
       const u = this.pipeline.uniforms;

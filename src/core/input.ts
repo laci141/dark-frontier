@@ -10,8 +10,17 @@ export class Input {
   stick = { x: 0, y: 0 };
   usingTouch = false;
   private look = { x: 0, y: 0 };
+  /** Fingers: spread each step over a few frames, or the view jerks when frames are slow. */
+  smooth = false;
+  /** Share of the turning speed, lower while the crosshair is near a machine. */
+  friction = 1;
+  /** Where the finger turned the view in the last frame, or null. */
+  turning: { x: number; y: number } | null = null;
   private listeners = new Map<Press, Array<() => void>>();
   private down = new Set<string>();
+  /** Seconds a press of Fire still counts: a quick tap may begin and end between two frames. */
+  tap = 0;
+  fire() { this.held.add('fire'); this.tap = 0.2; }
   onLockLost: () => void = () => {};
   /** The browser refuses to capture the mouse (some embedded pages): look with the visible cursor instead. */
   free = false;
@@ -28,7 +37,7 @@ export class Input {
       // The click that captures the mouse is not a shot, and neither is one right after it.
       if (!this.locked && !this.free) { this.lock(); return; }
       if (performance.now() < this.quietUntil) return;
-      if (e.button === 0) this.held.add('fire');
+      if (e.button === 0) this.fire();
       if (e.button === 2) this.held.add('aim');
     });
     addEventListener('mouseup', (e) => {
@@ -121,7 +130,11 @@ export class Input {
     if (this.free && dt) this.addLook(this.edge.x * Math.abs(this.edge.x) * 2.6 * dt, this.edge.y * Math.abs(this.edge.y) * 1.6 * dt);
     const l = this.look;
     this.look = { x: 0, y: 0 };
-    return l;
+    if (!this.smooth || !this.usingTouch || !dt) { this.turning = null; return l; }
+    const k = 1 - Math.exp(-32 * dt), out = { x: l.x * k, y: l.y * k };
+    this.look = { x: l.x - out.x, y: l.y - out.y };
+    this.turning = Math.hypot(out.x, out.y) > 0.0006 ? out : null;
+    return { x: out.x * this.friction, y: out.y * this.friction };
   }
 
   /** Movement wish in the player's frame: x right, y forward. */
@@ -134,7 +147,7 @@ export class Input {
   }
 
   release() {
-    this.held.clear(); this.down.clear();
+    this.held.clear(); this.down.clear(); this.tap = 0;
     this.stick.x = this.stick.y = 0; this.look = { x: 0, y: 0 }; this.edge.x = this.edge.y = 0;
   }
 }

@@ -33,14 +33,20 @@ Browser first-person sci-fi shooter: three.js 0.180, TypeScript (strict), Vite. 
 - Things to shoot at that are not machines go into `weapon.targets` (see the button in `firstContact.ts`); `Mission.clear()` empties the list.
 - Strong `emissiveIntensity` bleaches colours: a red that must stay red needs about 0.9, not 2.6.
 - Every mission has a checkpoint with stage `finish` after its boss. Mission 4 keeps rods (0, 1) and beaten machines (2 and up) in `extra` of the save; numbers above 20 are dropped.
-- HUD sizes are in `ui/style.css`: `--suit` scales the armour panel, spoken lines use 11 px while playing. Buttons for phones are in `ui/touch.ts`.
+- HUD sizes are in `ui/style.css`: `--suit` scales the armour panel, spoken lines use 11 px while playing on computers and 16 px on phones (Laci could not read less). Buttons for phones are in `ui/touch.ts`.
 - `Level.model()` puts scenery without collision; add a box to `solid` for it.
 - The claude.ai page refuses `?v=` in addresses: build it with `PLAIN_URLS=1`.
+
+- Phones (`look.coarse`): the number of drawing commands is the likely brake, not pixels. Map pieces are larger there, small machines beyond 110 m are not drawn, HUD panels have no background blur, and the resolution goes back up when lowering it did not help.
+- Aim assist (`assist` in `game.ts`) may only turn the view while the thumb turns or a shot is fired, never against the thumb. `tests/e2e/aim.cjs` checks it.
+- `arena.ease` slows ordinary machines on phones (0.62) while aim assist is on; bosses keep their speed. Presses of Fire go through `input.fire()`, or quick taps get lost at low frame rates.
+- The frame limit lives in `core/pace.ts`: the time of a frame is always the real time since the last one shown.
+- Steps of a mission must not depend on the order in which things are picked up: check what the player has, not only `stage`.
 
 ## Tests
 
 - `npm test` = unit tests. `tests/playthrough.js` = the automatic player; `tests/e2e/*.cjs` use it. Usage is in the first line of each file.
-- Before a release: bot through all changed missions, `pack.cjs` for them on high and low, `switch.cjs`, `saves.cjs`, `gate.cjs`, `lines.cjs pc` and `phone`, `input.cjs pc` and `phone`, and look at pictures from `shots.cjs`.
+- Before a release: bot through all changed missions, `pack.cjs` for them on high and low, `switch.cjs`, `saves.cjs`, `gate.cjs`, `lines.cjs pc` and `phone`, `input.cjs pc` and `phone`, `aim.cjs`, and look at pictures from `shots.cjs`.
 - `input.cjs` has no known false failures any more: every FAIL counts.
 - Only one `vite preview` runs per project; stop your own before starting another. Too many browser tests at once give false failures: three at a time are fine.
 - Bot results scatter widely (mission 4: 0 to 11 deaths). Compare at least four runs with the old build before calling it a regression.

@@ -43,6 +43,8 @@ export class Player {
 
   jump() { this.wantJump = 0.12; }
   launch(x: number, y: number, z: number) { this.vel.set(x, y, z); this.grounded = false; this.flight = true; this.air = 1; this.wantJump = 0; }
+  /** Share of head movement and shaking; less on phones, where the frame rate is low. */
+  steady = 1;
   recoil(up: number) { this.kick += up; }
   shake(power: number, time: number) { if (power * time > this.shakePower * this.shakeLeft) { this.shakePower = power; this.shakeLeft = time; } }
 
@@ -113,9 +115,9 @@ export class Player {
   }
 
   applyTo(camera: THREE.PerspectiveCamera, time: number) {
-    const bob = this.settings.headBob ? this.pace * (1 - this.aimZoom * 0.8) : 0, a = this.stride * Math.PI;
+    const bob = this.settings.headBob ? this.steady * this.pace * (1 - this.aimZoom * 0.8) : 0, a = this.stride * Math.PI;
     camera.position.set(this.eye.x + Math.cos(this.yaw) * Math.sin(a) * 0.028 * bob, this.eye.y + Math.abs(Math.cos(a)) * 0.05 * bob - 0.02 * bob, this.eye.z - Math.sin(this.yaw) * Math.sin(a) * 0.028 * bob);
-    const k = this.settings.shake ? this.shakePower * Math.min(1, this.shakeLeft * 3) : 0;
+    const k = this.settings.shake ? this.steady * this.shakePower * Math.min(1, this.shakeLeft * 3) : 0;
     camera.rotation.set(this.pitch + this.kick + Math.sin(time * 61) * 0.012 * k, this.yaw + Math.sin(time * 47 + 1) * 0.012 * k, Math.sin(a) * 0.004 * bob + Math.sin(time * 53) * 0.01 * k);
   }
 }

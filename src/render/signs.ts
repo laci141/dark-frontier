@@ -67,7 +67,7 @@ export class Neon {
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ map: this.map, transparent: true, fog: false, toneMapped: false }));
     document.fonts?.load('700 40px "Saira Condensed"').then(() => this.draw()).catch(() => {});
   }
-  write(text: string, light: string) { this.text = text; this.light = light; this.draw(); }
+  write(text: string, light: string) { if (text === this.text && light === this.light) return; this.text = text; this.light = light; this.draw(); }
   /** 1 = full light; for the flicker of the tubes. */
   dim(k: number) { (this.mesh.material as THREE.MeshBasicMaterial).color.setScalar(k); }
   private draw() {

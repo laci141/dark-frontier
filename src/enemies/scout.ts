@@ -38,8 +38,8 @@ export class Scout extends Ground {
         const busy = this.a.all.some((e) => e !== this && e instanceof Scout && e.alive && (e.act === 'crouch' || e.act === 'leap'));
         if (this.next <= 0 && !busy && this.sees && d < 7.5 && d > 2 && Math.abs(p.pos.y - this.pos.y) < 1.6) { this.set('crouch'); this.a.sound('charge', this.pos, 0.8); }
       } else if (this.act === 'crouch') {
-        low = 1; this.path = []; this.glow = 4 + this.t * 26; this.yaw = dampAngle(this.yaw, face, 9, dt);
-        if (this.t > 0.58) {
+        low = 1; this.path = []; this.glow = 4 + this.t * 26 * this.ease; this.yaw = dampAngle(this.yaw, face, 9, dt);
+        if (this.t > 0.58 / this.ease) {
           const time = 0.52, lead = 0.35;
           this.v.set((dx + p.vel.x * lead) / time, 0, (dz + p.vel.z * lead) / time);
           const l = Math.hypot(this.v.x, this.v.z); if (l > 15) this.v.multiplyScalar(15 / l);
@@ -57,7 +57,7 @@ export class Scout extends Ground {
         if (this.pos.y <= floor && this.v.y < 0) { this.pos.y = floor; this.set('land'); this.a.sound('step', this.pos, 0.8); this.a.particles.puff(this.pos, 4, 0.4, 0.4); }
       } else {
         low = this.t < 0.5 ? 0.8 : 0.1; this.path = []; this.glow = 1.2;
-        if (this.t > 1.05) { this.set('run'); this.next = 1.3 + Math.random() * 1.5; this.plan = 0; }
+        if (this.t > 1.05 / this.ease) { this.set('run'); this.next = (1.3 + Math.random() * 1.5) / this.ease; this.plan = 0; }
       }
     } else if (this.mood === 'search') {
       top = 3.4; if (this.plan <= 0) { this.plan = 2.4; this.path = this.a.nav.path(this.pos, this.lastSeen).slice(0, 24); }

@@ -63,28 +63,31 @@ export class Touch {
     }, at, () => { this.input.stick.x = this.input.stick.y = 0; knob.style.transform = ''; stick.removeAttribute('style'); });
   }
 
-  private turn(e: PointerEvent, last: { x: number; y: number }) {
-    const k = (0.0042 * this.settings.touch * 420) / Math.max(320, Math.min(innerHeight, innerWidth));
+  /** A slow thumb aims finely, a quick one turns around. */
+  private turn(e: PointerEvent, last: { x: number; y: number; t: number }) {
+    const speed = Math.hypot(e.clientX - last.x, e.clientY - last.y) / Math.max(4, e.timeStamp - last.t), gain = 0.5 + 0.65 * clamp((speed - 0.08) / 0.8, 0, 1);
+    last.t = e.timeStamp;
+    const k = (gain * 0.0042 * this.settings.touch * 420) / Math.max(320, Math.min(innerHeight, innerWidth));
     this.input.addLook((e.clientX - last.x) * k, (e.clientY - last.y) * k);
     last.x = e.clientX; last.y = e.clientY;
   }
 
   private camera(area: HTMLElement) {
-    const last = { x: 0, y: 0 };
-    this.track(area, (e) => { last.x = e.clientX; last.y = e.clientY; }, (e) => this.turn(e, last), () => {});
+    const last = { x: 0, y: 0, t: 0 };
+    this.track(area, (e) => { last.x = e.clientX; last.y = e.clientY; last.t = e.timeStamp; }, (e) => this.turn(e, last), () => {});
   }
 
   private button(b: Button) {
-    const el = document.createElement('button'), last = { x: 0, y: 0 };
+    const el = document.createElement('button'), last = { x: 0, y: 0, t: 0 };
     el.type = 'button'; el.dataset.id = b.id; el.setAttribute('aria-label', b.label);
     el.innerHTML = `<svg viewBox="0 0 24 24"><path d="${b.icon}"/></svg>`;
     el.style.setProperty('--s', `${b.size}px`);
     for (const side of ['left', 'right', 'top', 'bottom'] as const) if (b[side] !== undefined) el.style[side] = `calc(env(safe-area-inset-${side}, 0px) + ${b[side]}px)`;
     this.buttons.set(b.id, el);
     this.track(el, (e) => {
-      last.x = e.clientX; last.y = e.clientY; el.classList.add('down');
+      last.x = e.clientX; last.y = e.clientY; last.t = e.timeStamp; el.classList.add('down');
       if (b.press) this.input.press(b.press);
-      if (b.hold) { if (b.toggle && this.input.held.has(b.hold)) this.input.held.delete(b.hold); else this.input.held.add(b.hold); }
+      if (b.hold) { if (b.toggle && this.input.held.has(b.hold)) this.input.held.delete(b.hold); else if (b.hold === 'fire') this.input.fire(); else this.input.held.add(b.hold); }
     }, (e) => { if (b.look) this.turn(e, last); }, () => { el.classList.remove('down'); if (b.hold && !b.toggle) this.input.held.delete(b.hold); });
     return el;
   }

@@ -137,13 +137,15 @@ export class Weapon {
     return best;
   }
 
+  /** Share of the recoil that moves the view; a thumb cannot pull it back as a mouse can. */
+  steady = 1;
   /** Things to shoot at besides machines, such as the button of the laser wall. */
   targets: Target[] = [];
   /** The one a ray meets first, if nothing stands in front of it. */
   private struck(o: THREE.Vector3, d: THREE.Vector3, limit: number): Target | null {
     let best: Target | null = null, near = limit;
     for (const t of this.targets) {
-      const k = t.at.clone().sub(o), along = k.dot(d), miss = k.lengthSq() - along * along, r2 = t.radius * t.radius;
+      const k = t.at.clone().sub(o), along = k.dot(d), miss = k.lengthSq() - along * along, r2 = (t.radius + (this.steady < 1 ? 0.15 : 0)) ** 2;
       if (along <= 0 || miss > r2) continue;
       const enter = along - Math.sqrt(r2 - miss);
       if (enter < near) { near = enter; best = t; }
@@ -200,7 +202,7 @@ export class Weapon {
     if (!this.scoped) this.particles.flash(from, m.color, m.auto && !shock ? 0.2 : 0.4, 0.05, 2);
     this.back = m.push; this.lift += m.push * 3; this.heat = 1;
     this.bloom = Math.min(26, this.bloom + m.kick * 340);
-    p.recoil(m.kick); p.yaw += (Math.random() - 0.5) * m.kick * 0.5; p.pitch = Math.min(1.5, p.pitch + m.kick * 0.22);
+    p.recoil(m.kick * this.steady); p.yaw += (Math.random() - 0.5) * m.kick * 0.5 * this.steady; p.pitch = Math.min(1.5, p.pitch + m.kick * 0.22 * this.steady);
     this.onFire(this.current);
   }
 
@@ -219,11 +221,12 @@ export class Weapon {
     p.aimZoom = damp(p.aimZoom, aiming ? 1 : 0, 13, dt);
     const m = this.spec;
     let shot = false;
-    const held = input.held.has('fire') || auto;
+    const held = input.held.has('fire') || input.tap > 0 || auto;
+    input.tap = Math.max(0, input.tap - dt);
     if (!held) this.latch = false;
     // Single-shot weapons also repeat while held, just a little slower than quick clicks.
     if (this.enabled && held && !this.recharging && this.swap <= 0 && this.wait <= (this.latch && !m.auto ? -0.1 : 0)) {
-      this.latch = true;
+      this.latch = true; input.tap = 0;
       if (this.cell > 0) { this.fire(enemies, grow); shot = true; } else { this.onEmpty(); this.recharge(); }
     }
     this.bloom = damp(this.bloom, 5 + p.pace * 12 + (p.grounded ? 0 : 10) - p.aimZoom * 4, 8, dt);

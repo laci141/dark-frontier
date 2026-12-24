@@ -39,7 +39,7 @@ export class FirstContact extends Mission {
   override stage: Stage = 'pod';
   private fenceLamps: Surface; private neon = new Neon(0.84, 0.52); private knob: Surface; private dome: THREE.Mesh;
   /** The laser wall: 1 stands, 0 is down; it sinks while `sinking`. */
-  private wallUp = 1; private sinking = false; private suitParts = new THREE.Group();
+  private refused = 0; private wallUp = 1; private sinking = false; private suitParts = new THREE.Group();
   private fence: THREE.Mesh; private arc: THREE.LineSegments;
   private lamps: Surface[] = [];
   private term = new Terminal(PLACES.terminal.x, PLACES.terminal.y, PLACES.terminal.z);
@@ -125,21 +125,27 @@ export class FirstContact extends Mission {
     this.city.fence.active = this.fence.visible = on; this.wallUp = on ? 1 : 0; this.sinking = false; this.shapeWall();
     this.knob.emissive.copy(on ? RED : OPEN); this.knob.color.setHex(on ? 0x500000 : 0x003a0c); this.dome.position.z = PLACES.fenceZ + (on ? 0.58 : 0.52);
     this.fenceLamps.emissive.copy(on ? ORANGE : CYAN);
-    on ? this.neon.write('SHOOT', '#ff1f3d') : this.neon.write('OPEN', '#19ff7a');
+    if (!on) this.neon.write('OPEN', '#19ff7a');
   }
 
   private shapeWall() { const k = Math.max(this.wallUp, 0.001); this.fence.scale.y = k; this.fence.position.y = 0.15 + 1.55 * k; }
   /** The button was hit or pressed: the laser wall sinks into the ground. */
+  private get armed() { return this.g.player.suit.online && this.g.weapon.owned.has('rifle'); }
   private openWall() {
     const g = this.g;
     if (this.sinking || !this.city.fence.active) return;
-    if (this.stage !== 'fence') { this.once('early', () => { g.audio.refuse(); g.hud.toast('Take the rifle first'); }); return; }
+    if (!this.armed) {
+      // Said every time, or the button seems broken.
+      if (this.clock > this.refused) { this.refused = this.clock + 1.5; g.audio.refuse(); g.hud.toast(g.player.suit.online ? 'Button locked: take the rifle first' : 'Button locked: put on the suit first'); g.hud.nudge(); }
+      return;
+    }
     this.setFence(false); this.city.fence.active = this.fence.visible = true; this.wallUp = 1; this.sinking = true; this.shapeWall();
     g.hud.hit('kill'); g.audio.beep(); g.audio.enemy('stun', v(0, 1.5, PLACES.fenceZ)); g.particles.sparks(v(BUTTON.x, BUTTON.y, PLACES.fenceZ + 0.7), { x: 0, y: 0.3, z: 1 }, CYAN, 24, 5);
-    this.enter('avenue'); g.checkpoint(1);
+    g.hud.toast('Laser wall down'); this.enter('avenue'); g.checkpoint(1);
   }
   private sinkWall(dt: number) {
-    this.knob.emissiveIntensity = this.city.fence.active && !this.sinking ? 0.85 + Math.sin(this.g.arena.time * 5) * 0.4 : 0.7;
+    this.knob.emissiveIntensity = this.city.fence.active && !this.sinking ? !this.armed ? 0.12 : 0.85 + Math.sin(this.g.arena.time * 5) * 0.4 : 0.7;
+    if (this.city.fence.active && !this.sinking) this.neon.write(this.armed ? 'SHOOT' : 'LOCKED', this.armed ? '#ff1f3d' : '#ff9a2e');
     // The tubes flutter now and then, like old gas.
     const t = this.g.arena.time; this.neon.dim(Math.sin(t * 1.3) > 0.96 && Math.sin(t * 47) > 0 ? 0.55 : 1.05 + Math.sin(t * 5) * 0.12);
     if (!this.sinking) return;
@@ -150,7 +156,7 @@ export class FirstContact extends Mission {
   /** Builds the whole situation of a checkpoint from nothing, so a retry never inherits leftovers. */
   override start(index: number) {
     const cp = CHECKPOINTS[index], g = this.g;
-    this.clear();
+    this.clear(); this.refused = 0;
     g.player.place(cp.x, cp.z, cp.yaw, cp.y ?? 0);
     g.player.suit.reset(); g.player.suit.online = index > 0;
     g.weapon.reset(cp.weapons);
@@ -198,14 +204,14 @@ export class FirstContact extends Mission {
   }
 
   protected override taken(name: WeaponName) {
-    if (name === 'rifle') { if (!this.g.touchMode) this.g.hud.toast(`Right mouse button aims, ${this.g.key('recharge')} recharges`); if (this.stage === 'rifle') this.enter('fence'); } else if (name !== 'pistol') this.say(LINES[name as 'cannon' | 'rail'], 0.4);
+    if (name === 'rifle') { if (!this.g.touchMode) this.g.hud.toast(`Right mouse button aims, ${this.g.key('recharge')} recharges`); if (this.stage === 'rifle' || this.stage === 'scan') this.enter('fence'); } else if (name !== 'pistol') this.say(LINES[name as 'cannon' | 'rail'], 0.4);
   }
 
   private buildUses(i: number) {
     const g = this.g, P = PLACES, owned = CHECKPOINTS[i].weapons, U = (u: Use) => this.uses.push(u);
     if (i === 0) {
       U({ at: v(P.pod.x, 1.4, P.pod.z), reach: 3, label: 'Put on the suit', scan: 'Suit pod', ready: () => this.stage === 'pod', use: () => this.wear() });
-      U({ at: v(BUTTON.x, BUTTON.y, P.fenceZ + 0.6), reach: 2.6, label: 'Press the button', scan: 'Laser wall, shoot the button', hidden: () => !this.flags.has('scanned'), ready: () => this.stage === 'fence', use: () => this.openWall() });
+      U({ at: v(BUTTON.x, BUTTON.y, P.fenceZ + 0.6), reach: 2.6, label: 'Press the button', scan: 'Laser wall, shoot the button', ready: () => this.armed && this.city.fence.active, use: () => this.openWall() });
       g.weapon.targets.push({ at: v(BUTTON.x, BUTTON.y, P.fenceZ + 0.6), radius: 0.34, hit: () => this.openWall() });
     }
     if (!owned.includes('rifle')) this.pickup('rifle', P.rifle);
@@ -243,7 +249,8 @@ export class FirstContact extends Mission {
     g.audio.boot(); g.blink('#bfeaf2'); this.suitParts.visible = false;
     g.player.suit.online = true; g.weapon.give('pistol');
     g.hud.toast('Exploration suit online'); this.say(LINES.suit, 0.6);
-    this.enter('scan');
+    // Whoever took the rifle before the suit goes straight to the button.
+    this.enter(this.armed ? 'fence' : 'scan');
   }
 
   override onScan() {
@@ -316,6 +323,8 @@ export class FirstContact extends Mission {
 
   override markers(): Marker[] {
     const list = super.markers(), p = this.g.player;
+    // On the small screen of a phone the neon cannot be read from afar.
+    if (this.stage === 'fence' && this.g.touchMode && list[0]) list[0].text = 'Shoot the red button';
     if (p.suit.scan > 0) {
       if (this.stage === 'square') PLACES.relays.forEach((r, i) => { if (!this.puzzle.isOn(i)) list.push({ at: v(r.x, r.y + 2.1, r.z), text: ['I', 'II', 'III'][this.puzzle.phase(i) - 1], kind: 'big' }); });
     }

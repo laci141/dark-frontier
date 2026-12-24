@@ -1,4 +1,5 @@
 import { Circuit } from '../src/game/circuit';
+import { Pace } from '../src/core/pace';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { pages } from '../src/core/pages';
 import * as story from '../src/game/story';
@@ -161,5 +162,19 @@ describe('last mission', () => {
     expect(s.onLand(5, 0, 0.45)).toBe(true); expect(s.onLand(10, 0.9, 0.45)).toBe(false);
     expect(s.raycast({ x: 0, y: 5, z: 9 }, { x: 0, y: -1, z: 0 }, 50)).toBeNull();
     s.reset(); expect(s.groundAt(0, 9, 0.3, 1)).toBe(0);
+  });
+});
+
+describe('frame limit', () => {
+  // One slow frame used to leave the clock behind for good: half the frames shown, the game twice as fast.
+  const play = (screen: number, limit: number) => {
+    const pace = new Pace(0); let now = 0, time = 0, frames = 0;
+    for (let i = 0; i < 6000; i++) { now += (i % 100 === 50 ? 2 : 1) * (1000 / screen) + (i % 3 - 1) * 0.3; const dt = pace.next(now, limit); if (dt !== null) { time += dt; frames++; } }
+    return { speed: (time * 1000) / now, fps: (frames * 1000) / now };
+  };
+  it('never changes the speed of the game', () => { for (const screen of [60, 90, 120, 144]) for (const limit of [0, 30, 60, 90, 120]) expect(play(screen, limit).speed).toBeCloseTo(1, 1); });
+  it('keeps to the limit, and to the screen if that is slower', () => {
+    for (const limit of [60, 90, 120]) expect(play(60, limit).fps).toBeGreaterThan(57);
+    for (const limit of [30, 60, 90]) { const { fps } = play(120, limit); expect(fps).toBeGreaterThan(limit * 0.94); expect(fps).toBeLessThan(limit * 1.06); }
   });
 });

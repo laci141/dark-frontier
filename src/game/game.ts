@@ -5,7 +5,7 @@ import { Input } from '../core/input';
 import { MISSION_COUNT, loadProgress, saveProgress } from '../core/save';
 import { saveSettings, type Action, type Quality, type Settings } from '../core/settings';
 import { Sfx } from '../audio/audio';
-import type { Arena } from '../enemies/enemy';
+import type { Arena, Enemy } from '../enemies/enemy';
 import { Player } from '../player/player';
 import { ORDER, WEAPONS, Weapon } from '../player/weapon';
 import { Engine } from '../render/engine';
@@ -61,7 +61,7 @@ export class Game {
     this.weapon = new Weapon(this.solid, this.fx, this.particles, this.player);
     e.camera.add(this.weapon.group);
     e.unmirrored.push(this.weapon.group, this.particles.group);
-    this.arena = { scene: e.scene, solid: this.solid, nav: null as unknown as NavGrid, fx: this.fx, particles: this.particles, player: this.player, all: [], time: 0, veiled: false, quiet: false, sound: (n, at, v) => this.audio.enemy(n, at, v), flash: (p, c, k, d) => this.engine.flash(p, c, k, d, 1) };
+    this.arena = { scene: e.scene, solid: this.solid, nav: null as unknown as NavGrid, fx: this.fx, particles: this.particles, player: this.player, all: [], time: 0, veiled: false, ease: 1, quiet: false, sound: (n, at, v) => this.audio.enemy(n, at, v), flash: (p, c, k, d) => this.engine.flash(p, c, k, d, 1) };
     this.load(clamp(this.progress.current?.mission ?? 1, 1, MISSION_COUNT));
     e.limit = settings.limit;
     this.touchMode = isTouch();
@@ -268,7 +268,10 @@ export class Game {
 
   // ---- frame ---------------------------------------------------------------------------------------
 
-  frame(real: number) {
+  /** Time the program itself needs for one frame, in ms. */
+  private work = 0;
+  frame(real: number) { const from = performance.now(); this.step(real); this.work = this.work * 0.95 + (performance.now() - from) * 0.05; }
+  private step(real: number) {
     const dt = Math.min(real, 0.05), { engine: e, player: p } = this, cam = e.camera;
     this.arena.time += dt; this.lineLeft = Math.max(0, this.lineLeft - (this.mode === 'paused' ? 0 : dt)); if (this.mode !== 'paused') this.hud.speech(dt);
     let surge = 0;
@@ -297,19 +300,23 @@ export class Game {
     this.audio.update(dt, { x: cam.position.x, y: cam.position.y, z: cam.position.z, yaw: cam.rotation.y }, { tension: this.mode === 'play' ? this.mission.tension : 0, indoor: e.indoor, shield: p.suit.shield, cloak: p.suit.cloak, surge: Math.max(surge, 0), active: this.mode === 'play' });
     if (this.mode !== 'paused') e.adapt(real);
     this.frames++; this.frameTime += real;
-    if (this.frameTime > 0.5) { this.engine.measure = this.settings.showFps; this.hud.fps(this.settings.showFps ? Math.round(this.frames / this.frameTime) : null, this.engine.gpuTime); this.frames = this.frameTime = 0; }
+    if (this.frameTime > 0.5) { this.engine.measure = this.settings.showFps; this.hud.fps(this.settings.showFps ? Math.round(this.frames / this.frameTime) : null, this.engine.gpuTime, this.touchMode ? ` · code ${this.work.toFixed(1)} ms · ${this.engine.renderer.info.render.calls} draws · picture ${this.engine.share}%` : ''); this.frames = this.frameTime = 0; }
   }
 
   private world(dt: number) {
     const { player: p, weapon: w, input, mission: m, engine: e, hud } = this, suit = p.suit, live = this.mode === 'play';
     if (live) {
       this.stats.time += dt;
-      const target = w.enabled ? w.target(m.enemies, this.touchMode ? 0.16 : 0.03) : null;
+      const target = w.enabled ? w.target(m.enemies, this.touchMode ? 0.25 : 0.03) : null;
       const helped = this.touchMode && this.settings.aimAssist;
-      if (helped) this.assist(dt);
+      this.arena.ease = helped ? 0.62 : 1;
+      if (this.touchMode) this.input.smooth = true;
+      if (helped) this.assist(dt); else this.input.friction = 1;
       const auto = this.touchMode && this.settings.autoFire && !!target && target.enemy.mood !== 'patrol' && !suit.cloak && target.strike.zone.kind !== 'shield';
+      this.autoFiring = auto;
       p.update(dt, input);
-      w.update(dt, input, m.enemies, helped ? 0.14 : 0.03, auto);
+      w.steady = this.touchMode ? 0.35 : 1; p.steady = this.touchMode ? 0.5 : 1;
+      w.update(dt, input, m.enemies, helped ? 0.25 : 0.03, auto);
       this.loud -= dt;
       const quiet = p.pace < 0.75 && this.loud <= 0, grass = !!this.place.cover?.some(([x, z, r]) => (p.pos.x - x) ** 2 + (p.pos.z - z) ** 2 < r * r);
       const dark = !!this.place.dark && !p.lamp && this.light.r + this.light.g + this.light.b < 0.5;
@@ -340,7 +347,12 @@ export class Game {
       else if (plain && this.hurtView > 0.05) hud.tint('#d2301a', this.hurtView * 0.8); else if (plain && (v.z > 0.05 || v.y > 0.05 || v.x > 0.05)) hud.tint(v.y > 0.5 ? '#9ab' : '#5cc8e8', Math.max(v.z, v.y, v.x * 0.6) * 0.4); else hud.tint('#5cc8e8', 0);
     }
     if (suit.scan > 0) { shared.uScan.value.w += dt * 26; shared.uScanPower.value = damp(shared.uScanPower.value, 1, 8, dt); } else shared.uScanPower.value = damp(shared.uScanPower.value, 0, 3, dt);
-    for (const en of m.enemies) en.showGhost(suit.scan > 0 && en.pos.distanceTo(p.pos) < 60);
+    for (const en of m.enemies) {
+      const d = en.pos.distanceTo(p.pos);
+      en.showGhost(suit.scan > 0 && d < 60);
+      // Phones: a small machine this far away is a few pixels in the haze, but costs as much to draw as a near one.
+      if (look.coarse && en.alive) en.rig.root.visible = d < 110 || en.maxHealth > 400;
+    }
     if ((this.sunWait -= dt) <= 0) {
       this.sunWait = 0.15;
       const s = e.sun.position.clone().sub(e.sun.target.position).normalize(), hit = this.solid.raycast(p.eye, s, 120);
@@ -355,18 +367,32 @@ export class Game {
   private loud = 0;
   private uncaptured = 0;
 
-  /** Touch only: slows down over a target and leans gently towards it. */
+  private locked: Enemy | null = null;
+  private autoFiring = false;
+  /**
+   * Touch only. Over a machine the view turns slower, so the thumb can stop on it. The view also follows the machine
+   * a little, but never by itself: only while the thumb turns or fires, never against the thumb, and not once the
+   * crosshair is on the body. It stays with one machine instead of jumping between two.
+   */
   private assist(dt: number) {
     const p = this.player, f = p.forward(), d = new THREE.Vector3();
-    let best: THREE.Vector3 | null = null, score = 0.965;
-    for (const e of this.mission.enemies) {
-      if (!e.alive || e.pos.distanceTo(p.pos) > 45) continue;
-      d.copy(e.center()).sub(p.eye).normalize();
-      const k = d.dot(f);
-      if (k > score && this.solid.clear(p.eye, e.center())) { score = k; best = d.clone(); }
+    const off = (e: Enemy) => Math.acos(clamp(d.copy(e.aimPoint()).sub(p.eye).normalize().dot(f), -1, 1));
+    const fits = (e: Enemy, cone: number) => e.alive && e.pos.distanceTo(p.pos) < 45 && off(e) < cone && this.solid.clear(p.eye, e.aimPoint());
+    if (this.locked && !(this.mission.enemies.includes(this.locked) && fits(this.locked, 0.2))) this.locked = null;
+    if (!this.locked) {
+      let near = 0.13;
+      for (const e of this.mission.enemies) { const k = e.alive ? off(e) : 9; if (k < near && fits(e, 0.13)) { near = k; this.locked = e; } }
     }
-    if (!best) return;
-    const yaw = Math.atan2(-best.x, -best.z), pitch = Math.asin(clamp(best.y, -1, 1)), pull = 1 - Math.exp(-(p.aimZoom > 0.5 ? 5 : 2.6) * dt);
-    p.yaw += wrapAngle(yaw - p.yaw) * pull; p.pitch += (pitch - p.pitch) * pull;
+    const e = this.locked;
+    this.input.friction = damp(this.input.friction, e ? 0.55 : 1, 12, dt);
+    if (!e) return;
+    const angle = off(e), body = Math.atan(0.3 / Math.max(1, e.pos.distanceTo(p.pos))), turn = this.input.turning;
+    if (angle < body || (!turn && !this.autoFiring && !this.input.held.has('fire'))) return;
+    d.copy(e.aimPoint()).sub(p.eye).normalize();
+    const yaw = wrapAngle(Math.atan2(-d.x, -d.z) - p.yaw), pitch = Math.asin(clamp(d.y, -1, 1)) - p.pitch;
+    // The thumb pulls away: it wins.
+    if (turn && -turn.x * yaw - turn.y * pitch < 0) return;
+    const k = Math.min(1 - Math.exp(-4 * dt), (0.9 * dt) / angle);
+    p.yaw += yaw * k; p.pitch += pitch * k;
   }
 }

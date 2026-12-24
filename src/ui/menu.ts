@@ -166,7 +166,7 @@ export class Menu {
       el('h3', { textContent: 'Story' }), el('label', {}, 'You play as', hero),
       el('h3', { textContent: 'Picture' }), el('label', {}, 'Graphics', quality), el('label', {}, 'Frames per second, at most', limit), tick('Show FPS', 'showFps'), tick('Head movement', 'headBob'), tick('Screen shake', 'shake'), note,
       el('h3', { textContent: 'Sound' }), slide('Volume', 'master', 0, 1), slide('Music', 'music', 0, 1), slide('Effects', 'effects', 0, 1), tick('Mute', 'mute'), tick('Spoken lines', 'spokenLogs'), tick('Subtitles', 'subtitles'),
-      el('h3', { textContent: 'Looking and aiming' }), slide('Mouse sensitivity', 'mouse', 0.1, 4), slide('Touch sensitivity', 'touch', 0.1, 4), tick('Invert up and down', 'invertY'), tick('Aim assist (touch)', 'aimAssist'), tick('Automatic fire (touch)', 'autoFire'),
+      el('h3', { textContent: 'Looking and aiming' }), slide('Mouse sensitivity', 'mouse', 0.1, 4), slide('Touch sensitivity', 'touch', 0.1, 4), tick('Invert up and down', 'invertY'), tick('Aim assist, slower machines (touch)', 'aimAssist'), tick('Automatic fire (touch)', 'autoFire'),
       el('h3', { textContent: 'Keys' }), ...keys),
     el('div', { className: 'row' }, button('Done', this.home, true), button('Reset to defaults', () => { const d = defaults(); Object.assign(s, d, { keys: Object.assign(s.keys, d.keys) }); save(); g.hud.refreshKeys(); g.engine.setQuality(g.quality); this.settings(); })));
   }
