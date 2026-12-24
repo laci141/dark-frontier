@@ -116,7 +116,7 @@ export class Menu {
     const { g } = this, all = this.all, logs = all.filter((l) => g.progress.logs.includes(l.id));
     this.open(420, null, el('h2', { textContent: 'Paused' }), el('div', { className: 'stack' },
       button('Resume', () => g.resume(), true), button('Restart from checkpoint', () => g.retry()),
-      button(`Journal, ${logs.length} of ${all.length} logs`, () => this.journal()), button(g.settings.mute ? 'Turn sound on' : 'Turn sound off', () => { g.toggleMute(); this.paused(); }), ...this.screen(),
+      button(`Journal, ${logs.length} of ${all.length} logs`, () => this.journal()), button(g.settings.mute ? 'Turn sound on' : 'Turn sound off', () => { g.toggleMute(); this.paused(); }), button(g.settings.subtitles ? 'Turn subtitles off' : 'Turn subtitles on', () => { g.toggleSubtitles(); this.paused(); }), ...this.screen(),
       button('Controls', () => this.controls()), button('Settings', () => this.settings()), button('Quit to title', () => g.toTitle())));
   }
 
@@ -139,13 +139,13 @@ export class Menu {
   }
 
   private settings() {
-    const { g } = this, s = g.settings, save = () => { saveSettings(s); g.audio.apply(); };
+    const { g } = this, s = g.settings, save = () => { saveSettings(s); g.audio.apply(); g.hud.subtitles(s.subtitles); };
     const slide = (label: string, key: 'mouse' | 'touch' | 'master' | 'music' | 'effects', min: number, max: number) => {
       const i = el('input', { type: 'range', min: String(min), max: String(max), step: '0.05', value: String(s[key]), id: `set-${key}` });
       i.oninput = () => { s[key] = Number(i.value); save(); };
       return el('label', {}, label, i);
     };
-    const tick = (label: string, key: 'invertY' | 'mute' | 'headBob' | 'shake' | 'aimAssist' | 'autoFire' | 'spokenLogs' | 'showFps') => {
+    const tick = (label: string, key: 'invertY' | 'mute' | 'headBob' | 'shake' | 'aimAssist' | 'autoFire' | 'spokenLogs' | 'subtitles' | 'showFps') => {
       const i = el('input', { type: 'checkbox', checked: s[key], id: `set-${key}` });
       i.onchange = () => { s[key] = i.checked; save(); };
       return el('label', {}, label, i);
@@ -165,7 +165,7 @@ export class Menu {
     this.open(760, this.home, el('h2', { textContent: 'Settings' }), el('div', { className: 'fields' },
       el('h3', { textContent: 'Story' }), el('label', {}, 'You play as', hero),
       el('h3', { textContent: 'Picture' }), el('label', {}, 'Graphics', quality), el('label', {}, 'Frames per second, at most', limit), tick('Show FPS', 'showFps'), tick('Head movement', 'headBob'), tick('Screen shake', 'shake'), note,
-      el('h3', { textContent: 'Sound' }), slide('Volume', 'master', 0, 1), slide('Music', 'music', 0, 1), slide('Effects', 'effects', 0, 1), tick('Mute', 'mute'), tick('Spoken lines', 'spokenLogs'),
+      el('h3', { textContent: 'Sound' }), slide('Volume', 'master', 0, 1), slide('Music', 'music', 0, 1), slide('Effects', 'effects', 0, 1), tick('Mute', 'mute'), tick('Spoken lines', 'spokenLogs'), tick('Subtitles', 'subtitles'),
       el('h3', { textContent: 'Looking and aiming' }), slide('Mouse sensitivity', 'mouse', 0.1, 4), slide('Touch sensitivity', 'touch', 0.1, 4), tick('Invert up and down', 'invertY'), tick('Aim assist (touch)', 'aimAssist'), tick('Automatic fire (touch)', 'autoFire'),
       el('h3', { textContent: 'Keys' }), ...keys),
     el('div', { className: 'row' }, button('Done', this.home, true), button('Reset to defaults', () => { const d = defaults(); Object.assign(s, d, { keys: Object.assign(s.keys, d.keys) }); save(); g.hud.refreshKeys(); g.engine.setQuality(g.quality); this.settings(); })));

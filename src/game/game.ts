@@ -56,7 +56,7 @@ export class Game {
     this.fx = new Fx(this.solid, this.particles);
     e.scene.add(this.particles.group, this.fx.group);
     e.onResize = (v) => this.particles.setScale(v);
-    this.input = new Input(canvas, settings); this.audio = new Sfx(settings); this.hud = new Hud(settings.keys); this.touch = new Touch(this.input, settings);
+    this.input = new Input(canvas, settings); this.audio = new Sfx(settings); this.hud = new Hud(settings.keys); this.hud.subtitles(settings.subtitles); this.touch = new Touch(this.input, settings);
     this.player = new Player(this.solid, settings);
     this.weapon = new Weapon(this.solid, this.fx, this.particles, this.player);
     e.camera.add(this.weapon.group);
@@ -207,6 +207,7 @@ export class Game {
   /** Which page the pause screen opens with. */
   view: 'menu' | 'journal' = 'menu';
   toggleMute() { this.settings.mute = !this.settings.mute; saveSettings(this.settings); this.audio.apply(); if (this.mode === 'play') this.hud.toast(this.settings.mute ? 'Sound off (M)' : 'Sound on'); }
+  toggleSubtitles() { this.settings.subtitles = !this.settings.subtitles; saveSettings(this.settings); this.hud.subtitles(this.settings.subtitles); }
   pause() { if (this.mode !== 'play') return; this.go('paused'); this.input.unlock(); this.audio.suspend(true); }
   resume() { if (this.mode !== 'paused') return; this.audio.suspend(false); this.go('play'); if (!this.touchMode) this.input.lock(); }
   retry() { this.audio.suspend(false); this.begin(this.stats.checkpoint); }
@@ -269,7 +270,7 @@ export class Game {
 
   frame(real: number) {
     const dt = Math.min(real, 0.05), { engine: e, player: p } = this, cam = e.camera;
-    this.arena.time += dt; this.lineLeft = Math.max(0, this.lineLeft - (this.mode === 'paused' ? 0 : dt));
+    this.arena.time += dt; this.lineLeft = Math.max(0, this.lineLeft - (this.mode === 'paused' ? 0 : dt)); if (this.mode !== 'paused') this.hud.speech(dt);
     let surge = 0;
     // Nobody should be shot at while the mouse is still outside the game.
     const waiting = this.mode === 'play' && !this.input.captured;

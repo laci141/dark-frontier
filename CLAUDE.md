@@ -28,12 +28,13 @@ Browser first-person sci-fi shooter: three.js 0.180, TypeScript (strict), Vite. 
 - `MOODS.*.ring.row` counts from the top of the picture.
 - Low graphics uses other materials (`look.cheap`). Look at every new light and glow on Low too: that is what phones get.
 - `batch` materials are made on demand from `recipes` in `level.ts`.
+- Nothing may cover the middle of the screen: spoken lines stay at the bottom edge and are cut into parts by `core/pages.ts`.
 - `Level.model()` puts scenery without collision; add a box to `solid` for it.
 - The claude.ai page refuses `?v=` in addresses: build it with `PLAIN_URLS=1`.
 
 ## Tests
 
 - `npm test` = unit tests. `tests/playthrough.js` = the automatic player; `tests/e2e/*.cjs` use it. Usage is in the first line of each file.
-- Before a release: bot through all changed missions, `pack.cjs` for them on high and low, `switch.cjs`, `saves.cjs`, `input.cjs pc` and `phone`, and look at pictures from `shots.cjs`.
+- Before a release: bot through all changed missions, `pack.cjs` for them on high and low, `switch.cjs`, `saves.cjs`, `lines.cjs pc` and `phone`, `input.cjs pc` and `phone`, and look at pictures from `shots.cjs`.
 - Bot results scatter widely (mission 4: 0 to 11 deaths). Compare at least four runs with the old build before calling it a regression.
 - There is no graphics card in the cloud: FPS measured there says nothing about real FPS.

@@ -47,7 +47,8 @@ Olvasd el a CLAUDE.md és a docs/HANDOFF.md fájlt, aztán folytassuk a Dark Fro
 - [x] A 4. küldetésben könnyebb a vezérlőrudak keresése (2026-12-24): a legyőzött gépek halál után nem jönnek vissza, és a Nest rúdjánál 5 helyett 3 Mite ébred. 24-24 bot-futás alapján itt átlagosan 1,8 helyett 1,0 a halálok száma.
 - [x] A Credits menü, a `README.md` és az `ASSETS-LICENSE.md` már mindhárom képkészítőt írja: Google Gemini, OpenAI és Muse (2026-12-24).
 - [x] Mind az öt küldetésben van mentési pont a főellenség után (2026-12-24). A Missions menüben is választható.
-- [x] A claude.ai oldal is az új változat (2026-12-24).
+- [x] A feliratok lejjebb vannak, kisebbek és kikapcsolhatók (2026-12-24).
+- [ ] A claude.ai oldalon a felirat javítása még nincs fent (5. rész).
 - [ ] Az `input.cjs` két téves hibát jelez („mouse turns”, „fire stops, stick stays”). A tesztet kellene javítani, nem a játékot.
 - [ ] Saját domain a workers.dev cím helyett. Nem kötelező.
 

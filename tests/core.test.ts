@@ -1,5 +1,7 @@
 import { Circuit } from '../src/game/circuit';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { pages } from '../src/core/pages';
+import * as story from '../src/game/story';
 import { parseProgress, emptyProgress, SAVE_VERSION } from '../src/core/save';
 import { DEFAULT_KEYS, defaults, parseSettings } from '../src/core/settings';
 import { RelayPuzzle } from '../src/game/relays';
@@ -62,7 +64,20 @@ describe('valves', () => {
   it('does not move once solved', () => { const v = new ValveRing(4, [2]); v.turn(2); v.turn(0); expect(v.solved).toBe(true); });
 });
 
+describe('spoken lines', () => {
+  const long = 'It reads the light. It wants light that comes back with an answer. If you hear this, do not switch the emitter off in anger, and do not let anybody else do it for you.';
+  it('leaves a short line whole', () => expect(pages('Wrong order, the line tripped.', 66)).toEqual(['Wrong order, the line tripped.']));
+  it('cuts a long one into parts that fit and loses no word', () => { for (const n of [66, 96]) { const p = pages(long, n); expect(p.length).toBeGreaterThan(1); expect(p.join(' ')).toBe(long); for (const t of p) { expect(t.length).toBeLessThanOrEqual(n); expect(t.length).toBeGreaterThan(8); } } });
+  it('fits every line of the story', () => {
+    const texts: string[] = [], collect = (o: unknown) => { if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) if (k === 'text' && typeof v === 'string') texts.push(v); else collect(v); };
+    collect({ ...story }); expect(texts.length).toBeGreaterThan(80);
+    for (const t of texts) for (const n of [66, 96]) { const p = pages(t, n); expect(p.join(' ')).toBe(t); for (const k of p) { expect(k.length).toBeLessThanOrEqual(n); if (p.length > 1) expect(k.length).toBeGreaterThan(9); } }
+  });
+  it('prefers the end of a sentence', () => expect(pages(long, 96)[0]).toBe('It reads the light. It wants light that comes back with an answer.'));
+});
+
 describe('settings', () => {
+  it('shows subtitles unless they were switched off', () => { expect(parseSettings({}).subtitles).toBe(true); expect(parseSettings({ subtitles: false }).subtitles).toBe(false); });
   it('gives a new action a free key when an old save lacks it', () => {
     const { lamp: _lamp, ...old } = DEFAULT_KEYS;
     expect(parseSettings({ keys: old }).keys.lamp).toBe('KeyT');

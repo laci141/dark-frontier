@@ -1,3 +1,4 @@
+import { pages } from '../core/pages';
 import * as THREE from 'three';
 import { clamp } from '../core/math';
 import { SUIT, type Ability, type Suit } from '../player/suit';
@@ -18,7 +19,7 @@ export class Hud {
   private last = new Map<string, string | number | boolean>();
   private ability = {} as Record<Ability, HTMLElement>;
   private markers: HTMLSpanElement[] = [];
-  private lineEnd = 0;
+  private lineEnd = 0; private parts: Array<{ text: string; time: number }> = []; private speaker = '';
   onPrompt: () => void = () => {};
 
   private faces: HTMLImageElement[] = [];
@@ -52,17 +53,29 @@ export class Hud {
     });
   }
 
+  /** Subtitles on or off; the voices go on. */
+  subtitles(on: boolean) { document.body.classList.toggle('no-lines', !on); }
+  /** Long lines come in short parts, so the box stays low and never reaches the crosshair. */
   say(who: string, text: string, seconds: number) {
-    const s = $('subtitle');
+    this.speaker = who;
+    this.parts = pages(text, innerWidth < 1000 ? 66 : 96).map((t) => ({ text: t, time: (seconds * t.length) / text.length }));
+    this.nextPart();
+  }
+  private nextPart() {
+    const part = this.parts.shift();
+    if (!part) { this.silence(); return; }
+    const s = $('subtitle'), who = this.speaker, { text } = part;
     s.textContent = '';
     const face = FACES[who];
     s.classList.toggle('faced', !!face);
     if (face) { const i = document.createElement('img'); i.src = assetUrl(`face-${face}.webp`); i.alt = ''; s.append(i); }
     if (who) { const b = document.createElement('b'); b.textContent = who; s.append(b); }
     const line = document.createElement('span'); line.append(...s.querySelectorAll('b'), text); s.append(line);
-    this.lineEnd = performance.now() + seconds * 1000;
+    this.lineEnd = part.time;
   }
-  silence() { $('subtitle').textContent = ''; this.lineEnd = 0; }
+  /** Counts game time, so a line waits while the game is paused. */
+  speech(dt: number) { if (this.lineEnd > 0 && (this.lineEnd -= dt) <= 0) this.nextPart(); }
+  silence() { $('subtitle').textContent = ''; this.lineEnd = 0; this.parts = []; }
 
   toast(text: string) {
     const p = document.createElement('p');
@@ -139,7 +152,6 @@ export class Hud {
     this.set('cross', `${w.enabled}${onTarget}${w.scoped}`, () => { $('cross').hidden = w.scoped; $('cross').className = `${onTarget ? 'enemy' : ''} ${w.enabled ? '' : 'bare'}`; $('scope').hidden = !w.scoped; });
     const g = Math.round(gap);
     this.set('gap', g, () => $('cross').style.setProperty('--g', `${g}px`));
-    if (this.lineEnd && performance.now() > this.lineEnd) this.silence();
   }
 
   private v = new THREE.Vector3();
@@ -169,6 +181,8 @@ export class Hud {
       if (e.textContent !== text) e.textContent = text;
       if (e.className !== m.kind) e.className = m.kind;
       e.style.display = '';
+      // Nothing covers the spot people aim at: labels turn faint there.
+      e.style.opacity = Math.abs(sx - w / 2) < 52 && Math.abs(sy + 10 - h / 2) < 40 ? '0.3' : '';
       e.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -8px)`;
     });
   }
