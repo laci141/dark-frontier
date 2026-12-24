@@ -15,7 +15,7 @@
 - Names of the abilities are 35 percent larger; their keys and the words Armour and Energy are larger, bolder and easier to read.
 - Goal labels turn faint near the crosshair, and the prompt to interact sits a little lower on a computer.
 - Mission 4, control rods: machines that are already beaten stay down after a death, and three Mites instead of five wake up when the rod in the nest is taken.
-- The claude.ai page has the same version as the public address, the new subtitles included.
+- The claude.ai page has the same version as the public address, the new subtitles and panel included.
 
 ### Fixed
 - Credits, README and the picture license name all three picture tools: Google Gemini, OpenAI and Muse.
