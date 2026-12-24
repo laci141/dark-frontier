@@ -48,7 +48,7 @@ Olvasd el a CLAUDE.md és a docs/HANDOFF.md fájlt, aztán folytassuk a Dark Fro
 - [x] A Credits menü, a `README.md` és az `ASSETS-LICENSE.md` már mindhárom képkészítőt írja: Google Gemini, OpenAI és Muse (2026-12-24).
 - [x] Mind az öt küldetésben van mentési pont a főellenség után (2026-12-24). A Missions menüben is választható.
 - [x] A feliratok lejjebb vannak, kisebbek és kikapcsolhatók (2026-12-24).
-- [ ] A claude.ai oldalon a felirat javítása még nincs fent (5. rész).
+- [x] A claude.ai oldalon is fent van a felirat javítása (2026-12-24).
 - [ ] Az `input.cjs` két téves hibát jelez („mouse turns”, „fire stops, stick stays”). A tesztet kellene javítani, nem a játékot.
 - [ ] Saját domain a workers.dev cím helyett. Nem kötelező.
 
@@ -84,7 +84,7 @@ Olvasd el a CLAUDE.md és a docs/HANDOFF.md fájlt, aztán folytassuk a Dark Fro
 
 ## 5. A claude.ai oldal frissítése (Claude-nak)
 
-- Slug: `bbe47dd3-9ccd-4245-b9aa-2f72062ff0fc`, cím: `Project: Dark Frontier`, élő verzió 2026-12-24-én: `1798100311-9a6d`.
+- Slug: `bbe47dd3-9ccd-4245-b9aa-2f72062ff0fc`, cím: `Project: Dark Frontier`, élő verzió 2026-12-24-én: `1798103234-432d`.
 - Build: `PLAIN_URLS=1 npx vite build --outDir <mappa>`.
 - Előbb `get_artifact`, mert a `base_version` mindig az élő verzió legyen. Utána `publish_files`, `shared_live: "public"`, `artifact_title: "Project: Dark Frontier"`. Az `index.html`, `assets/game.js`, `assets/index.css` és a megváltozott képek kellenek.
 
