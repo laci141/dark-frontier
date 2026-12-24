@@ -23,6 +23,7 @@
 
 ### Fixed
 - Credits, README and the picture license name all three picture tools: Google Gemini, OpenAI and Muse.
+- Browser test `input.cjs`: 'mouse turns' and 'fire stops, stick stays' no longer fail falsely.
 
 ## 2026-12-23
 

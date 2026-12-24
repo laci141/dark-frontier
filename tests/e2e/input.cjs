@@ -1,4 +1,4 @@
-// Real keys, mouse and touches. node tests/e2e/input.cjs <pc|phone|upright>   'mouse turns' (pc) and 'fire stops, stick stays' (phone) always fail here: a fault of the test, not of the game.
+// Real keys, mouse and touches. node tests/e2e/input.cjs <pc|phone|upright>
 // Needs `npm run build` and `npx vite preview --port 5201` first. URL=<address> tests another one, OUT=<folder> takes the pictures.
 const URL=process.env.URL||'http://localhost:5201/#debug';
 const {chromium}=require('playwright');const S=(process.env.OUT||require('os').tmpdir())+'/';(async()=>{const kind=process.argv[2];const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -9,7 +9,10 @@ if(kind==='pc'){
  await p.click('text=New game');ok('intro starts',await ev(()=>game.mode==='film'));await p.keyboard.press('Space');await p.waitForTimeout(600);ok('intro can be skipped',await ev(()=>game.mode==='play'));
  ok('pointer locked',await ev(()=>!!document.pointerLockElement));
  const z=await ev(()=>game.player.pos.z);await p.keyboard.down('KeyW');await p.waitForTimeout(2500);await p.keyboard.up('KeyW');ok('W walks forward',await ev(()=>game.player.pos.z)<z-1);
- await ev(()=>{window.mv=[];addEventListener('mousemove',e=>mv.push([e.movementX,e.movementY,!!document.pointerLockElement]));0});const y=await ev(()=>game.player.yaw);await p.mouse.move(300,120);await p.mouse.move(340,120);await p.waitForTimeout(500);ok('mouse turns',await ev(()=>game.player.yaw)!==y);console.log(JSON.stringify(await ev(()=>mv)));
+ // With the pointer locked, the automatic browser follows every move with an equal one back, which no real mouse does: drop those before the game sees them.
+ await ev(()=>{let x=0,y=0;addEventListener('mousemove',e=>{if((x||y)&&e.movementX===-x&&e.movementY===-y){x=y=0;e.stopImmediatePropagation();return}x=e.movementX;y=e.movementY},true);0});
+ const turn=async(x,y)=>{const a=await ev(()=>[game.player.yaw,game.player.pitch]);await p.mouse.move(x,y);await p.waitForTimeout(500);const b=await ev(()=>[game.player.yaw,game.player.pitch]);return[b[0]-a[0],b[1]-a[1]]};
+ const right=await turn(100,0),down=await turn(0,100);ok('mouse turns '+[...right,...down].map(v=>v.toFixed(2)).join(),right[0]<-.1&&Math.abs(right[1])<.01&&down[1]<-.1&&Math.abs(down[0])<.01);
  await ev(()=>{game.player.place(-4.3,-18,0.45);0});await p.waitForTimeout(700);ok('prompt at the pod',await ev(()=>!document.getElementById('prompt').hidden));await p.keyboard.press('KeyE');await p.waitForTimeout(500);ok('suit on',await ev(()=>game.player.suit.online&&game.mission.stage==='scan'));
  await p.keyboard.press('KeyQ');await p.waitForTimeout(400);ok('scanner',await ev(()=>game.player.suit.scan>0&&game.mission.stage==='rifle'));
  const n=await ev(()=>game.weapon.cell);await p.mouse.down();await p.waitForTimeout(500);await p.mouse.up();ok('fire',await ev(()=>game.weapon.cell)<n);
@@ -26,7 +29,7 @@ else{
  const z=await ev(()=>game.player.pos.z),yaw=await ev(()=>game.player.yaw),cell=await ev(()=>game.weapon.cell);const F=await at('fire');
  await T('touchStart',[[80,280,1]]);await T('touchMove',[[80,230,1]]);await T('touchStart',[[80,230,1],[...F,2]]);await T('touchMove',[[80,230,1],[F[0]-30,F[1],2]]);await p.waitForTimeout(2200);
  ok('walk, fire and look at once',await ev(()=>game.player.pos.z)<z-.8&&await ev(()=>game.weapon.cell)<cell&&await ev(()=>game.player.yaw)!==yaw);
- await T('touchMove',[[80,231,1]]);await p.waitForTimeout(200);ok('fire stops, stick stays',await ev(()=>!game.input.held.has('fire')&&game.input.stick.y>.5));await T('touchCancel',[]);await p.waitForTimeout(200);ok('cancel stops walking',await ev(()=>game.input.stick.y===0));
+ await T('touchEnd',[[F[0]-30,F[1],2]]);await p.waitForTimeout(200);ok('fire stops, stick stays',await ev(()=>!game.input.held.has('fire')&&game.input.stick.y>.5));await T('touchCancel',[]);await p.waitForTimeout(200);ok('cancel stops walking',await ev(()=>game.input.stick.y===0));
  for(const [id,f] of [['jump',()=>!game.player.grounded||game.player.vel.y!==0],['shield',()=>game.player.suit.shield],['cloak',()=>game.player.suit.cloak],['scanner',()=>game.player.suit.scan>0],['swap',()=>game.weapon.current==='pistol'],['recharge',()=>game.weapon.recharging>0],['aim',()=>game.input.held.has('aim')],['sprint',()=>game.input.held.has('sprint')]]){if(id==='recharge')await ev(()=>{game.weapon.cells.pistol=3;0});if(id==='scanner'||id==='cloak')await ev(()=>{game.player.suit.energy=100;0});await p.touchscreen.tap(...await at(id));let good=false;for(let i=0;i<14&&!good;i++){await p.waitForTimeout(60);good=await ev(f)}ok(id,good);if(id==='shield')await ev(()=>{game.player.suit.energy=100;0})}
  await p.screenshot({path:S+'r1.png'});await p.touchscreen.tap(...await at('pause'));await p.waitForTimeout(300);ok('pause',await ev(()=>game.mode==='paused'));
 }

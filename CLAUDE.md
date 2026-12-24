@@ -41,7 +41,7 @@ Browser first-person sci-fi shooter: three.js 0.180, TypeScript (strict), Vite. 
 
 - `npm test` = unit tests. `tests/playthrough.js` = the automatic player; `tests/e2e/*.cjs` use it. Usage is in the first line of each file.
 - Before a release: bot through all changed missions, `pack.cjs` for them on high and low, `switch.cjs`, `saves.cjs`, `gate.cjs`, `lines.cjs pc` and `phone`, `input.cjs pc` and `phone`, and look at pictures from `shots.cjs`.
-- `input.cjs` always reports two false failures: 'mouse turns' (pc) and 'fire stops, stick stays' (phone).
+- `input.cjs` has no known false failures any more: every FAIL counts.
 - Only one `vite preview` runs per project; stop your own before starting another. Too many browser tests at once give false failures: three at a time are fine.
 - Bot results scatter widely (mission 4: 0 to 11 deaths). Compare at least four runs with the old build before calling it a regression.
 - There is no graphics card in the cloud: FPS measured there says nothing about real FPS.

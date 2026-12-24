@@ -49,7 +49,7 @@ A 2026-12-23-i munka (az öt küldetés, grafika, képek, Cloudflare) a `CHANGEL
 
 **Amit Claude megcsinálhat:**
 - [ ] A munkaág Cloudflare buildje mindig elbukik (piros jel a GitHubon), a `main` buildje jó. Az ok nem ismert: a naplót a Cloudflare oldalán kell megnézni.
-- [ ] Az `input.cjs` két téves hibát jelez („mouse turns”, „fire stops, stick stays”). A tesztet kell javítani, nem a játékot.
+- [x] Az `input.cjs` két téves hibája javítva (2026-12-24): mostantól minden FAIL igazi hibát jelent.
 - [ ] Az átvezető filmekben a felirat még a nagyobb betűs. Csak akkor kell hozzányúlni, ha zavar.
 - [ ] Saját domain a workers.dev cím helyett. Nem kötelező.
 
