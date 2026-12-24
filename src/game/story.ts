@@ -5,7 +5,7 @@ export const LINES = {
   pod: { who: 'Ilya', text: 'Mara, you made it down. The suit pod is ahead on your left. Without it you will not last an hour here.' },
   suit: { who: 'Ilya', text: 'Suit is online. I read shield, camouflage and scanner. Send a pulse and show me what is around you.' },
   rifle: { who: 'Ilya', text: 'There is a pulse rifle on that crate. The machines ahead are not friendly.' },
-  fence: { who: 'Ilya', text: 'The fence takes its power from the pylon on the right. The scanner lit up its control box.' },
+  fence: { who: 'Ilya', text: 'That laser wall takes its power from the pylon on the right. Shoot the red button and it goes down.' },
   avenue: { who: 'Ilya', text: 'Machines on the avenue. Fight them, or use the camouflage and slip past. Your call.' },
   ambush: { who: 'Ilya', text: 'Movement in the alleys. Striders! They crouch before they leap. Step aside.' },
   square: { who: 'Ilya', text: 'That gate leads to the relay, but it has no power. Three breakers feed it. Scan them, the order matters.' },

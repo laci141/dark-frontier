@@ -80,7 +80,7 @@ export abstract class Mission {
     this.enemies.length = 0;
     for (const u of this.uses) if (u.object) disposeTree(u.object);
     this.uses = []; this.spinning = []; this.spawns = []; this.talk = []; this.surge = 0; this.clock = 0;
-    this.flags.clear(); this.goal = null;
+    this.flags.clear(); this.goal = null; this.g.weapon.targets = [];
   }
 
   protected pickup(name: WeaponName, at: { x: number; y: number; z: number }) {

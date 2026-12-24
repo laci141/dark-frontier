@@ -318,7 +318,7 @@ export class Game {
       m.update(dt);
       const n = this.mode === 'play' ? m.near() : null;
       hud.prompt(n?.label ?? null, this.touchMode);
-      hud.update(suit, w, !!target, w.bloom);
+      hud.update(suit, w, !!target || w.onTarget, w.bloom);
       if ((this.uiWait -= dt) <= 0) { this.uiWait = 0.1; hud.alert(m.threat()); if (this.touchMode) this.touch.update(suit); }
     } else {
       this.deadFor += dt; p.eye.y = damp(p.eye.y, p.pos.y + 0.35, 4, dt); m.update(dt * 0.3);

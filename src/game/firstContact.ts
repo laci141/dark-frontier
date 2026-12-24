@@ -31,11 +31,15 @@ export const CHECKPOINTS: Checkpoint<Stage>[] = [
   { name: 'The Warden', x: 0, z: -242.5, yaw: Math.PI, stage: 'warden', weapons: ['pistol', 'rifle', 'cannon', 'rail'], y: 0.9 },
   { name: 'After the Warden', x: 0, z: -242.5, yaw: 0, stage: 'finish', weapons: ['pistol', 'rifle', 'cannon', 'rail'], y: 0.9 },
 ];
+/** The button that opens the laser wall. */
+const BUTTON = { x: 3.2, y: 1.75 }, RED = new THREE.Color(1, 0, 0), OPEN = new THREE.Color(0.02, 1, 0.2);
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 export class FirstContact extends Mission {
   override stage: Stage = 'pod';
-  private fenceLamps: Surface; private fenceSign: Sign; private suitParts = new THREE.Group();
+  private fenceLamps: Surface; private fenceSign: Sign; private knob: Surface; private dome: THREE.Mesh;
+  /** The laser wall: 1 stands, 0 is down; it sinks while `sinking`. */
+  private wallUp = 1; private sinking = false; private suitParts = new THREE.Group();
   private fence: THREE.Mesh; private arc: THREE.LineSegments;
   private lamps: Surface[] = [];
   private term = new Terminal(PLACES.terminal.x, PLACES.terminal.y, PLACES.terminal.z);
@@ -95,8 +99,12 @@ export class FirstContact extends Mission {
       this.props.add(new Sign(0.62, 0.34, { lines: ['Gate breaker', 'High voltage'], back: '#1a1712', ink: '#ffcf8a', worn: 0.2, glow: 0.8 }, 256).at(sx, r.y + 0.42, sz, face).mesh);
       city.level.solid.add(r.x, r.y + 0.75, r.z, 0.8, 1.5, 0.8);
     });
-    add(new THREE.BoxGeometry(0.72, 0.92, 0.16), metal, 3.2, 1.4, P.fenceZ + 0.52);
-    this.fenceSign = new Sign(0.64, 0.84, { lines: ['Fence', 'control', 'On'], back: '#1a1310', ink: '#ffc48a', bar: '#ff7a2a', glow: 0.9 }).at(3.2, 1.4, P.fenceZ + 0.605);
+    // The button to shoot at: a red dome in a white ring, with a sign above it. Stronger light would bleach the red.
+    const bz = P.fenceZ + 0.45, round = (r0: number, r1: number, h: number) => new THREE.CylinderGeometry(r0, r1, h, 40).rotateX(Math.PI / 2);
+    add(round(0.45, 0.45, 0.14), dark, BUTTON.x, BUTTON.y, bz + 0.07);
+    const ring = moving(surface({ color: 0xd8dcde, emissive: 0xffffff, emissiveIntensity: 0.35, roughness: 0.4 })); add(new THREE.TorusGeometry(0.405, 0.03, 10, 48), ring, BUTTON.x, BUTTON.y, bz + 0.15);
+    this.knob = moving(surface({ color: 0x500000, emissive: RED, emissiveIntensity: 0.9, roughness: 0.4 })); this.dome = add(new THREE.SphereGeometry(0.36, 36, 18).scale(1, 1, 0.45), this.knob, BUTTON.x, BUTTON.y, bz + 0.13);
+    this.fenceSign = new Sign(0.84, 0.36, { lines: ['Shoot'], back: '#1a1310', ink: '#ffc48a', bar: '#ff7a2a', glow: 1.1 }).at(BUTTON.x, 2.55, bz + 0.02);
     this.props.add(this.fenceSign.mesh);
     // Light strips on both pylons: orange while the fence is live, cyan once the way is free.
     this.fenceLamps = moving(surface({ color: 0x0a0a0a, emissive: ORANGE, emissiveIntensity: 2.8 }));
@@ -113,9 +121,27 @@ export class FirstContact extends Mission {
   // ---- setting up ----------------------------------------------------------------------------------
 
   private setFence(on: boolean) {
-    this.city.fence.active = this.fence.visible = on;
+    this.city.fence.active = this.fence.visible = on; this.wallUp = on ? 1 : 0; this.sinking = false; this.shapeWall();
+    this.knob.emissive.copy(on ? RED : OPEN); this.knob.color.setHex(on ? 0x500000 : 0x003a0c); this.dome.position.z = PLACES.fenceZ + (on ? 0.58 : 0.52);
     this.fenceLamps.emissive.copy(on ? ORANGE : CYAN);
-    this.fenceSign.write(on ? { lines: ['Fence', 'control', 'On'], ink: '#ffc48a', bar: '#ff7a2a', back: '#1a1310' } : { lines: ['Fence', 'control', 'Off'], ink: '#c9f3fa', bar: '#4fd6ea', back: '#0f191c' });
+    this.fenceSign.write(on ? { lines: ['Shoot'], ink: '#ffc48a', bar: '#ff7a2a', back: '#1a1310' } : { lines: ['Open'], ink: '#c9f3fa', bar: '#4fd6ea', back: '#0f191c' });
+  }
+
+  private shapeWall() { const k = Math.max(this.wallUp, 0.001); this.fence.scale.y = k; this.fence.position.y = 0.15 + 1.55 * k; }
+  /** The button was hit or pressed: the laser wall sinks into the ground. */
+  private openWall() {
+    const g = this.g;
+    if (this.sinking || !this.city.fence.active) return;
+    if (this.stage !== 'fence') { this.once('early', () => { g.audio.refuse(); g.hud.toast('Take the rifle first'); }); return; }
+    this.setFence(false); this.city.fence.active = this.fence.visible = true; this.wallUp = 1; this.sinking = true; this.shapeWall();
+    g.hud.hit('kill'); g.audio.beep(); g.audio.enemy('stun', v(0, 1.5, PLACES.fenceZ)); g.particles.sparks(v(BUTTON.x, BUTTON.y, PLACES.fenceZ + 0.7), { x: 0, y: 0.3, z: 1 }, CYAN, 24, 5);
+    this.enter('avenue'); g.checkpoint(1);
+  }
+  private sinkWall(dt: number) {
+    this.knob.emissiveIntensity = this.city.fence.active && !this.sinking ? 0.85 + Math.sin(this.g.arena.time * 5) * 0.4 : 0.7;
+    if (!this.sinking) return;
+    this.wallUp -= dt / 0.9; this.shapeWall();
+    if (this.wallUp <= 0) { this.setFence(false); this.g.nav.rebuild(); }
   }
 
   /** Builds the whole situation of a checkpoint from nothing, so a retry never inherits leftovers. */
@@ -176,7 +202,8 @@ export class FirstContact extends Mission {
     const g = this.g, P = PLACES, owned = CHECKPOINTS[i].weapons, U = (u: Use) => this.uses.push(u);
     if (i === 0) {
       U({ at: v(P.pod.x, 1.4, P.pod.z), reach: 3, label: 'Put on the suit', scan: 'Suit pod', ready: () => this.stage === 'pod', use: () => this.wear() });
-      U({ at: v(3.2, 1.35, P.fenceZ + 0.6), reach: 2.6, label: 'Shut down the fence', scan: 'Fence control', hidden: () => !this.flags.has('scanned'), ready: () => this.stage === 'fence', use: () => { this.setFence(false); g.audio.enemy('stun', v(0, 1.5, -36)); g.nav.rebuild(); this.enter('avenue'); g.checkpoint(1); } });
+      U({ at: v(BUTTON.x, BUTTON.y, P.fenceZ + 0.6), reach: 2.6, label: 'Press the button', scan: 'Laser wall, shoot the button', hidden: () => !this.flags.has('scanned'), ready: () => this.stage === 'fence', use: () => this.openWall() });
+      g.weapon.targets.push({ at: v(BUTTON.x, BUTTON.y, P.fenceZ + 0.6), radius: 0.46, hit: () => this.openWall() });
     }
     if (!owned.includes('rifle')) this.pickup('rifle', P.rifle);
     if (!owned.includes('cannon') && i <= 3) this.pickup('cannon', P.cannon);
@@ -196,7 +223,7 @@ export class FirstContact extends Mission {
       case 'pod': set('Reach the suit pod', hint(`Move with ${['forward', 'left', 'back', 'right'].map((k) => g.key(k as 'forward')).join(' ')}, look with the mouse, ${g.key('sprint')} runs`, 'Left thumb moves, right thumb looks'), v(P.pod.x, 1.6, P.pod.z)); this.say(LINES.pod, 1); break;
       case 'scan': set('Scan your surroundings', hint(`Press ${K('scanner')}`, 'Tap the scanner button'), null); break;
       case 'rifle': set('Take the rifle', 'It lies on the crate by the fence', v(P.rifle.x, P.rifle.y + 0.4, P.rifle.z)); this.say(LINES.rifle); break;
-      case 'fence': set('Shut down the fence', 'The control box is on the right pylon', v(3.2, 1.6, P.fenceZ + 0.6)); this.say(LINES.fence); break;
+      case 'fence': set('Shoot the red button', 'On the right pylon. It takes the laser wall down', v(BUTTON.x, 3.7, P.fenceZ + 0.6)); this.say(LINES.fence); break;
       case 'avenue': set('Get through the avenue', hint(`Fight, or press ${K('cloak')} and slip past`, 'Fight, or use the camouflage and slip past'), v(0, 1.6, -99)); this.say(LINES.avenue, 0.6); break;
       case 'square': this.breakerText(); this.goal = null; g.audio.objective(); this.say(LINES.square, 0.4); this.paintBreakers(); break;
       case 'tunnel': set('Cross the service tunnel', hint(`Unnoticed machines can be switched off by hand with ${K('interact')}`, 'Unnoticed machines can be switched off by hand'), v(0, 1.6, -193)); this.say(LINES.tunnel, 1); break;
@@ -300,7 +327,7 @@ export class FirstContact extends Mission {
       this.moveGate();
       if (this.gateOpen > 0.75 && this.city.gate.active) { this.city.gate.active = false; g.nav.rebuild(); }
     }
-    this.hazard(dt);
+    this.hazard(dt); this.sinkWall(dt);
 
     const z = p.pos.z;
     if (this.stage === 'avenue') {

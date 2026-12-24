@@ -35,6 +35,9 @@ export const WEAPONS: Record<WeaponName, Spec> = {
 };
 const SWAP = 0.42;
 
+/** Something that is not a machine and reacts to a shot. */
+export interface Target { at: THREE.Vector3; radius: number; hit: () => void }
+
 export class Weapon {
   readonly group = new THREE.Group();
   private bodies = {} as Record<WeaponName, THREE.Group>;
@@ -134,6 +137,22 @@ export class Weapon {
     return best;
   }
 
+  /** Things to shoot at besides machines, such as the button of the laser wall. */
+  targets: Target[] = [];
+  /** The one a ray meets first, if nothing stands in front of it. */
+  private struck(o: THREE.Vector3, d: THREE.Vector3, limit: number): Target | null {
+    let best: Target | null = null, near = limit;
+    for (const t of this.targets) {
+      const k = t.at.clone().sub(o), along = k.dot(d), miss = k.lengthSq() - along * along, r2 = t.radius * t.radius;
+      if (along <= 0 || miss > r2) continue;
+      const enter = along - Math.sqrt(r2 - miss);
+      if (enter < near) { near = enter; best = t; }
+    }
+    return best;
+  }
+  /** Is such a thing under the crosshair? */
+  get onTarget() { if (!this.targets.length || !this.enabled) return false; const o = this.player.eye, d = this.player.forward(); return !!this.struck(o, d, this.solid.raycast(o, d, this.spec.range)?.t ?? this.spec.range); }
+
   muzzleWorld() { return this.bodies[this.current].localToWorld(new THREE.Vector3(...modelData(this.current).points.muzzle)); }
 
   private fire(enemies: Enemy[], grow: number) {
@@ -143,7 +162,7 @@ export class Weapon {
     const right = new THREE.Vector3(Math.cos(p.yaw), 0, -Math.sin(p.yaw)), up = right.clone().cross(aim);
     const spread = m.spread * (1 - p.aimZoom * 0.75) + (m.rays === 1 && !m.scope ? this.bloom * 0.0003 : m.scope ? 0.03 * (1 - p.aimZoom) : 0);
     this.onSilent(!!m.silent);
-    const hits = new Map<Enemy, { strike: Strike; dealt: number }>();
+    const hits = new Map<Enemy, { strike: Strike; dealt: number }>(), struck = new Set<Target>();
     for (let i = 0; i < m.rays; i++) {
       const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * spread;
       const d = aim.clone().addScaledVector(right, Math.cos(a) * r).addScaledVector(up, Math.sin(a) * r).normalize();
@@ -153,6 +172,7 @@ export class Weapon {
       for (const e of enemies) { const k = e.alive ? e.hitTest(o, d, limit, grow) : null; if (k) found.push({ e, s: k }); }
       found.sort((x, y) => x.s.t - y.s.t);
       if (!m.pierce && found.length) { found.length = 1; limit = found[0].s.t; }
+      const thing = this.struck(o, d, limit); if (thing) struck.add(thing);
       const end = o.clone().addScaledVector(d, limit);
       this.fx.trace(from, end, m.color, rail ? 0.035 : shock ? 0.012 : 0.013, rail ? 0.4 : shock ? 0.13 : 0.09);
       for (const { e, s } of found) {
@@ -176,6 +196,7 @@ export class Weapon {
     }
     this.onSilent(false);
     for (const [e, h] of hits) this.onHit(e, h.strike, h.dealt, !e.alive);
+    for (const t of struck) t.hit();
     if (!this.scoped) this.particles.flash(from, m.color, m.auto && !shock ? 0.2 : 0.4, 0.05, 2);
     this.back = m.push; this.lift += m.push * 3; this.heat = 1;
     this.bloom = Math.min(26, this.bloom + m.kick * 340);

@@ -79,13 +79,15 @@ export function buildCity(detail: Detail, solid: Colliders): City {
   L.crate(-3.1, -14.8, 1.2, 0.4); L.crate(-8.2, -24.3, 1, 0.2); L.crate(7.6, -30.5, 0.75, 0.6);
   L.rubble(9, -23, 1.9, 0.8);
 
-  // Fence line: pylons and barriers leave one gap.
+  // Fence line from house to house (16 m each way): only the laser wall between the pylons opens.
   for (const s of [-1, 1]) {
     L.block('panels', s * 3.2, 1.7, -36, 0.9, 3.4, 0.9, { tile: 3, bevel: 0.08, color: [0.6, 0.62, 0.64] });
     for (const x of [5.4, 8.6, 11.2]) L.barrier(s * x, -36 + (rng() - 0.5) * 0.3, (rng() - 0.5) * 0.12);
     S.add(s * 9.8, 2, -36, 12.4, 4, 0.7);
-    for (const x of [6.5, 10]) { B.box('metal', s * x, 2.1, -36, 0.12, 2.2, 0.12); }
-    for (const y of [1.5, 2.1, 2.7]) B.box('metal', s * 8, y, -36, 8.6, 0.05, 0.05);
+    L.barrier(s * 14.4, -36, 0);
+    for (const x of [3.8, 6.8, 9.8, 12.8, 15.85]) B.box('metal', s * x, 1.8, -36, 0.16, 3.6, 0.16);
+    for (const y of [1.2, 3.35]) B.box('metal', s * 9.8, y, -36, 12.4, 0.1, 0.1);
+    for (let x = 4.05; x < 15.8; x += 0.25) B.box('metal', s * x, 2.25, -36, 0.045, 2.3, 0.045);
   }
   const fence = S.add(0, 1.7, -36, 5.6, 3.4, 0.4, 0, true);
 
