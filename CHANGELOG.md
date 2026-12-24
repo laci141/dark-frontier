@@ -15,6 +15,7 @@
 ### Changed
 - Phones: larger text everywhere while playing (spoken lines 16 instead of 11 pixels), and in the menus.
 - Phones: smaller armour and weapon panels; the spoken lines lie 2 pixels above them.
+- Phones: scanner, shield and camouflage stand in one row with the pause button at the top right, 30 percent transparent unless they are on.
 - Phones: slow thumbs aim finely, quick ones turn around; the view turns slower over a machine; less recoil and shaking; hits are more forgiving.
 - Phones: ordinary machines move slower, drones hang still while they fire, striders crouch longer before a leap; bosses are unchanged. Aim assist leads to the head of a guard, not to its shield. Both belong to the setting for aim assist.
 - Forgiving hits no longer make shields and armour larger.
