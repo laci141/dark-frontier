@@ -9,8 +9,13 @@
 - Subtitles can be switched off, in the pause menu and in Settings.
 - Browser test for the place of the spoken lines, `tests/e2e/lines.cjs`.
 - Browser test for these checkpoints and for the save around the control rods, `tests/e2e/saves.cjs`.
+- Phones: the FPS counter also shows the time of the program, the number of drawing commands and the resolution.
+- Browser test for aiming with the thumb, `tests/e2e/aim.cjs`.
 
 ### Changed
+- Phones: larger text everywhere while playing (spoken lines 16 instead of 11 pixels), and in the menus.
+- Phones: slow thumbs aim finely, quick ones turn around; the view turns slower over a machine; less recoil and shaking; hits are more forgiving.
+- Phones: fewer drawing commands (mission 1: 161 instead of 350), panels without background blur while playing, far small machines are not drawn, and the resolution only stays low if that helps.
 - Project memory and handoff rewritten for the state of 2026-12-24; finished and outdated notes removed.
 - Mission 1: the fence beside the laser wall is higher, has bars and reaches the houses on both sides.
 - Spoken lines are smaller and lie at the bottom edge instead of under the crosshair; long ones come in short parts. On phones armour and weapon stand side by side below them.
@@ -26,6 +31,7 @@
 - Browser test `input.cjs`: 'mouse turns' and 'fire stops, stick stays' no longer fail falsely.
 - Cloudflare builds of branches other than `main`: the `previews` block was missing in `wrangler.jsonc`.
 - Handoff: the task about the Cloudflare branch builds is marked as done.
+- Phones: aim assist turned the view by itself and jumped between machines.
 
 ## 2026-12-23
 

@@ -97,7 +97,7 @@ export const shared = {
 type Shader = THREE.WebGLProgramParametersWithUniforms;
 
 /** Set once before anything is built. Simple shading costs about a third per pixel. */
-export const look = { cheap: false, /** level with emergency and main lamps */ twin: false };
+export const look = { cheap: false, /** phones: larger pieces of map, so fewer drawing commands */ coarse: false, /** level with emergency and main lamps */ twin: false };
 export type Surface = THREE.MeshStandardMaterial | THREE.MeshLambertMaterial;
 export function surface(o: THREE.MeshStandardMaterialParameters): Surface {
   if (!look.cheap) return new THREE.MeshStandardMaterial(o);

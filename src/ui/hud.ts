@@ -58,8 +58,13 @@ export class Hud {
   /** Long lines come in short parts, so the box stays low and never reaches the crosshair. */
   say(who: string, text: string, seconds: number) {
     this.speaker = who;
-    this.parts = pages(text, innerWidth < 1000 ? 66 : 96).map((t) => ({ text: t, time: (seconds * t.length) / text.length }));
+    this.parts = pages(text, this.room(who)).map((t) => ({ text: t, time: (seconds * t.length) / text.length }));
     this.nextPart();
+  }
+  /** Letters that fit into two or three lines; phones have larger letters and buttons on both sides. */
+  private room(who: string) {
+    if (!document.body.classList.contains('touch') || document.body.classList.contains('film')) return innerWidth < 1000 ? 66 : 96;
+    return Math.round(clamp(((Math.min(innerWidth - 442, 420) - 20) / 8) * 2 - who.length - 4, 24, 66));
   }
   private nextPart() {
     const part = this.parts.shift();
@@ -128,8 +133,8 @@ export class Hud {
   }
 
   /** The browser never draws more often than the screen refreshes, so the time per frame tells more than the count. */
-  fps(n: number | null, gpu = 0) {
-    const text = n === null ? '' : `${n} FPS${gpu ? `, graphics card ${gpu.toFixed(1)} ms of ${(1000 / Math.max(n, 1)).toFixed(1)} (${Math.min(100, Math.round((gpu * n) / 10))}%)` : ''}`;
+  fps(n: number | null, gpu = 0, more = '') {
+    const text = n === null ? '' : `${n} FPS${gpu ? `, graphics card ${gpu.toFixed(1)} ms of ${(1000 / Math.max(n, 1)).toFixed(1)} (${Math.min(100, Math.round((gpu * n) / 10))}%)` : ''}${more}`;
     this.set('fps', text, () => { $('fps').hidden = n === null; $('fps').textContent = text; });
   }
 

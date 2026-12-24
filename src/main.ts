@@ -1,4 +1,4 @@
-import { guessQuality } from './core/device';
+import { guessQuality, isTouch } from './core/device';
 import { loadSettings } from './core/settings';
 import { Game } from './game/game';
 import { MISSION_COUNT, loadProgress } from './core/save';
@@ -16,7 +16,7 @@ async function boot() {
   const probe = document.createElement('canvas').getContext('webgl2')!;
   const level = settings.quality === 'auto' ? guessQuality(probe) : settings.quality;
   probe.getExtension('WEBGL_lose_context')?.loseContext();
-  look.cheap = level === 'low';
+  look.cheap = level === 'low'; look.coarse = isTouch();
   $('load-bar').style.transform = 'scaleX(0)';
   const share = (k: number) => { $('load-bar').style.transform = `scaleX(${k})`; };
   await loadPack(Math.min(MISSION_COUNT, Math.max(1, loadProgress().current?.mission ?? 1)), share, level === 'low');

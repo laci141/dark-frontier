@@ -137,13 +137,15 @@ export class Weapon {
     return best;
   }
 
+  /** Share of the recoil that moves the view; a thumb cannot pull it back as a mouse can. */
+  steady = 1;
   /** Things to shoot at besides machines, such as the button of the laser wall. */
   targets: Target[] = [];
   /** The one a ray meets first, if nothing stands in front of it. */
   private struck(o: THREE.Vector3, d: THREE.Vector3, limit: number): Target | null {
     let best: Target | null = null, near = limit;
     for (const t of this.targets) {
-      const k = t.at.clone().sub(o), along = k.dot(d), miss = k.lengthSq() - along * along, r2 = t.radius * t.radius;
+      const k = t.at.clone().sub(o), along = k.dot(d), miss = k.lengthSq() - along * along, r2 = (t.radius + (this.steady < 1 ? 0.15 : 0)) ** 2;
       if (along <= 0 || miss > r2) continue;
       const enter = along - Math.sqrt(r2 - miss);
       if (enter < near) { near = enter; best = t; }
@@ -200,7 +202,7 @@ export class Weapon {
     if (!this.scoped) this.particles.flash(from, m.color, m.auto && !shock ? 0.2 : 0.4, 0.05, 2);
     this.back = m.push; this.lift += m.push * 3; this.heat = 1;
     this.bloom = Math.min(26, this.bloom + m.kick * 340);
-    p.recoil(m.kick); p.yaw += (Math.random() - 0.5) * m.kick * 0.5; p.pitch = Math.min(1.5, p.pitch + m.kick * 0.22);
+    p.recoil(m.kick * this.steady); p.yaw += (Math.random() - 0.5) * m.kick * 0.5 * this.steady; p.pitch = Math.min(1.5, p.pitch + m.kick * 0.22 * this.steady);
     this.onFire(this.current);
   }
 

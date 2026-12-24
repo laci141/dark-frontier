@@ -47,6 +47,8 @@ A 2026-12-23-i munka (az öt küldetés, grafika, képek, Cloudflare) a `CHANGEL
 - [ ] A claude.ai oldalon indítsd el egyszer a játékot. Ott csak a feltöltött fájlok méretét ellenőriztük.
 - [ ] A megosztási előnézet képe (például Facebookon vagy Messengerben).
 
+**Telefon (2026-12-24):** Laci mérése a javítás előtt: Ultra 14-16, High 20, Medium 25-29, Low 31-38 FPS, a szöveg olvashatatlan, a célzás ugrál. A javítás után újra kell mérni: a Show FPS sor most a `code`, `draws` és `picture` értéket is mutatja.
+
 **Amit Claude megcsinálhat:**
 - [x] A munkaág Cloudflare buildje javítva (2026-12-24): a `wrangler.jsonc` fájlból hiányzott a `previews` blokk. Ne töröld ki.
 - [x] Az `input.cjs` két téves hibája javítva (2026-12-24): mostantól minden FAIL igazi hibát jelent.

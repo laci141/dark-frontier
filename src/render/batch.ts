@@ -23,7 +23,8 @@ export class Batch {
   }
 
   private bin(material: string, x: number, z: number) {
-    const key = `${material}|${Math.floor(x / 90)}|${Math.floor(z / CHUNK)}`;
+    // Phones choke on the number of commands, not on triangles: there a piece is three times as long.
+    const key = look.coarse ? `${material}|0|${Math.floor(z / (CHUNK * 3))}` : `${material}|${Math.floor(x / 90)}|${Math.floor(z / CHUNK)}`;
     let b = this.bins.get(key);
     if (!b) this.bins.set(key, b = { pos: [], nor: [], uv: [], col: [], idx: [] });
     return b;

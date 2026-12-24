@@ -10,6 +10,12 @@ export class Input {
   stick = { x: 0, y: 0 };
   usingTouch = false;
   private look = { x: 0, y: 0 };
+  /** Fingers: spread each step over a few frames, or the view jerks when frames are slow. */
+  smooth = false;
+  /** Share of the turning speed, lower while the crosshair is near a machine. */
+  friction = 1;
+  /** Where the finger turned the view in the last frame, or null. */
+  turning: { x: number; y: number } | null = null;
   private listeners = new Map<Press, Array<() => void>>();
   private down = new Set<string>();
   onLockLost: () => void = () => {};
@@ -121,7 +127,11 @@ export class Input {
     if (this.free && dt) this.addLook(this.edge.x * Math.abs(this.edge.x) * 2.6 * dt, this.edge.y * Math.abs(this.edge.y) * 1.6 * dt);
     const l = this.look;
     this.look = { x: 0, y: 0 };
-    return l;
+    if (!this.smooth || !this.usingTouch || !dt) { this.turning = null; return l; }
+    const k = 1 - Math.exp(-32 * dt), out = { x: l.x * k, y: l.y * k };
+    this.look = { x: l.x - out.x, y: l.y - out.y };
+    this.turning = Math.hypot(out.x, out.y) > 0.0006 ? out : null;
+    return { x: out.x * this.friction, y: out.y * this.friction };
   }
 
   /** Movement wish in the player's frame: x right, y forward. */
