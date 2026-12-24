@@ -53,8 +53,9 @@ export class Drone extends Enemy {
     this.rethink -= dt;
     let top = 2.2, face = this.yaw;
     if (this.mood === 'attack') {
-      top = 7;
-      if (this.rethink <= 0) { this.pickSpot(); this.rethink = 1.3 + Math.random() * 1.6; }
+      // On phones it hangs still while it aims and fires: that is the moment to hit it.
+      top = this.ease < 1 && (this.charge > 0 || this.burst > 0) ? 0.6 : 7 * this.ease * this.ease;
+      if (this.rethink <= 0) { this.pickSpot(); this.rethink = (1.3 + Math.random() * 1.6) / this.ease; }
       face = Math.atan2(-(p.pos.x - this.pos.x), -(p.pos.z - this.pos.z));
       this.tilt = Math.atan2(p.eye.y - 0.4 - this.pos.y, Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z));
       this.shoot(dt);

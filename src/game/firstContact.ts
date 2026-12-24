@@ -39,7 +39,7 @@ export class FirstContact extends Mission {
   override stage: Stage = 'pod';
   private fenceLamps: Surface; private neon = new Neon(0.84, 0.52); private knob: Surface; private dome: THREE.Mesh;
   /** The laser wall: 1 stands, 0 is down; it sinks while `sinking`. */
-  private wallUp = 1; private sinking = false; private suitParts = new THREE.Group();
+  private refused = 0; private wallUp = 1; private sinking = false; private suitParts = new THREE.Group();
   private fence: THREE.Mesh; private arc: THREE.LineSegments;
   private lamps: Surface[] = [];
   private term = new Terminal(PLACES.terminal.x, PLACES.terminal.y, PLACES.terminal.z);
@@ -125,7 +125,7 @@ export class FirstContact extends Mission {
     this.city.fence.active = this.fence.visible = on; this.wallUp = on ? 1 : 0; this.sinking = false; this.shapeWall();
     this.knob.emissive.copy(on ? RED : OPEN); this.knob.color.setHex(on ? 0x500000 : 0x003a0c); this.dome.position.z = PLACES.fenceZ + (on ? 0.58 : 0.52);
     this.fenceLamps.emissive.copy(on ? ORANGE : CYAN);
-    on ? this.neon.write('SHOOT', '#ff1f3d') : this.neon.write('OPEN', '#19ff7a');
+    if (on) this.neon.write('LOCKED', '#ff9a2e'); else this.neon.write('OPEN', '#19ff7a');
   }
 
   private shapeWall() { const k = Math.max(this.wallUp, 0.001); this.fence.scale.y = k; this.fence.position.y = 0.15 + 1.55 * k; }
@@ -133,13 +133,17 @@ export class FirstContact extends Mission {
   private openWall() {
     const g = this.g;
     if (this.sinking || !this.city.fence.active) return;
-    if (this.stage !== 'fence') { this.once('early', () => { g.audio.refuse(); g.hud.toast('Take the rifle first'); }); return; }
+    if (this.stage !== 'fence') {
+      // Said every time, or the button seems broken.
+      if (this.clock > this.refused) { this.refused = this.clock + 1.5; g.audio.refuse(); g.hud.toast(this.stage === 'scan' ? 'Button locked: use the scanner first' : 'Button locked: take the rifle first'); g.hud.nudge(); }
+      return;
+    }
     this.setFence(false); this.city.fence.active = this.fence.visible = true; this.wallUp = 1; this.sinking = true; this.shapeWall();
     g.hud.hit('kill'); g.audio.beep(); g.audio.enemy('stun', v(0, 1.5, PLACES.fenceZ)); g.particles.sparks(v(BUTTON.x, BUTTON.y, PLACES.fenceZ + 0.7), { x: 0, y: 0.3, z: 1 }, CYAN, 24, 5);
-    this.enter('avenue'); g.checkpoint(1);
+    g.hud.toast('Laser wall down'); this.enter('avenue'); g.checkpoint(1);
   }
   private sinkWall(dt: number) {
-    this.knob.emissiveIntensity = this.city.fence.active && !this.sinking ? 0.85 + Math.sin(this.g.arena.time * 5) * 0.4 : 0.7;
+    this.knob.emissiveIntensity = this.city.fence.active && !this.sinking ? this.stage !== 'fence' ? 0.12 : 0.85 + Math.sin(this.g.arena.time * 5) * 0.4 : 0.7;
     // The tubes flutter now and then, like old gas.
     const t = this.g.arena.time; this.neon.dim(Math.sin(t * 1.3) > 0.96 && Math.sin(t * 47) > 0 ? 0.55 : 1.05 + Math.sin(t * 5) * 0.12);
     if (!this.sinking) return;
@@ -150,7 +154,7 @@ export class FirstContact extends Mission {
   /** Builds the whole situation of a checkpoint from nothing, so a retry never inherits leftovers. */
   override start(index: number) {
     const cp = CHECKPOINTS[index], g = this.g;
-    this.clear();
+    this.clear(); this.refused = 0;
     g.player.place(cp.x, cp.z, cp.yaw, cp.y ?? 0);
     g.player.suit.reset(); g.player.suit.online = index > 0;
     g.weapon.reset(cp.weapons);
@@ -226,7 +230,7 @@ export class FirstContact extends Mission {
       case 'pod': set('Reach the suit pod', hint(`Move with ${['forward', 'left', 'back', 'right'].map((k) => g.key(k as 'forward')).join(' ')}, look with the mouse, ${g.key('sprint')} runs`, 'Left thumb moves, right thumb looks'), v(P.pod.x, 1.6, P.pod.z)); this.say(LINES.pod, 1); break;
       case 'scan': set('Scan your surroundings', hint(`Press ${K('scanner')}`, 'Tap the scanner button'), null); break;
       case 'rifle': set('Take the rifle', 'It lies on the crate by the fence', v(P.rifle.x, P.rifle.y + 0.4, P.rifle.z)); this.say(LINES.rifle); break;
-      case 'fence': set('Shoot the red button', 'On the right pylon. It takes the laser wall down', v(BUTTON.x, 3.7, P.fenceZ + 0.6)); this.say(LINES.fence); break;
+      case 'fence': this.neon.write('SHOOT', '#ff1f3d'); set('Shoot the red button', 'On the right pylon. It takes the laser wall down', v(BUTTON.x, 3.7, P.fenceZ + 0.6)); this.say(LINES.fence); break;
       case 'avenue': set('Get through the avenue', hint(`Fight, or press ${K('cloak')} and slip past`, 'Fight, or use the camouflage and slip past'), v(0, 1.6, -99)); this.say(LINES.avenue, 0.6); break;
       case 'square': this.breakerText(); this.goal = null; g.audio.objective(); this.say(LINES.square, 0.4); this.paintBreakers(); break;
       case 'tunnel': set('Cross the service tunnel', hint(`Unnoticed machines can be switched off by hand with ${K('interact')}`, 'Unnoticed machines can be switched off by hand'), v(0, 1.6, -193)); this.say(LINES.tunnel, 1); break;
@@ -316,6 +320,8 @@ export class FirstContact extends Mission {
 
   override markers(): Marker[] {
     const list = super.markers(), p = this.g.player;
+    // On the small screen of a phone the neon cannot be read from afar.
+    if (this.stage === 'fence' && this.g.touchMode && list[0]) list[0].text = 'Shoot the red button';
     if (p.suit.scan > 0) {
       if (this.stage === 'square') PLACES.relays.forEach((r, i) => { if (!this.puzzle.isOn(i)) list.push({ at: v(r.x, r.y + 2.1, r.z), text: ['I', 'II', 'III'][this.puzzle.phase(i) - 1], kind: 'big' }); });
     }

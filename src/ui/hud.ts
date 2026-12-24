@@ -49,9 +49,11 @@ export class Hud {
     this.set('obj', `${text}|${hint}`, () => {
       const fresh = $('obj-text').textContent !== text;
       $('obj-text').textContent = text; $('obj-hint').textContent = hint; $('objective').hidden = !text;
-      if (fresh) { const o = $('objective'); o.classList.remove('fresh'); void o.offsetWidth; o.classList.add('fresh'); }
+      if (fresh) this.nudge();
     });
   }
+  /** Draws the eye to the goal once more. */
+  nudge() { const o = $('objective'); o.classList.remove('fresh'); void o.offsetWidth; o.classList.add('fresh'); }
 
   /** Subtitles on or off; the voices go on. */
   subtitles(on: boolean) { document.body.classList.toggle('no-lines', !on); }

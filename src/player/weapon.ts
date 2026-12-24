@@ -221,11 +221,12 @@ export class Weapon {
     p.aimZoom = damp(p.aimZoom, aiming ? 1 : 0, 13, dt);
     const m = this.spec;
     let shot = false;
-    const held = input.held.has('fire') || auto;
+    const held = input.held.has('fire') || input.tap > 0 || auto;
+    input.tap = Math.max(0, input.tap - dt);
     if (!held) this.latch = false;
     // Single-shot weapons also repeat while held, just a little slower than quick clicks.
     if (this.enabled && held && !this.recharging && this.swap <= 0 && this.wait <= (this.latch && !m.auto ? -0.1 : 0)) {
-      this.latch = true;
+      this.latch = true; input.tap = 0;
       if (this.cell > 0) { this.fire(enemies, grow); shot = true; } else { this.onEmpty(); this.recharge(); }
     }
     this.bloom = damp(this.bloom, 5 + p.pace * 12 + (p.grounded ? 0 : 10) - p.aimZoom * 4, 8, dt);

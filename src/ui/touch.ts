@@ -87,7 +87,7 @@ export class Touch {
     this.track(el, (e) => {
       last.x = e.clientX; last.y = e.clientY; last.t = e.timeStamp; el.classList.add('down');
       if (b.press) this.input.press(b.press);
-      if (b.hold) { if (b.toggle && this.input.held.has(b.hold)) this.input.held.delete(b.hold); else this.input.held.add(b.hold); }
+      if (b.hold) { if (b.toggle && this.input.held.has(b.hold)) this.input.held.delete(b.hold); else if (b.hold === 'fire') this.input.fire(); else this.input.held.add(b.hold); }
     }, (e) => { if (b.look) this.turn(e, last); }, () => { el.classList.remove('down'); if (b.hold && !b.toggle) this.input.held.delete(b.hold); });
     return el;
   }

@@ -21,7 +21,7 @@ export abstract class Ground extends Enemy {
         if (!(this.mood === 'attack' && this.sees)) this.yaw = dampAngle(this.yaw, dir, turn, dt);
       }
     }
-    this.speed = damp(this.speed, want, 5, dt);
+    this.speed = damp(this.speed, this.mood === 'attack' ? want * this.ease : want, 5, dt);
     for (const e of this.a.all) if (e !== this && e.alive && e instanceof Ground) {
       const dx = this.pos.x - e.pos.x, dz = this.pos.z - e.pos.z, l = Math.hypot(dx, dz), room = 0.75 * (this.bulk + e.bulk);
       if (l < room && l > 0.01) { this.pos.x += (dx / l) * (room - l) * 3 * dt; this.pos.z += (dz / l) * (room - l) * 3 * dt; }

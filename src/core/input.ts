@@ -18,6 +18,9 @@ export class Input {
   turning: { x: number; y: number } | null = null;
   private listeners = new Map<Press, Array<() => void>>();
   private down = new Set<string>();
+  /** Seconds a press of Fire still counts: a quick tap may begin and end between two frames. */
+  tap = 0;
+  fire() { this.held.add('fire'); this.tap = 0.2; }
   onLockLost: () => void = () => {};
   /** The browser refuses to capture the mouse (some embedded pages): look with the visible cursor instead. */
   free = false;
@@ -34,7 +37,7 @@ export class Input {
       // The click that captures the mouse is not a shot, and neither is one right after it.
       if (!this.locked && !this.free) { this.lock(); return; }
       if (performance.now() < this.quietUntil) return;
-      if (e.button === 0) this.held.add('fire');
+      if (e.button === 0) this.fire();
       if (e.button === 2) this.held.add('aim');
     });
     addEventListener('mouseup', (e) => {
@@ -144,7 +147,7 @@ export class Input {
   }
 
   release() {
-    this.held.clear(); this.down.clear();
+    this.held.clear(); this.down.clear(); this.tap = 0;
     this.stick.x = this.stick.y = 0; this.look = { x: 0, y: 0 }; this.edge.x = this.edge.y = 0;
   }
 }

@@ -61,7 +61,7 @@ export class Game {
     this.weapon = new Weapon(this.solid, this.fx, this.particles, this.player);
     e.camera.add(this.weapon.group);
     e.unmirrored.push(this.weapon.group, this.particles.group);
-    this.arena = { scene: e.scene, solid: this.solid, nav: null as unknown as NavGrid, fx: this.fx, particles: this.particles, player: this.player, all: [], time: 0, veiled: false, quiet: false, sound: (n, at, v) => this.audio.enemy(n, at, v), flash: (p, c, k, d) => this.engine.flash(p, c, k, d, 1) };
+    this.arena = { scene: e.scene, solid: this.solid, nav: null as unknown as NavGrid, fx: this.fx, particles: this.particles, player: this.player, all: [], time: 0, veiled: false, ease: 1, quiet: false, sound: (n, at, v) => this.audio.enemy(n, at, v), flash: (p, c, k, d) => this.engine.flash(p, c, k, d, 1) };
     this.load(clamp(this.progress.current?.mission ?? 1, 1, MISSION_COUNT));
     e.limit = settings.limit;
     this.touchMode = isTouch();
@@ -307,15 +307,16 @@ export class Game {
     const { player: p, weapon: w, input, mission: m, engine: e, hud } = this, suit = p.suit, live = this.mode === 'play';
     if (live) {
       this.stats.time += dt;
-      const target = w.enabled ? w.target(m.enemies, this.touchMode ? 0.2 : 0.03) : null;
+      const target = w.enabled ? w.target(m.enemies, this.touchMode ? 0.25 : 0.03) : null;
       const helped = this.touchMode && this.settings.aimAssist;
+      this.arena.ease = helped ? 0.62 : 1;
       if (this.touchMode) this.input.smooth = true;
       if (helped) this.assist(dt); else this.input.friction = 1;
       const auto = this.touchMode && this.settings.autoFire && !!target && target.enemy.mood !== 'patrol' && !suit.cloak && target.strike.zone.kind !== 'shield';
       this.autoFiring = auto;
       p.update(dt, input);
       w.steady = this.touchMode ? 0.35 : 1; p.steady = this.touchMode ? 0.5 : 1;
-      w.update(dt, input, m.enemies, helped ? 0.2 : 0.03, auto);
+      w.update(dt, input, m.enemies, helped ? 0.25 : 0.03, auto);
       this.loud -= dt;
       const quiet = p.pace < 0.75 && this.loud <= 0, grass = !!this.place.cover?.some(([x, z, r]) => (p.pos.x - x) ** 2 + (p.pos.z - z) ** 2 < r * r);
       const dark = !!this.place.dark && !p.lamp && this.light.r + this.light.g + this.light.b < 0.5;
@@ -375,8 +376,8 @@ export class Game {
    */
   private assist(dt: number) {
     const p = this.player, f = p.forward(), d = new THREE.Vector3();
-    const off = (e: Enemy) => Math.acos(clamp(d.copy(e.center()).sub(p.eye).normalize().dot(f), -1, 1));
-    const fits = (e: Enemy, cone: number) => e.alive && e.pos.distanceTo(p.pos) < 45 && off(e) < cone && this.solid.clear(p.eye, e.center());
+    const off = (e: Enemy) => Math.acos(clamp(d.copy(e.aimPoint()).sub(p.eye).normalize().dot(f), -1, 1));
+    const fits = (e: Enemy, cone: number) => e.alive && e.pos.distanceTo(p.pos) < 45 && off(e) < cone && this.solid.clear(p.eye, e.aimPoint());
     if (this.locked && !(this.mission.enemies.includes(this.locked) && fits(this.locked, 0.2))) this.locked = null;
     if (!this.locked) {
       let near = 0.13;
@@ -387,11 +388,11 @@ export class Game {
     if (!e) return;
     const angle = off(e), body = Math.atan(0.3 / Math.max(1, e.pos.distanceTo(p.pos))), turn = this.input.turning;
     if (angle < body || (!turn && !this.autoFiring && !this.input.held.has('fire'))) return;
-    d.copy(e.center()).sub(p.eye).normalize();
+    d.copy(e.aimPoint()).sub(p.eye).normalize();
     const yaw = wrapAngle(Math.atan2(-d.x, -d.z) - p.yaw), pitch = Math.asin(clamp(d.y, -1, 1)) - p.pitch;
     // The thumb pulls away: it wins.
     if (turn && -turn.x * yaw - turn.y * pitch < 0) return;
-    const k = Math.min(1 - Math.exp(-4 * dt), (0.5 * dt) / angle);
+    const k = Math.min(1 - Math.exp(-4 * dt), (0.9 * dt) / angle);
     p.yaw += yaw * k; p.pitch += pitch * k;
   }
 }

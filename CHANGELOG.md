@@ -15,6 +15,8 @@
 ### Changed
 - Phones: larger text everywhere while playing (spoken lines 16 instead of 11 pixels), and in the menus.
 - Phones: slow thumbs aim finely, quick ones turn around; the view turns slower over a machine; less recoil and shaking; hits are more forgiving.
+- Phones: ordinary machines move slower, drones hang still while they fire, striders crouch longer before a leap; bosses are unchanged. Aim assist leads to the head of a guard, not to its shield. Both belong to the setting for aim assist.
+- Forgiving hits no longer make shields and armour larger.
 - Phones: fewer drawing commands (mission 1: 161 instead of 350), panels without background blur while playing, far small machines are not drawn, and the resolution only stays low if that helps.
 - Project memory and handoff rewritten for the state of 2026-12-24; finished and outdated notes removed.
 - Mission 1: the fence beside the laser wall is higher, has bars and reaches the houses on both sides.
@@ -32,6 +34,8 @@
 - Cloudflare builds of branches other than `main`: the `previews` block was missing in `wrangler.jsonc`.
 - Handoff: the task about the Cloudflare branch builds is marked as done.
 - Phones: aim assist turned the view by itself and jumped between machines.
+- A quick tap on Fire between two frames was lost.
+- Mission 1: the sign above the button says LOCKED until the rifle is taken, and a shot at the locked button says every time what is missing.
 
 ## 2026-12-23
 

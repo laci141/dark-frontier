@@ -15,6 +15,8 @@ export interface Arena {
   all: Enemy[]; time: number;
   /** The player stands still in high grass. */
   veiled: boolean;
+  /** Share of the usual speed of ordinary machines; lower on phones, where a thumb cannot follow. */
+  ease: number;
   /** A silent weapon is firing: the others hear nothing. */
   quiet: boolean;
   sound(name: Sound, at: THREE.Vector3, volume?: number): void;
@@ -67,8 +69,15 @@ export abstract class Enemy {
     a.scene.add(this.rig.root);
   }
 
+  /** Bosses keep their speed: their attacks are timed. */
+  protected get ease() { return this.maxHealth > 400 ? 1 : this.a.ease; }
   get alive() { return this.mood !== 'dead'; }
   center(out = new THREE.Vector3()) { return out.copy(this.pos).setY(this.pos.y + this.middle); }
+  /** Where aim assist leads: past a shield, to the weak point behind it. */
+  aimPoint(out = new THREE.Vector3()) {
+    const weak = this.zones.some((z) => z.kind === 'shield') && this.zones.find((z) => z.kind === 'weak'), node = weak && this.rig.nodes[weak.node];
+    return weak && node ? out.set(...weak.at).applyMatrix4(node.matrixWorld) : this.center(out);
+  }
   showGhost(on: boolean) { if (this.ghosts[0].visible !== on) for (const g of this.ghosts) g.visible = on; }
 
   /** First body part along a ray, or null. */
@@ -81,7 +90,7 @@ export abstract class Enemy {
       const node = this.rig.nodes[z.node];
       if (!node) continue;
       p.set(...z.at).applyMatrix4(node.matrixWorld).sub(o);
-      const t = p.dot(d), r = z.r * this.scale + grow, gap = p.lengthSq() - t * t;
+      const t = p.dot(d), r = z.r * this.scale + (z.kind === 'shield' || z.kind === 'armour' ? 0 : grow), gap = p.lengthSq() - t * t;
       if (t < 0 || gap > r * r) continue;
       const enter = Math.max(0, t - Math.sqrt(r * r - gap));
       // Weak points win ties, so a clean shot at the core is not eaten by the frame around it.
