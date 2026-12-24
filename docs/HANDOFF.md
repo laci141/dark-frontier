@@ -51,6 +51,7 @@ Olvasd el a CLAUDE.md és a docs/HANDOFF.md fájlt, aztán folytassuk a Dark Fro
 - [x] A claude.ai oldalon is fent van a felirat javítása (2026-12-24).
 - [x] A 11 képpontos felirat mindkét címen fent van (2026-12-24).
 - [x] A panel gépen 35, telefonon 25%-kal kisebb (`--suit` a `style.css`-ben). A Scanner, Shield és Camouflage közt gépen kb. 6 mm, telefonon 15 képpont a hely (`touch.ts`).
+- [ ] A panel nagyobb, vastagabb feliratai (2026-12-24) a claude.ai oldalon még nincsenek fent.
 - [ ] Az `input.cjs` két téves hibát jelez („mouse turns”, „fire stops, stick stays”). A tesztet kellene javítani, nem a játékot.
 - [ ] Saját domain a workers.dev cím helyett. Nem kötelező.
 
