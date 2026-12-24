@@ -45,7 +45,7 @@ Olvasd el a CLAUDE.md és a docs/HANDOFF.md fájlt, aztán folytassuk a Dark Fro
 
 **Amit Claude megcsinálhat:**
 - [ ] A 4. küldetésben a vezérlőrudak keresése a legnehezebb: a bot 39 halálából 31 itt történt. Döntés kell, hogy könnyítsünk-e.
-- [ ] A Credits menü, a `README.md` és az `ASSETS-LICENSE.md` azt írja, hogy minden kép Geminivel készült. Ha az utolsó hatot (címkép, roncs, láda, korlát, üvegtorony, hazatérők) OpenAI-jal csináltad, ezt javítani kell.
+- [x] A Credits menü, a `README.md` és az `ASSETS-LICENSE.md` már mindhárom képkészítőt írja: Google Gemini, OpenAI és Muse (2026-12-24).
 - [ ] Ha valaki legyőzi Horizont, de a döntés előtt kilép, a Continue újra a harccal indul. Kellene oda egy mentési pont.
 - [ ] Az `input.cjs` két téves hibát jelez („mouse turns”, „fire stops, stick stays”). A tesztet kellene javítani, nem a játékot.
 - [ ] Saját domain a workers.dev cím helyett. Nem kötelező.

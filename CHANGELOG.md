@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-24
+
+### Fixed
+- Credits, README and the picture license name all three picture tools: Google Gemini, OpenAI and Muse.
+
 ## 2026-12-23
 
 ### Added

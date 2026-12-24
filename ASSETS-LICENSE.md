@@ -9,4 +9,4 @@ The MIT license in `LICENSE` covers the source code only. It does not cover:
 
 You may load them by playing the game and keep them in a fork of this repository. Any other use, such as in another game, a video for sale or a picture collection, needs permission first.
 
-The pictures were generated with Google Gemini and turned into models and textures by the scripts in `tools`.
+The pictures were generated with Google Gemini, OpenAI and Muse and turned into models and textures by the scripts in `tools`.

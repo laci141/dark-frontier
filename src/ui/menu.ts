@@ -192,7 +192,7 @@ export class Menu {
 
   private credits() {
     this.open(520, this.home, el('h2', { textContent: 'Credits' }),
-      el('p', {}, el('strong', { textContent: 'Pictures ' }), 'Robots, weapons, buildings, plants and sky were generated with Google Gemini and turned into 3D models for this game.'),
+      el('p', {}, el('strong', { textContent: 'Pictures ' }), 'Robots, weapons, buildings, plants and sky were generated with Google Gemini, OpenAI and Muse and turned into 3D models for this game.'),
       el('p', {}, el('strong', { textContent: 'Sound ' }), 'Every effect and the music are synthesized while you play.'),
       el('p', {}, el('strong', { textContent: 'Built with ' }), 'three.js (MIT), TypeScript and Vite.'), el('p', {}, el('strong', { textContent: 'Type ' }), 'Saira by Omnibus-Type (SIL Open Font License).'), button('Back', this.home));
   }

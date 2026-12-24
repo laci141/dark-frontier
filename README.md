@@ -97,7 +97,7 @@ Cloudflare Workers is connected to this GitHub repository (Git integration): eve
 ## License
 
 - **Code:** MIT, see [LICENSE](LICENSE). Use it, change it, share it.
-- **Pictures and 3D models:** all rights reserved, see [ASSETS-LICENSE.md](ASSETS-LICENSE.md). They were generated with Google Gemini for this game.
+- **Pictures and 3D models:** all rights reserved, see [ASSETS-LICENSE.md](ASSETS-LICENSE.md). They were generated with Google Gemini, OpenAI and Muse for this game.
 - **Libraries:** keep their own licenses. Three.js is MIT.
 
 ## Known limits
