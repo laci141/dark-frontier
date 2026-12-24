@@ -62,7 +62,7 @@ export class Player {
     this.sprinting = input.held.has('sprint') && wish.y > 0.3 && this.aimZoom < 0.4;
     const top = (this.sprinting ? SPRINT : WALK) * (1 - this.aimZoom * 0.42);
     const tx = (wish.x * c - wish.y * s) * top, tz = (-wish.x * s - wish.y * c) * top;
-    const grip = this.grounded ? (wish.x || wish.y ? 11 : 13) : this.flight ? 0 : 2.6;
+    const grip = this.grounded ? (wish.x || wish.y ? (this.steady < 1 ? 8 : 11) : 13) : this.flight ? 0 : 2.6;
     this.vel.x = damp(this.vel.x, tx, grip, dt);
     this.vel.z = damp(this.vel.z, tz, grip, dt);
 

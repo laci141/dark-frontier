@@ -131,7 +131,7 @@ export class Input {
     const l = this.look;
     this.look = { x: 0, y: 0 };
     if (!this.smooth || !this.usingTouch || !dt) { this.turning = null; return l; }
-    const k = 1 - Math.exp(-32 * dt), out = { x: l.x * k, y: l.y * k };
+    const k = 1 - Math.exp(-24 * dt), out = { x: l.x * k, y: l.y * k };
     this.look = { x: l.x - out.x, y: l.y - out.y };
     this.turning = Math.hypot(out.x, out.y) > 0.0006 ? out : null;
     return { x: out.x * this.friction, y: out.y * this.friction };

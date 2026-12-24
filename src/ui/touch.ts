@@ -22,8 +22,18 @@ const BUTTONS: Button[] = [
   { id: 'pause', label: 'Pause', icon: 'M8 5v14M16 5v14', right: 10, top: 8, size: 46, press: 'pause' },
 ];
 
+/** Direction of the stick, length 1. Near forward, back and sideways it locks on: nobody holds a thumb quite straight. */
+export function steer(x: number, y: number) {
+  if (!x && !y) return { x: 0, y: 0 };
+  const quarter = Math.PI / 2, a = Math.atan2(x, y), axis = Math.round(a / quarter) * quarter, off = a - axis, free = 0.21;
+  const b = axis + Math.sign(off) * Math.max(0, Math.abs(off) - free) * (quarter / 2 / (quarter / 2 - free));
+  return { x: Math.sin(b), y: Math.cos(b) };
+}
+
 /** Joystick, camera area and buttons. Every finger is tracked on its own, so none can block another. */
 export class Touch {
+  /** Speed of the looking thumb in pixels per ms. */
+  private pace = 0;
   private buttons = new Map<string, HTMLButtonElement>();
   private cancels: Array<() => void> = [];
   constructor(private input: Input, private settings: Settings) {
@@ -49,26 +59,33 @@ export class Touch {
 
   private joystick(area: HTMLElement, stick: HTMLElement, knob: HTMLElement) {
     let ox = 0, oy = 0;
-    const R = 50;
+    const R = 56;
     const at = (e: PointerEvent) => {
-      const dx = e.clientX - ox, dy = e.clientY - oy, l = Math.hypot(dx, dy), k = l > R ? R / l : 1, dead = clamp((l - 6) / (R - 6), 0, 1);
+      let dx = e.clientX - ox, dy = e.clientY - oy; const l = Math.hypot(dx, dy), k = l > R ? R / l : 1;
       knob.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
-      this.input.stick.x = l ? (dx / l) * dead : 0; this.input.stick.y = l ? (-dy / l) * dead : 0;
+      // The middle follows a thumb that slides on, so the way back is never longer than the stick.
+      if (l > R) { dx *= k; dy *= k; ox = e.clientX - dx; oy = e.clientY - dy; }
+      const push = clamp((l - 8) / (R - 14), 0, 1), v = steer(dx, -dy);
+      this.input.stick.x = v.x * push; this.input.stick.y = v.y * push;
     };
     this.track(area, (e) => {
       // The stick comes to the thumb, wherever it lands.
       const r = stick.getBoundingClientRect(), half = r.width / 2;
-      ox = clamp(e.clientX, half + 4, innerWidth * 0.36); oy = clamp(e.clientY, half + 4, innerHeight - half - 4);
-      stick.style.left = `${ox - half}px`; stick.style.top = `${oy - half}px`; stick.style.bottom = 'auto'; at(e);
+      // Only its picture stays on the screen; the middle is always under the thumb, or a thumb at the rim would walk off by itself.
+      ox = e.clientX; oy = e.clientY;
+      stick.style.left = `${clamp(ox, half + 4, innerWidth * 0.36) - half}px`; stick.style.top = `${clamp(oy, half + 4, innerHeight - half - 4) - half}px`; stick.style.bottom = 'auto'; at(e);
     }, at, () => { this.input.stick.x = this.input.stick.y = 0; knob.style.transform = ''; stick.removeAttribute('style'); });
   }
 
   /** A slow thumb aims finely, a quick one turns around. */
   private turn(e: PointerEvent, last: { x: number; y: number; t: number }) {
-    const speed = Math.hypot(e.clientX - last.x, e.clientY - last.y) / Math.max(4, e.timeStamp - last.t), gain = 0.5 + 0.65 * clamp((speed - 0.08) / 0.8, 0, 1);
+    const dt = Math.max(1, e.timeStamp - last.t), speed = Math.hypot(e.clientX - last.x, e.clientY - last.y) / Math.max(4, dt);
+    // Screens send steps unevenly; the speed is averaged over about 20 ms, or the view would stutter.
+    this.pace += (speed - this.pace) * (1 - Math.exp(-dt / 20));
+    const gain = 0.5 + 0.7 * clamp((this.pace - 0.08) / 0.8, 0, 1);
     last.t = e.timeStamp;
-    const k = (gain * 0.0042 * this.settings.touch * 420) / Math.max(320, Math.min(innerHeight, innerWidth));
-    this.input.addLook((e.clientX - last.x) * k, (e.clientY - last.y) * k);
+    const k = (gain * 0.0029 * this.settings.touch * 420) / Math.max(320, Math.min(innerHeight, innerWidth));
+    this.input.addLook((e.clientX - last.x) * k, (e.clientY - last.y) * k * 0.8);
     last.x = e.clientX; last.y = e.clientY;
   }
 

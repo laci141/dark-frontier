@@ -17,6 +17,7 @@
 - Phones: smaller armour and weapon panels; the spoken lines lie 2 pixels above them.
 - Phones: scanner, shield and camouflage stand in one row with the pause button at the top right, 50 percent transparent unless they are on.
 - Phones: the weapon only fires when the button is pressed. Automatic fire is off by default and can be switched on in Settings.
+- Phones: calmer turning (a third less per swipe, less up and down) and softer starts and stops when walking.
 - Phones: slow thumbs aim finely, quick ones turn around; the view turns slower over a machine; less recoil and shaking; hits are more forgiving.
 - Phones: ordinary machines move slower, drones hang still while they fire, striders crouch longer before a leap; bosses are unchanged. Aim assist leads to the head of a guard, not to its shield. Both belong to the setting for aim assist.
 - Forgiving hits no longer make shields and armour larger.
@@ -39,6 +40,7 @@
 - Phones: aim assist turned the view by itself and jumped between machines.
 - With a frame limit one slow frame made the game run up to twice as fast and show half the frames, on computers too.
 - Mission 1: taking the rifle before the scan left the laser wall closed for good. The button now works as soon as the suit is on and the rifle taken, in any order.
+- Phones: a thumb resting near the rim of the screen walked off by itself; changing from forward to back took a very long way; turning stuttered. Browser test `tests/e2e/move.cjs`.
 - Spoken lines are read with English pronunciation; Android could use the language of the phone.
 - A quick tap on Fire between two frames was lost.
 - Mission 1: the sign above the button says LOCKED until suit and rifle are taken, and a shot at the locked button says every time what is missing.
