@@ -4,11 +4,13 @@
 
 ### Added
 - A checkpoint after every boss: whoever leaves before the end of a mission no longer has to repeat the fight.
+- Mission 1: a big red button beside the laser wall; a shot turns it green and the wall sinks into the ground. Browser test `tests/e2e/gate.cjs`.
 - Subtitles can be switched off, in the pause menu and in Settings.
 - Browser test for the place of the spoken lines, `tests/e2e/lines.cjs`.
 - Browser test for these checkpoints and for the save around the control rods, `tests/e2e/saves.cjs`.
 
 ### Changed
+- Mission 1: the fence beside the laser wall is higher, has bars and reaches the houses on both sides.
 - Spoken lines are smaller and lie at the bottom edge instead of under the crosshair; long ones come in short parts. On phones armour and weapon stand side by side below them.
 - Spoken lines use 11 pixel letters while playing, on phones and computers.
 - The panel with armour, energy and abilities is 35 percent smaller on computers and 25 percent on phones; scanner, shield and camouflage stand further apart.
