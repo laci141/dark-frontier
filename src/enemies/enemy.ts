@@ -4,7 +4,7 @@ import type { Fx } from '../game/fx';
 import type { Player } from '../player/player';
 import type { ModelName } from '../render/assets';
 import { moving, type Surface } from '../render/look';
-import { ANGRY, CALM, PAINT_OF, WARY, paintedMaterial, type Painted } from '../render/paint';
+import { ANGRY, CALM, WARY, stripedMaterial, type Striped } from '../render/stripes';
 import { buildRig, sheetMaterial, type Rig } from '../render/models';
 import type { Particles } from '../render/particles';
 import type { Colliders } from '../world/collision';
@@ -32,8 +32,8 @@ const xray = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.3, 0.42, 0.1
 export abstract class Enemy {
   readonly rig: Rig;
   readonly material: Surface;
-  /** Paint and stripes; bosses have none. */
-  readonly skin: Painted | null;
+  /** Stripes; bosses and their parts have none. */
+  readonly skin: Striped | null;
   readonly pos = new THREE.Vector3();
   yaw = 0;
   mood: Mood = 'patrol';
@@ -60,7 +60,7 @@ export abstract class Enemy {
 
   constructor(protected a: Arena, model: ModelName, readonly maxHealth: number, readonly scale: number, protected sight: number) {
     this.health = maxHealth;
-    this.skin = PAINT_OF[model] && maxHealth <= 400 ? paintedMaterial(model) : null;
+    this.skin = sight > 0 && maxHealth <= 400 ? stripedMaterial(model) : null;
     this.material = this.skin?.material ?? moving(sheetMaterial(model));
     this.rig = buildRig(model, this.material);
     this.rig.root.scale.setScalar(scale);

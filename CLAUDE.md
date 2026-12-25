@@ -42,7 +42,7 @@ Browser first-person sci-fi shooter: three.js 0.180, TypeScript (strict), Vite. 
 - `arena.ease` slows ordinary machines on phones (0.62) while aim assist is on; bosses keep their speed. Presses of Fire go through `input.fire()`, or quick taps get lost at low frame rates.
 - The frame limit lives in `core/pace.ts`: the time of a frame is always the real time since the last one shown.
 - Steps of a mission must not depend on the order in which things are picked up: check what the player has, not only `stage`.
-- Paint and stripes of the machines are in `render/paint.ts`, worked out in the shader without pictures. Two thin parallel stripes on the trunk only, no outlines; green = knows nothing, blue = noticed something, red = attacks (Laci's choice). A new ordinary machine needs a line in `PAINT_OF`; bosses stay unpainted. The idea of car paint came from a Khronos sample, but none of its files are used, so no credit is due.
+- Stripes of the machines are in `render/stripes.ts`, worked out in the shader without pictures: two thin parallel ones on the trunk only, no outlines; green = knows nothing, blue = noticed something, red = attacks. The machines keep their original grey: Laci saw coloured paint and did not want it. Bosses have no stripes.
 
 ## Tests
 

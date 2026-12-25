@@ -3,7 +3,7 @@
 ## 2026-12-25
 
 ### Added
-- Paint for the ordinary machines: graphite flies or repairs, pearl guards, red runs at you. Two thin parallel stripes on the trunk glow light green while a machine knows nothing, light blue once it notices something and light red when it attacks. Clear coat on computers.
+- Two thin parallel stripes on the trunk of the ordinary machines glow light green while a machine knows nothing, light blue once it notices something and light red when it attacks. Their paint is the old one.
 
 ## 2026-12-24
 
