@@ -42,12 +42,12 @@ Browser first-person sci-fi shooter: three.js 0.180, TypeScript (strict), Vite. 
 - `arena.ease` slows ordinary machines on phones (0.62) while aim assist is on; bosses keep their speed. Presses of Fire go through `input.fire()`, or quick taps get lost at low frame rates.
 - The frame limit lives in `core/pace.ts`: the time of a frame is always the real time since the last one shown.
 - Steps of a mission must not depend on the order in which things are picked up: check what the player has, not only `stage`.
-- Paint and stripes of the machines are in `render/paint.ts`, worked out in the shader without pictures. Two parallel stripes on the trunk only, no outlines (Laci's choice). A new ordinary machine needs a line in `PAINT_OF`; bosses stay unpainted. The idea of car paint came from a Khronos sample, but none of its files are used, so no credit is due.
+- Paint and stripes of the machines are in `render/paint.ts`, worked out in the shader without pictures. Two thin parallel stripes on the trunk only, no outlines; green = knows nothing, blue = noticed something, red = attacks (Laci's choice). A new ordinary machine needs a line in `PAINT_OF`; bosses stay unpainted. The idea of car paint came from a Khronos sample, but none of its files are used, so no credit is due.
 
 ## Tests
 
 - `npm test` = unit tests. `tests/playthrough.js` = the automatic player; `tests/e2e/*.cjs` use it. Usage is in the first line of each file.
-- Before a release: bot through all changed missions, `pack.cjs` for them on high and low, `switch.cjs`, `saves.cjs`, `gate.cjs`, `lines.cjs pc` and `phone`, `input.cjs pc` and `phone`, `aim.cjs`, `move.cjs`, and look at pictures from `shots.cjs`.
+- Before a release: bot through all changed missions, `pack.cjs` for them on high and low, `switch.cjs`, `saves.cjs`, `gate.cjs`, `lines.cjs pc` and `phone`, `input.cjs pc` and `phone`, `aim.cjs`, `move.cjs`, `stripes.cjs`, and look at pictures from `shots.cjs`.
 - `input.cjs` has no known false failures any more: every FAIL counts.
 - Only one `vite preview` runs per project; stop your own before starting another. Too many browser tests at once give false failures: three at a time are fine.
 - Bot results scatter widely (mission 4: 0 to 11 deaths). Compare at least four runs with the old build before calling it a regression.

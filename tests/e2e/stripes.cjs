@@ -1,0 +1,10 @@
+// The stripes of a machine: green while it knows nothing, blue once it notices something, red when it attacks. node tests/e2e/stripes.cjs
+// Needs `npm run build` and `npx vite preview --port 5201` first. URL=<address> tests another one.
+const URL=process.env.URL||'http://localhost:5201/#debug';const {chromium}=require('playwright');(async()=>{
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),p=await b.newPage({viewport:{width:320,height:200}});let bad=0;p.on('pageerror',e=>{bad++;console.log('ERR',e.stack.slice(0,300))});
+await p.addInitScript(()=>localStorage.setItem('dark-frontier.settings',JSON.stringify({quality:'low'})));await p.goto(URL);await p.waitForFunction(()=>document.body.dataset.screen==='title',null,{timeout:50000});
+// Nothing is forced: the player just stands in front of a guard until it attacks.
+const seen=await p.evaluate(()=>{game.instant=true;game.input.free=true;game.jumpTo(1,1);game.engine.renderer.setAnimationLoop(null);game.engine.renderer.render=s=>s.updateMatrixWorld();game.player.suit.damage=()=>0;const m=game.mission,g=m.enemies.find(e=>e.name==='Guard');for(const e of m.enemies)if(e!==g){e.think=()=>{};e.pos.set(0,-90,0)}
+ g.route=[];g.pos.set(0,0,-58);g.yaw=Math.PI;const name=()=>{const c=g.skin.line.value;return c.g>c.r&&c.g>c.b?'green':c.b>c.r&&c.b>c.g?'blue':'red'},list=[];
+ game.player.place(0,-42,Math.PI);g.pos.z=-85;for(let i=0;i<20;i++)game.frame(1/60);list.push(name()+':'+g.mood);game.player.place(0,-42,0);g.pos.set(0,0,-58);g.yaw=Math.PI;for(let i=0;i<900&&g.mood!=='attack';i++){game.player.place(0,-42,0);game.frame(1/60);const n=name();if(!list.at(-1).startsWith(n))list.push(n+':'+g.mood)}for(let i=0;i<40;i++)game.frame(1/60);if(!list.at(-1).startsWith(name()))list.push(name()+':'+g.mood);return list});
+const ok=seen.map(s=>s.split(':')[0]).join()==='green,blue,red';if(!ok)bad++;console.log(ok?'ok  ':'FAIL','green, blue, red',seen.join(' > '));console.log(bad?`${bad} problems`:'all good');await b.close();process.exit(bad?1:0)})().catch(e=>{console.log('CRASH',e.message.slice(0,300));process.exit(1)});

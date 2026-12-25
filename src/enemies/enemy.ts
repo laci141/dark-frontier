@@ -4,7 +4,7 @@ import type { Fx } from '../game/fx';
 import type { Player } from '../player/player';
 import type { ModelName } from '../render/assets';
 import { moving, type Surface } from '../render/look';
-import { ANGRY, CALM, PAINT_OF, paintedMaterial, type Painted } from '../render/paint';
+import { ANGRY, CALM, PAINT_OF, WARY, paintedMaterial, type Painted } from '../render/paint';
 import { buildRig, sheetMaterial, type Rig } from '../render/models';
 import type { Particles } from '../render/particles';
 import type { Colliders } from '../world/collision';
@@ -202,8 +202,8 @@ export abstract class Enemy {
     const flicker = this.mood === 'stunned' ? (Math.sin(this.a.time * 40) > 0 ? 0.3 : 1) : 1;
     this.material.emissiveIntensity = damp(this.material.emissiveIntensity, this.glow * flicker, 14, dt);
     this.material.color.copy(this.tint).multiplyScalar(1 + this.blink * 1.6);
-    // The stripes tell whether it has noticed somebody.
-    this.skin?.line.value.lerp(this.mood === 'attack' || this.mood === 'stunned' ? ANGRY : CALM, 1 - Math.exp(-8 * dt));
+    // The stripes tell what it knows.
+    this.skin?.line.value.lerp(this.mood === 'attack' || this.mood === 'stunned' ? ANGRY : this.mood === 'search' || this.aware > 0.08 ? WARY : CALM, 1 - Math.exp(-8 * dt));
     this.rig.root.position.copy(this.pos);
     this.rig.root.rotation.y = this.yaw;
   }
