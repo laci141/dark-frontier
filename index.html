@@ -51,7 +51,16 @@
 <div id="capture" class="glass" hidden><h2>Click to capture the mouse</h2><p>The game waits until you do. This click does not fire.</p></div>
 <div id="rotate" class="glass" hidden><h2>Turn your phone sideways</h2><p>The game needs the wide view.</p></div>
 
-<section id="loading" class="screen"><img class="art" src="/assets/keyart.webp" alt=""><div class="glass"><h1>Dark Frontier</h1><p id="load-text" role="status">Loading</p><div class="bar"><i id="load-bar"></i></div></div></section>
+<section id="loading" class="screen"><img class="art" src="/assets/keyart.webp" alt=""><div class="glass"><h1>Dark Frontier</h1><p id="load-text" role="status">Loading</p><div class="bar"><i id="load-bar"></i></div><button type="button" id="retry" class="main" hidden>Try again</button></div></section>
+<script>
+  // Works without the game itself: a broken line may stop exactly that file.
+  (function () {
+    var retry = document.getElementById('retry'), text = document.getElementById('load-text');
+    retry.addEventListener('click', function () { location.reload(); });
+    addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') { text.textContent = 'The game could not load. Check your connection.'; retry.hidden = false; } }, true);
+    setTimeout(function () { if (!document.body.dataset.started) { text.textContent = 'This takes longer than usual. The connection may be slow.'; retry.hidden = false; } }, 25000);
+  })();
+</script>
 <section id="title" class="screen" hidden>
   <header><p>Project</p><h1>Dark Frontier</h1></header>
   <nav class="glass" id="title-menu"></nav>

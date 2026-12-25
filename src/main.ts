@@ -11,6 +11,8 @@ import { Menu } from './ui/menu';
 const text = (t: string) => { $('load-text').textContent = t; };
 
 async function boot() {
+  // The page itself offers another try if this line is not reached in time.
+  document.body.dataset.started = '1'; $('retry').hidden = true;
   const canvas = $<HTMLCanvasElement>('view');
   if (!document.createElement('canvas').getContext('webgl2')) { text('This browser has no WebGL 2. Try a current Chrome, Edge, Firefox or Safari.'); $('load-bar').parentElement!.hidden = true; return; }
   const settings = loadSettings();
@@ -32,7 +34,7 @@ async function boot() {
   const turn = () => { $('rotate').hidden = !(game.touchMode && upright.matches); if (game.touchMode && upright.matches) game.pause(); };
   upright.addEventListener('change', turn); turn();
 
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); game.pause(); $('loading').hidden = false; text('The graphics card was reset. Reload the page to go on from your checkpoint.'); });
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); game.pause(); $('loading').hidden = false; text('The graphics card was reset. You go on from your checkpoint.'); $('retry').hidden = false; });
   const pace = new Pace(performance.now());
   game.engine.renderer.setAnimationLoop((now: number) => { 
     // In the game the machine may give what it has, unless the player sets a limit. Menus stop at 60.
@@ -46,4 +48,4 @@ async function boot() {
   game.toTitle();
 }
 
-boot().catch((e: unknown) => { console.error(e); text('The game could not load. Check your connection and reload the page.'); });
+boot().catch((e: unknown) => { console.error(e); text('The game could not load. Check your connection.'); $('retry').hidden = false; });

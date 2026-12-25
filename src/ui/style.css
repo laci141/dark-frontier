@@ -118,4 +118,6 @@ body.touch #boss { width: 30vw; padding: 5px 12px 8px; font-size: 18px; } body.t
   .glass { border-radius: 15px; } #panel-body { padding: 18px 16px; gap: 12px; } #title { padding: 4vh 6vw; gap: 12px; } button { font-size: 18px; min-height: 44px; } #loading .glass { padding: 22px; }
 }
 @media (max-height: 460px) and (orientation: landscape) { #title { grid-template: 1fr / 1fr 1fr; place-items: center start; } #title-menu { justify-self: end; align-self: center; gap: 6px; padding: 10px; } #title header { align-self: center; } h1 { font-size: 46px; } }
+/* The smallest phones: no room for the name of the weapon beside the buttons. */
+@media (max-width: 620px) { body.touch #weapon p { display: none; } }
 @media (prefers-reduced-motion: reduce) { #objective.fresh, #hit.show { animation-duration: .01s; } #bars i { transition: none; } }
