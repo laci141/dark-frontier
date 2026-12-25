@@ -161,6 +161,7 @@ export class Game {
   // ---- flow ----------------------------------------------------------------------------------------
 
   private go(mode: Mode) {
+    if (mode === 'play' && this.mode !== 'dead' && this.mode !== 'play' && !this.instant) this.input.asleep = this.input.free;
     this.mode = mode;
     this.input.enabled = mode === 'play';
     if (mode !== 'play') this.input.release();

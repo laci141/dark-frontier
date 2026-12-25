@@ -39,6 +39,9 @@ export class FirstContact extends Mission {
   override stage: Stage = 'pod';
   private fenceLamps: Surface; private neon = new Neon(0.84, 0.52); private knob: Surface; private dome: THREE.Mesh;
   /** The laser wall: 1 stands, 0 is down; it sinks while `sinking`. */
+  private owned: WeaponName[] = [];
+  /** Saves what was picked up before the laser wall. */
+  private keep() { const g = this.g, list = [...(g.player.suit.online ? [1] : []), ...(g.weapon.owned.has('rifle') ? [2] : [])]; if (g.stats.checkpoint === 0) g.checkpoint(0, list); }
   private refused = 0; private wallUp = 1; private sinking = false; private suitParts = new THREE.Group();
   private fence: THREE.Mesh; private arc: THREE.LineSegments;
   private lamps: Surface[] = [];
@@ -157,19 +160,22 @@ export class FirstContact extends Mission {
   override start(index: number) {
     const cp = CHECKPOINTS[index], g = this.g;
     this.clear(); this.refused = 0;
-    g.player.place(cp.x, cp.z, cp.yaw, cp.y ?? 0);
-    g.player.suit.reset(); g.player.suit.online = index > 0;
-    g.weapon.reset(cp.weapons);
+    // The first stretch has no checkpoint of its own for suit (1) and rifle (2): the save remembers them.
+    const extra = index === 0 ? g.progress.current?.extra ?? [] : [], suit = extra.includes(1), rifle = extra.includes(2);
+    this.owned = index ? cp.weapons : [...(suit ? ['pistol' as const] : []), ...(rifle ? ['rifle' as const] : [])];
+    if (suit) g.player.place(-2.6, -18.5, 0); else g.player.place(cp.x, cp.z, cp.yaw, cp.y ?? 0);
+    g.player.suit.reset(); g.player.suit.online = index > 0 || suit;
+    g.weapon.reset(this.owned);
     this.puzzle = new RelayPuzzle([1, 0, 2]);
     if (index > 2) this.puzzle.done = [1, 0, 2];
-    this.setFence(index < 1); this.suitParts.visible = index < 1;
+    this.setFence(index < 1); this.suitParts.visible = index < 1 && !suit;
     this.gateTarget = this.gateOpen = index > 2 ? 1 : 0; this.city.gate.active = index <= 2;
     this.city.seal.active = false; this.moveGate();
     this.buildUses(index);
     this.populate(index);
     g.nav.rebuild();
     if (index > 5) this.seal();
-    if (cp.stage === 'warden') this.callWarden(); else this.enter(cp.stage);
+    if (cp.stage === 'warden') this.callWarden(); else this.enter(suit ? (rifle ? 'fence' : 'scan') : cp.stage);
   }
 
   override clear() {
@@ -204,11 +210,11 @@ export class FirstContact extends Mission {
   }
 
   protected override taken(name: WeaponName) {
-    if (name === 'rifle') { if (!this.g.touchMode) this.g.hud.toast(`Right mouse button aims, ${this.g.key('recharge')} recharges`); if (this.stage === 'rifle' || this.stage === 'scan') this.enter('fence'); } else if (name !== 'pistol') this.say(LINES[name as 'cannon' | 'rail'], 0.4);
+    if (name === 'rifle') { if (!this.g.touchMode) this.g.hud.toast(`Right mouse button aims, ${this.g.key('recharge')} recharges`); if (this.stage === 'rifle' || this.stage === 'scan') this.enter('fence'); this.keep(); } else if (name !== 'pistol') this.say(LINES[name as 'cannon' | 'rail'], 0.4);
   }
 
   private buildUses(i: number) {
-    const g = this.g, P = PLACES, owned = CHECKPOINTS[i].weapons, U = (u: Use) => this.uses.push(u);
+    const g = this.g, P = PLACES, owned = this.owned, U = (u: Use) => this.uses.push(u);
     if (i === 0) {
       U({ at: v(P.pod.x, 1.4, P.pod.z), reach: 3, label: 'Put on the suit', scan: 'Suit pod', ready: () => this.stage === 'pod', use: () => this.wear() });
       U({ at: v(BUTTON.x, BUTTON.y, P.fenceZ + 0.6), reach: 2.6, label: 'Press the button', scan: 'Laser wall, shoot the button', ready: () => this.armed && this.city.fence.active, use: () => this.openWall() });
@@ -250,7 +256,7 @@ export class FirstContact extends Mission {
     g.player.suit.online = true; g.weapon.give('pistol');
     g.hud.toast('Exploration suit online'); this.say(LINES.suit, 0.6);
     // Whoever took the rifle before the suit goes straight to the button.
-    this.enter(this.armed ? 'fence' : 'scan');
+    this.enter(this.armed ? 'fence' : 'scan'); this.keep();
   }
 
   override onScan() {

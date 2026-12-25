@@ -4,6 +4,15 @@
 
 ### Added
 - Two thin parallel stripes on the trunk of the ordinary machines glow light green while a machine knows nothing, light blue once it notices something and light red when it attacks. Their paint is the old one.
+- Browser tests for the mark of the goal, `tests/e2e/marker.cjs`, and for browsers that refuse to capture the mouse, `tests/e2e/mouse.cjs`.
+
+### Changed
+- The mark of a goal outside the view is an arrow that points towards it.
+
+### Fixed
+- Mission 1: suit and rifle survive a restart and Continue; before, both were lost until the laser wall was open.
+- The mark of the goal lay on the armour panel, and on phones on the buttons.
+- Browsers that refuse to capture the mouse: after a pause, the journal or a restart the game asks for a click first, and that click does not fire.
 
 ## 2026-12-24
 

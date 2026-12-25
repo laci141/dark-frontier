@@ -1,0 +1,11 @@
+// A browser that refuses to capture the mouse: the click that starts or goes on never fires, the next one does. node tests/e2e/mouse.cjs
+// Needs `npm run build` and `npx vite preview --port 5201` first. URL=<address> tests another one.
+const URL=process.env.URL||'http://localhost:5201/#debug';const {chromium}=require('playwright');(async()=>{
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),p=await b.newPage({viewport:{width:480,height:270}});let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',n,x)};p.on('pageerror',e=>{bad++;console.log('ERR',e.message)});
+await p.addInitScript(()=>{localStorage.setItem('dark-frontier.settings',JSON.stringify({quality:'low'}));Element.prototype.requestPointerLock=()=>Promise.reject(new Error('no'))});
+await p.goto(URL);await p.waitForFunction(()=>document.body.dataset.screen==='title',null,{timeout:50000});
+const st=()=>p.evaluate(()=>({cell:game.weapon.cell,overlay:!document.getElementById('capture').hidden})),click=async()=>{await p.mouse.move(240,135);await p.mouse.down();await p.waitForTimeout(150);await p.mouse.up();await p.waitForTimeout(500)};
+await p.click('text=New game');await p.waitForTimeout(500);await p.keyboard.press('Space');await p.waitForTimeout(900);await click();await click();await p.evaluate(()=>{game.mission.wear();0});await p.waitForTimeout(900);
+for(const [name,go] of [['journal',async()=>{await p.keyboard.press('Tab');await p.waitForTimeout(500);await p.keyboard.press('Tab')}],['pause',async()=>{await p.keyboard.press('KeyP');await p.waitForTimeout(500);await p.click('text=Resume')}],['restart',async()=>{await p.keyboard.press('KeyP');await p.waitForTimeout(500);await p.click('text=Restart from checkpoint')}]]){
+ await go();await p.waitForTimeout(900);const a=await st();await click();const c=await st();await click();const d=await st();ok(`after ${name}: asks for a click, which does not fire; the next one does`,a.overlay&&c.cell===a.cell&&!c.overlay&&d.cell<c.cell,JSON.stringify([a,c,d]))}
+console.log(bad?`${bad} problems`:'all good');await b.close();process.exit(bad?1:0)})().catch(e=>{console.log('CRASH',e.message.slice(0,300));process.exit(1)});

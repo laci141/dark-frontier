@@ -24,6 +24,8 @@ export class Input {
   onLockLost: () => void = () => {};
   /** The browser refuses to capture the mouse (some embedded pages): look with the visible cursor instead. */
   free = false;
+  /** After a pause the visible cursor may be anywhere: the first click only goes on, it does not fire. */
+  asleep = false;
   private refused = 0; private lostAt = -9999; private quietUntil = 0;
   private edge = { x: 0, y: 0 };
 
@@ -36,6 +38,7 @@ export class Input {
       e.preventDefault();
       // The click that captures the mouse is not a shot, and neither is one right after it.
       if (!this.locked && !this.free) { this.lock(); return; }
+      if (!this.locked && this.asleep) { this.asleep = false; this.quietUntil = performance.now() + 220; return; }
       if (performance.now() < this.quietUntil) return;
       if (e.button === 0) this.fire();
       if (e.button === 2) this.held.add('aim');
@@ -45,7 +48,7 @@ export class Input {
       if (e.button === 2) this.held.delete('aim');
     });
     addEventListener('mousemove', (e) => {
-      if (!this.enabled || this.usingTouch || !(this.locked || this.free)) return;
+      if (!this.enabled || this.usingTouch || !this.captured) return;
       // Some browsers report one huge jump right after locking.
       if (Math.abs(e.movementX) > 400 || Math.abs(e.movementY) > 400) return;
       if (this.free) {
@@ -72,11 +75,11 @@ export class Input {
   get locked() { return document.pointerLockElement === this.canvas; }
 
   /** True when moving the mouse turns the view (or fingers do). */
-  get captured() { return this.locked || this.free || this.usingTouch; }
+  get captured() { return this.locked || (this.free && !this.asleep) || this.usingTouch; }
 
   /** Must run inside a click or key press. */
   lock() {
-    if (this.captured) return;
+    if (this.captured || this.free) return;
     const no = () => {
       // Browsers block capturing for about a second after Esc; that is not a real refusal.
       if (performance.now() - this.lostAt < 1700) return;

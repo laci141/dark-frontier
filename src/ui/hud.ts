@@ -173,20 +173,30 @@ export class Hud {
       const m = list[i];
       if (!m) { if (e.style.display !== 'none') e.style.display = 'none'; return; }
       this.v.copy(m.at).applyMatrix4(camera.matrixWorldInverse);
-      const behind = this.v.z > -0.1;
+      const behind = this.v.z > -0.1, side = Math.sign(this.v.x) || 1;
       this.v.applyMatrix4(camera.projectionMatrix);
       let x = this.v.x, y = this.v.y;
-      if (behind) { x = -x; y = -1; }
+      // Behind the player: to the side on which turning is shorter.
+      if (behind) { x = side * 2; y = 0; }
       const out = behind || Math.abs(x) > 0.92 || Math.abs(y) > 0.86;
       if (out && !m.pinned) { e.style.display = 'none'; return; }
       if (out) { const k = Math.max(Math.abs(x) / 0.9, Math.abs(y) / 0.8, 1e-3); x /= k; y /= k; }
-      const d = Math.round(m.at.distanceTo(c)), sx = (x * 0.5 + 0.5) * w, sy = (-y * 0.5 + 0.5) * h;
+      const d = Math.round(m.at.distanceTo(c)); let sx = (x * 0.5 + 0.5) * w, sy = (-y * 0.5 + 0.5) * h;
+      if (m.pinned) {
+        // The goal keeps out of the panels in the corners, and of the stick and the buttons of a phone.
+        const touch = document.body.classList.contains('touch'), low = touch ? h - 205 : h - 175, wide = w / 2 - (touch ? 270 : 300);
+        if (sy > low && (out || Math.abs(sx - w / 2) > wide)) sy = low;
+        if (touch) sy = Math.min(sy, h - 92);
+        if (sy < 118 && (sx < 400 || (touch && sx > w - 250))) sy = 118;
+        if (out) e.style.setProperty('--turn', `${Math.atan2(sx - w / 2, h / 2 - sy).toFixed(2)}rad`);
+      }
       // Labels that would cover an earlier one shrink to their symbol.
       const crowded = m.kind !== 'big' && labels.some(([a, b]) => Math.abs(a - sx) < 105 && Math.abs(b - sy) < 34);
       if (!crowded) labels.push([sx, sy]);
-      const text = m.kind === 'big' ? m.text : crowded ? '' : m.text ? `${m.text}\u00a0 ${d} m` : `${d} m`;
+      const text = m.kind === 'big' ? m.text : crowded ? '' : m.text && !out ? `${m.text}\u00a0 ${d} m` : `${d} m`;
       if (e.textContent !== text) e.textContent = text;
-      if (e.className !== m.kind) e.className = m.kind;
+      const look = out ? `${m.kind} off` : m.kind;
+      if (e.className !== look) e.className = look;
       e.style.display = '';
       // Nothing covers the spot people aim at: labels turn faint there.
       e.style.opacity = Math.abs(sx - w / 2) < 52 && Math.abs(sy + 10 - h / 2) < 40 ? '0.3' : '';
