@@ -43,12 +43,12 @@ Browser first-person sci-fi shooter: three.js 0.180, TypeScript (strict), Vite. 
 - The frame limit lives in `core/pace.ts`: the time of a frame is always the real time since the last one shown.
 - Steps of a mission must not depend on the order in which things are picked up: check what the player has, not only `stage`.
 - Stripes of the machines are in `render/stripes.ts`, worked out in the shader without pictures: two thin parallel ones on the trunk only, no outlines; green = knows nothing, blue = noticed something, red = attacks. The machines keep their original grey: Laci saw coloured paint and did not want it. Bosses have no stripes.
-- Mission 1 keeps suit (1) and rifle (2) in `extra` of checkpoint 0. Tests that want a true start set `game.progress.current = null` before `jumpTo(0, 1)`.
+- Mission 1 keeps suit (1) and rifle (2) in `extra` of checkpoint 0, and the levers that are down (0 right, 1 left, 2 beside the gate) in `extra` of checkpoint 2. The levers work in any order: Laci got stuck on a fixed one. Tests that want a true start set `game.progress.current = null` before `jumpTo(0, 1)`.
 
 ## Tests
 
 - `npm test` = unit tests. `tests/playthrough.js` = the automatic player; `tests/e2e/*.cjs` use it. Usage is in the first line of each file.
-- Before a release: bot through all changed missions, `pack.cjs` for them on high and low, `switch.cjs`, `saves.cjs`, `gate.cjs`, `lines.cjs pc` and `phone`, `input.cjs pc` and `phone`, `aim.cjs`, `move.cjs`, `stripes.cjs`, `mouse.cjs`, `marker.cjs pc` and `phone`, `page.cjs load`, `phone` and `sizes`, and look at pictures from `shots.cjs`.
+- Before a release: bot through all changed missions, `pack.cjs` for them on high and low, `switch.cjs`, `saves.cjs`, `gate.cjs`, `levers.cjs`, `lines.cjs pc` and `phone`, `input.cjs pc` and `phone`, `aim.cjs`, `move.cjs`, `stripes.cjs`, `mouse.cjs`, `marker.cjs pc` and `phone`, `page.cjs load`, `phone` and `sizes`, and look at pictures from `shots.cjs`.
 - `input.cjs` has no known false failures any more: every FAIL counts.
 - Only one `vite preview` runs per project; stop your own before starting another. Too many browser tests at once give false failures: three at a time are fine.
 - Bot results scatter widely (mission 4: 0 to 11 deaths). Compare at least four runs with the old build before calling it a regression.

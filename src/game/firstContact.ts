@@ -15,7 +15,7 @@ import type { Marker } from '../ui/hud';
 import { PLACES, type City } from '../world/city';
 import type { Game } from './game';
 import { Mission, Terminal, type Checkpoint, type Use } from './mission';
-import { RelayPuzzle } from './relays';
+import { Levers } from './relays';
 import { LINES, LOGS } from './story';
 
 type Stage = 'pod' | 'scan' | 'rifle' | 'fence' | 'avenue' | 'square' | 'tunnel' | 'plaza' | 'hold' | 'warden' | 'finish' | 'over';
@@ -31,6 +31,8 @@ export const CHECKPOINTS: Checkpoint<Stage>[] = [
   { name: 'The Warden', x: 0, z: -242.5, yaw: Math.PI, stage: 'warden', weapons: ['pistol', 'rifle', 'cannon', 'rail'], y: 0.9 },
   { name: 'After the Warden', x: 0, z: -242.5, yaw: 0, stage: 'finish', weapons: ['pistol', 'rifle', 'cannon', 'rail'], y: 0.9 },
 ];
+/** Lean of a lever before and after it is pulled. */
+const UP = 0.3, DOWN = 2.55;
 /** The button that opens the laser wall. */
 const BUTTON = { x: 3.2, y: 1.75 }, RED = new THREE.Color(1, 0, 0), OPEN = new THREE.Color(0.02, 1, 0.2);
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -44,9 +46,11 @@ export class FirstContact extends Mission {
   private keep() { const g = this.g, list = [...(g.player.suit.online ? [1] : []), ...(g.weapon.owned.has('rifle') ? [2] : [])]; if (g.stats.checkpoint === 0) g.checkpoint(0, list); }
   private refused = 0; private wallUp = 1; private sinking = false; private suitParts = new THREE.Group();
   private fence: THREE.Mesh; private arc: THREE.LineSegments;
-  private lamps: Surface[] = [];
+  private lamps: Surface[] = []; private handles: THREE.Group[] = []; private grips: Surface[] = [];
+  /** On the gate: says what is missing. */
+  private plate = new Sign(5.6, 1.9, { lines: ['NO POWER', 'Pull the 3 red levers'], back: '#1a1210', ink: '#ffb765', glow: 1.1 });
   private term = new Terminal(PLACES.terminal.x, PLACES.terminal.y, PLACES.terminal.z);
-  puzzle = new RelayPuzzle([1, 0, 2]);
+  puzzle = new Levers(3);
   private gateOpen = 0; private gateTarget = 0;
   private boss: Warden | null = null;
   private zapWait = 0;
@@ -91,7 +95,7 @@ export class FirstContact extends Mission {
     // The base is round and 1.08 m wide; the box covers it, so the view never dips into the shell.
     city.level.solid.add(pod.x, 1.5, pod.z, 1.9, 3, 1.9, turn); city.level.solid.add(pod.x, 1.5, pod.z, 1.9, 3, 1.9, turn + Math.PI / 4);
 
-    // Breakers.
+    // Breakers with their levers.
     P.relays.forEach((r, i) => {
       const lamp = moving(surface({ color: 0x0a0a0a, emissive: ORANGE, emissiveIntensity: 2.6 }));
       this.lamps.push(lamp);
@@ -99,9 +103,18 @@ export class FirstContact extends Mission {
       add(new THREE.BoxGeometry(0.8, 1.5, 0.45), metal, r.x, r.y + 0.75, r.z, face); add(new THREE.BoxGeometry(0.56, 0.62, 0.47), dark, r.x, r.y + 1.05, r.z, face);
       add(new THREE.BoxGeometry(0.4, 0.07, 0.5), lamp, r.x, r.y + 1.2, r.z, face); add(new THREE.BoxGeometry(0.4, 0.07, 0.5), lamp, r.x, r.y + 0.95, r.z, face);
       const [sx, sz] = [r.x + Math.sin(face) * 0.245, r.z + Math.cos(face) * 0.245];
-      this.props.add(new Sign(0.62, 0.34, { lines: ['Gate breaker', 'High voltage'], back: '#1a1712', ink: '#ffcf8a', worn: 0.2, glow: 0.8 }, 256).at(sx, r.y + 0.42, sz, face).mesh);
+      this.props.add(new Sign(0.62, 0.34, { lines: ['Gate power', 'Pull lever down'], back: '#1a1712', ink: '#ffcf8a', worn: 0.2, glow: 0.8 }, 256).at(sx, r.y + 0.42, sz, face).mesh);
       city.level.solid.add(r.x, r.y + 0.75, r.z, 0.8, 1.5, 0.8);
+      // The lever: a steel arm with a thick red grip, green once it is down.
+      const handle = new THREE.Group(), hold = new THREE.Group(), grip = moving(surface({ color: 0x4a0000, emissive: RED, emissiveIntensity: 0.9, roughness: 0.45 }));
+      hold.position.set(r.x + Math.sin(face) * 0.26, r.y + 1.08, r.z + Math.cos(face) * 0.26); hold.rotation.y = face; hold.add(handle);
+      const bit = (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, 0.03); o.castShadow = true; handle.add(o); };
+      bit(new THREE.CylinderGeometry(0.06, 0.06, 0.34, 18).rotateZ(Math.PI / 2), metal, 0, 0);
+      for (const e of [-0.13, 0.13]) bit(new THREE.BoxGeometry(0.035, 0.4, 0.05), metal, e, 0.2);
+      bit(new THREE.CylinderGeometry(0.045, 0.045, 0.4, 18).rotateZ(Math.PI / 2), grip, 0, 0.42);
+      this.props.add(hold); this.handles.push(handle); this.grips.push(grip);
     });
+    this.props.add(this.plate.at(0, 2.7, -131.2).mesh);
     // The button to shoot at: a red dome in a white ring, with a sign above it. Stronger light would bleach the red.
     const bz = P.fenceZ + 0.45, round = (r0: number, r1: number, h: number) => new THREE.CylinderGeometry(r0, r1, h, 40).rotateX(Math.PI / 2);
     add(round(0.265, 0.265, 0.14), dark, BUTTON.x, BUTTON.y, bz + 0.07);
@@ -166,8 +179,9 @@ export class FirstContact extends Mission {
     if (suit) g.player.place(-2.6, -18.5, 0); else g.player.place(cp.x, cp.z, cp.yaw, cp.y ?? 0);
     g.player.suit.reset(); g.player.suit.online = index > 0 || suit;
     g.weapon.reset(this.owned);
-    this.puzzle = new RelayPuzzle([1, 0, 2]);
-    if (index > 2) this.puzzle.done = [1, 0, 2];
+    // Levers that are down stay down after a restart.
+    this.puzzle = new Levers(3, index > 2 ? [0, 1, 2] : index === 2 ? (g.progress.current?.extra ?? []).filter((n) => n < 3) : []);
+    this.handles.forEach((h, i) => { h.rotation.x = this.puzzle.isOn(i) ? DOWN : UP; }); this.plate.mesh.visible = index <= 2;
     this.setFence(index < 1); this.suitParts.visible = index < 1 && !suit;
     this.gateTarget = this.gateOpen = index > 2 ? 1 : 0; this.city.gate.active = index <= 2;
     this.city.seal.active = false; this.moveGate();
@@ -223,7 +237,7 @@ export class FirstContact extends Mission {
     if (!owned.includes('rifle')) this.pickup('rifle', P.rifle);
     if (!owned.includes('cannon') && i <= 3) this.pickup('cannon', P.cannon);
     if (!owned.includes('rail')) this.pickup('rail', P.rail);
-    P.relays.forEach((r, n) => U({ at: v(r.x, r.y + 1.05, r.z), reach: 2.4, label: 'Close the breaker', scan: `Breaker, phase ${this.puzzle.phase(n)}`, ready: () => this.stage === 'square' && !this.puzzle.isOn(n), use: () => this.breaker(n) }));
+    P.relays.forEach((r, n) => U({ at: v(r.x, r.y + 1.05, r.z), reach: 2.8, label: 'Pull the lever down', scan: 'Gate lever', ready: () => this.stage === 'square' && !this.puzzle.isOn(n), use: () => this.lever(n) }));
     U({ at: v(P.terminal.x, 2.2, P.terminal.z + 0.5), reach: 2.8, label: 'Use the terminal', scan: 'Relay terminal', ready: () => this.stage === 'plaza' || this.stage === 'finish', use: () => { if (this.stage === 'plaza') { g.audio.beep(); this.enter('hold'); g.checkpoint(5); } else this.finish(); } });
     this.placeLogs(LOGS, P.logs); this.placeSupplies(P.supplies);
   }
@@ -240,7 +254,7 @@ export class FirstContact extends Mission {
       case 'rifle': set('Take the rifle', 'It lies on the crate by the fence', v(P.rifle.x, P.rifle.y + 0.4, P.rifle.z)); this.say(LINES.rifle); break;
       case 'fence': set('Shoot the red button', 'On the right pylon. It takes the laser wall down', v(BUTTON.x, 3.7, P.fenceZ + 0.6)); this.say(LINES.fence); break;
       case 'avenue': set('Get through the avenue', hint(`Fight, or press ${K('cloak')} and slip past`, 'Fight, or use the camouflage and slip past'), v(0, 1.6, -99)); this.say(LINES.avenue, 0.6); break;
-      case 'square': this.breakerText(); this.goal = null; g.audio.objective(); this.say(LINES.square, 0.4); this.paintBreakers(); break;
+      case 'square': this.leverText(); g.audio.objective(); this.say(LINES.square, 0.4, true); this.paintLevers(); break;
       case 'tunnel': set('Cross the service tunnel', hint(`Unnoticed machines can be switched off by hand with ${K('interact')}`, 'Unnoticed machines can be switched off by hand'), v(0, 1.6, -193)); this.say(LINES.tunnel, 1); break;
       case 'plaza': set('Reach the relay terminal', 'At the foot of the mast', v(P.terminal.x, 2.6, P.terminal.z)); this.say(LINES.plaza, 0.5); break;
       case 'hold': set('Hold the relay', 'Stay alive until the records are through', null); this.goal = null; this.say(LINES.upload, 0.3, true); this.seal(); this.clock = 0; this.planWaves(); break;
@@ -262,31 +276,31 @@ export class FirstContact extends Mission {
   override onScan() {
     this.flags.add('scanned');
     if (this.stage === 'scan') this.enter('rifle');
-    if (this.stage === 'square') { const first = !this.flags.has('phases'); this.flags.add('phases'); this.nextBreaker(); this.breakerText(); if (first) this.guide(); }
+    if (this.stage === 'square') this.once('hint', () => this.guide());
   }
-  /** After a scan the way to the next breaker stays marked. */
-  private nextBreaker() { const n = this.puzzle.order[this.puzzle.done.length]; if (this.flags.has('phases') && n !== undefined) { const r = PLACES.relays[n]; this.goal = v(r.x, r.y + 1.6, r.z); } }
+  private get left() { return this.puzzle.open; }
+  /** The lever that is closest to the player among those still up. */
+  private get nearest() { const p = this.g.player.pos, far = (i: number) => Math.hypot(PLACES.relays[i].x - p.x, PLACES.relays[i].z - p.z); return this.left.sort((a, b) => far(a) - far(b))[0]; }
 
-  private breakerText() {
-    const n = this.puzzle.done.length, scan = this.g.touchMode ? 'Tap the scanner button first' : `Press ${this.g.key('scanner')} for the scanner first`;
-    const step = ['Breaker I: left, in the shelter. Shield on!', 'Breaker II: right, over the crates, on the platform', 'Breaker III: right beside the gate'][n] ?? '';
-    this.g.hud.objective(`Restore power to the gate, ${n} of 3`, n || this.flags.has('phases') ? step : scan);
+  private leverText() {
+    const n = this.puzzle.done.length, where = ['right platform', 'left shelter', 'beside the gate'], pull = this.g.touchMode ? 'The hand button' : this.g.key('interact');
+    this.g.hud.objective(`Pull the red levers, ${n} of 3`, `${pull} pulls them down, any order: ${this.left.map((i) => where[i]).join(', ')}`);
+    this.plate.write({ lines: ['NO POWER', n ? `${n} of 3 levers down` : 'Pull the 3 red levers'] });
   }
-  /** Ilya says where the next breaker is and how to get there. */
-  private guide() { const line = [LINES.breaker1, LINES.breaker2, LINES.breaker3][this.puzzle.done.length]; if (line) this.say(line, 0.3, true); }
-  private paintBreakers() { this.lamps.forEach((m, i) => m.emissive.copy(this.puzzle.isOn(i) ? CYAN : ORANGE)); }
+  /** Ilya says how to reach the lever that is closest now. */
+  private guide() { const line = [LINES.lever0, LINES.lever1, LINES.lever2][this.nearest]; if (line) this.say(line, 0.2); }
+  private paintLevers() { this.lamps.forEach((m, i) => m.emissive.copy(this.puzzle.isOn(i) ? OPEN : ORANGE)); this.grips.forEach((m, i) => m.emissive.copy(this.puzzle.isOn(i) ? OPEN : RED)); }
+  /** Handles swing to where they belong. */
+  private swing(dt: number) { this.handles.forEach((h, i) => { h.rotation.x = damp(h.rotation.x, this.puzzle.isOn(i) ? DOWN : UP, 6, dt); }); }
 
-  private breaker(i: number) {
-    const r = this.puzzle.press(i), g = this.g, p = PLACES.relays[i];
-    this.paintBreakers();
-    if (r === 'wrong') {
-      g.audio.beep(false); g.audio.zap(v(p.x, p.y + 1, p.z), 1.4); g.particles.sparks(v(p.x, p.y + 1.1, p.z), { x: 0, y: 1, z: 0 }, CYAN, 24, 5);
-      this.say(LINES.wrong, 0, true);
-      if (this.enemies.filter((e) => e.alive && e instanceof Scout).length < 3) { const e = this.spawn(new Scout(this.arena, 28 * (Math.random() < 0.5 ? -1 : 1), -106)); e.alarm(false); }
-    } else if (r !== 'ignored') { g.audio.beep(); g.particles.sparks(v(p.x, p.y + 1.1, p.z), { x: 0, y: 1, z: 0 }, CYAN, 12, 3); }
-    if (r !== 'ignored') this.flags.add('phases');
-    this.breakerText(); this.nextBreaker(); if (r === 'on') this.guide();
-    if (r === 'solved') { this.gateTarget = 1; g.audio.door(v(0, 2, -131)); this.say(LINES.gate, 0.6, true); this.once('gate', () => { g.hud.objective('Go through the gate', 'The service tunnel leads to the relay'); this.goal = v(0, 1.6, -133); }); }
+  private lever(i: number) {
+    const r = this.puzzle.pull(i), g = this.g, p = PLACES.relays[i];
+    if (r === 'ignored') return;
+    g.audio.beep(); g.audio.mode(); g.particles.sparks(v(p.x, p.y + 1.1, p.z), { x: 0, y: 1, z: 0 }, CYAN, 12, 3);
+    this.paintLevers(); this.leverText();
+    if (r === 'on') { g.checkpoint(2, [...this.puzzle.done]); this.say(this.left.length === 2 ? LINES.two : LINES.one, 0, true); this.guide(); return; }
+    this.plate.mesh.visible = false; this.gateTarget = 1; g.audio.door(v(0, 2, -131)); this.say(LINES.gate, 0.4, true);
+    g.hud.objective('Go through the gate', 'The service tunnel leads to the relay'); this.goal = v(0, 1.6, -133);
   }
 
   private moveGate() {
@@ -335,12 +349,11 @@ export class FirstContact extends Mission {
   // ---- every frame ---------------------------------------------------------------------------------
 
   override markers(): Marker[] {
-    const list = super.markers(), p = this.g.player;
+    const list = super.markers();
     // On the small screen of a phone the neon cannot be read from afar.
     if (this.stage === 'fence' && this.g.touchMode && list[0]) list[0].text = 'Shoot the red button';
-    if (p.suit.scan > 0) {
-      if (this.stage === 'square') PLACES.relays.forEach((r, i) => { if (!this.puzzle.isOn(i)) list.push({ at: v(r.x, r.y + 2.1, r.z), text: ['I', 'II', 'III'][this.puzzle.phase(i) - 1], kind: 'big' }); });
-    }
+    // All levers are marked from the start; the one nearest to the player also shows when it is out of sight.
+    if (this.stage === 'square') for (const i of this.left) { const r = PLACES.relays[i]; list.push({ at: v(r.x, r.y + 1.95, r.z), text: 'Lever', kind: 'goal', pinned: i === this.nearest }); }
     return list;
   }
 
@@ -352,7 +365,7 @@ export class FirstContact extends Mission {
       this.moveGate();
       if (this.gateOpen > 0.75 && this.city.gate.active) { this.city.gate.active = false; g.nav.rebuild(); }
     }
-    this.hazard(dt); this.sinkWall(dt);
+    this.hazard(dt); this.sinkWall(dt); this.swing(dt);
 
     const z = p.pos.z;
     if (this.stage === 'avenue') {
@@ -371,7 +384,7 @@ export class FirstContact extends Mission {
     g.hud.boss(this.boss?.alive ? this.boss.name : null, this.boss ? this.boss.health / this.boss.maxHealth : 0);
   }
 
-  /** The live cable in front of breaker two. */
+  /** The live cable in front of the lever on the left. */
   private hazard(dt: number) {
     const h = PLACES.hazard, p = this.g.player, d = Math.hypot(p.pos.x - h.x, p.pos.z - h.z), a = this.arc.geometry.attributes.position as THREE.BufferAttribute;
     this.arc.visible = d < 60;

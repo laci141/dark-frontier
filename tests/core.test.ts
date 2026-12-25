@@ -6,7 +6,7 @@ import { pages } from '../src/core/pages';
 import * as story from '../src/game/story';
 import { parseProgress, emptyProgress, SAVE_VERSION } from '../src/core/save';
 import { DEFAULT_KEYS, defaults, parseSettings } from '../src/core/settings';
-import { RelayPuzzle } from '../src/game/relays';
+import { Levers } from '../src/game/relays';
 import { LightPath } from '../src/game/lightPath';
 import { Sequence } from '../src/game/sequence';
 import { ValveRing } from '../src/game/valves';
@@ -120,10 +120,8 @@ describe('suit', () => {
 });
 
 describe('breakers', () => {
-  it('solves in order', () => { const p = new RelayPuzzle([1, 0, 2]); expect([p.press(1), p.press(0), p.press(2)]).toEqual(['on', 'on', 'solved']); });
-  it('trips on a wrong one', () => { const p = new RelayPuzzle([1, 0, 2]); p.press(1); expect(p.press(2)).toBe('wrong'); expect(p.done).toEqual([]); });
-  it('ignores a closed breaker', () => { const p = new RelayPuzzle([1, 0, 2]); p.press(1); expect(p.press(1)).toBe('ignored'); expect(p.done).toEqual([1]); });
-  it('names phases', () => { const p = new RelayPuzzle([1, 0, 2]); expect([0, 1, 2].map((i) => p.phase(i))).toEqual([2, 1, 3]); });
+  it('opens in every order', () => { for (const o of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]) { const p = new Levers(3); expect(o.map((i) => p.pull(i))).toEqual(['on', 'on', 'solved']); } });
+  it('a lever that is down stays down', () => { const p = new Levers(3); p.pull(1); expect(p.pull(1)).toBe('ignored'); expect(p.open).toEqual([0, 2]); });
 });
 
 describe('collision', () => {

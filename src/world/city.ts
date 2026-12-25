@@ -21,7 +21,7 @@ export const PLACES = {
   rifle: { x: 7.6, z: -30.5, y: 0.75 }, cannon: { x: -4.9, z: -160, y: 1.1 }, rail: { x: 0.8, z: -213, y: 1.3 },
   supplies: [{ x: -9.1, z: -57.1, y: 2.2 }, { x: 5.3, z: -155.1, y: 2.2 }, { x: -20.6, z: -226, y: 1.3 }, { x: 22, z: -229, y: 1.3 }],
   terminal: { x: 0, z: -246, y: 0.9 },
-  logs: [{ x: -8.2, z: -24.3, y: 1 }, { x: -13.4, z: -83, y: 0.18 }, { x: 5.4, z: -172, y: 1.22 }],
+  logs: [{ x: -8.2, z: -24.3, y: 1 }, { x: 3.1, z: -103.6, y: 0.75 }, { x: 5.4, z: -172, y: 1.22 }],
 };
 
 export interface City extends Place { fence: Box; gate: Box; exit: Box; seal: Box; leaves: THREE.Mesh[] }
@@ -122,7 +122,7 @@ export function buildCity(detail: Detail, solid: Colliders): City {
   // Relay 1 stands on a raised deck reached over crates, relay 2 behind a live cable, relay 3 by the gate.
   L.block('concrete', 23.5, 1.35, -109, 7, 2.7, 6.4, { color: [0.6, 0.6, 0.57], tile: 4 });
   for (const [x, z, sx, sz] of [[27, -109, 0.08, 6.4], [23.5, -112.2, 7, 0.08]]) for (const y of [3.2, 3.7]) B.box('metal', x, y, z, sx, 0.06, sz);
-  L.crate(18.9, -107.6, 0.9, 0.1); L.crate(19.1, -109.6, 1.8, 0.04); L.crate(17.4, -109.4, 0.9, 0.5);
+  L.crate(3.1, -103.6, 0.75, 0.3); L.crate(18.9, -107.6, 0.9, 0.1); L.crate(19.1, -109.6, 1.8, 0.04); L.crate(17.4, -109.4, 0.9, 0.5);
   L.block('concrete', -24, 2.4, -118, 13, 4.8, 1, { color: [0.58, 0.58, 0.56] }); L.block('concrete', -24, 2.4, -110, 13, 4.8, 1, { color: [0.58, 0.58, 0.56] });
   L.block('concrete', -24.6, 4.95, -114, 12, 0.5, 9, { color: [0.55, 0.55, 0.53] });
   L.ivy(-23, 5.2, -109.45, 0, 8); L.ivy(-18.5, 5.1, -114, east, 7.5);

@@ -1,17 +1,14 @@
-export type PressResult = 'on' | 'wrong' | 'ignored' | 'solved';
+export type PressResult = 'on' | 'ignored' | 'solved';
 
-/** Three breakers that must be closed in phase order. */
-export class RelayPuzzle {
-  done: number[] = [];
-  /** `order[i]` is the breaker that comes i-th. */
-  constructor(readonly order: number[]) {}
-  get solved() { return this.done.length === this.order.length; }
-  /** 1-based phase of a breaker, as the scanner shows it. */
-  phase(i: number) { return this.order.indexOf(i) + 1; }
+/** Levers that must all be pulled, in any order. */
+export class Levers {
+  constructor(readonly count: number, readonly done: number[] = []) {}
+  get solved() { return this.done.length >= this.count; }
   isOn(i: number) { return this.done.includes(i); }
-  press(i: number): PressResult {
-    if (this.solved || this.isOn(i)) return 'ignored';
-    if (this.order[this.done.length] !== i) { this.done = []; return 'wrong'; }
+  /** Those still up. */
+  get open() { return Array.from({ length: this.count }, (_, i) => i).filter((i) => !this.isOn(i)); }
+  pull(i: number): PressResult {
+    if (this.isOn(i)) return 'ignored';
     this.done.push(i);
     return this.solved ? 'solved' : 'on';
   }

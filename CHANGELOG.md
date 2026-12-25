@@ -5,11 +5,12 @@
 ### Added
 - Two thin parallel stripes on the trunk of the ordinary machines glow light green while a machine knows nothing, light blue once it notices something and light red when it attacks. Their paint is the old one.
 - Browser tests for the mark of the goal, `tests/e2e/marker.cjs`, and for browsers that refuse to capture the mouse, `tests/e2e/mouse.cjs`.
+- Browser test for the second gate of mission 1 in every order, `tests/e2e/levers.cjs`.
 - Browser test for loading, turning the phone, leaving and coming back, and small screens, `tests/e2e/page.cjs`.
 
 ### Changed
 - The mark of a goal outside the view is an arrow that points towards it.
-- Mission 1, second gate: Ilya says step by step, spoken and as subtitles, where each breaker is and how to reach it; the goal panel shows the same in short.
+- Mission 1, second gate: three levers with red handles take the place of the breakers. They are pulled down with E or the hand button, in any order, and stay down after a restart. All are marked from the start; a plate on the gate, Ilya, the goal panel and the message on the crate at the entrance explain how the gate opens.
 
 ### Fixed
 - A broken connection at the start left the page on Loading for good. It now says what is wrong and has a button for another try, also after the graphics card was reset.

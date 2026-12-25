@@ -8,11 +8,12 @@ export const LINES = {
   fence: { who: 'Ilya', text: 'That laser wall takes its power from the pylon on the right. Shoot the red button and it goes down.' },
   avenue: { who: 'Ilya', text: 'Machines on the avenue. Fight them, or use the camouflage and slip past. Your call.' },
   ambush: { who: 'Ilya', text: 'Movement in the alleys. Striders! They crouch before they leap. Step aside.' },
-  square: { who: 'Ilya', text: 'This gate has no power. Shots will not open it. Use your scanner now, and I will lead you to three breakers.' },
-  breaker1: { who: 'Ilya', text: 'Breaker one is on the left, in the concrete shelter. Turn on the shield, walk through the sparks, then close it by hand.' },
-  breaker2: { who: 'Ilya', text: 'Good. Breaker two is on the right, up on the platform. Jump on the small crate, then the big one, then up.' },
-  breaker3: { who: 'Ilya', text: 'One left. Breaker three is beside the gate. Look to the right, under the small roof.' },
-  wrong: { who: 'Ilya', text: 'Wrong order, the line tripped, and something heard it. Start again with the one on the left.' },
+  square: { who: 'Ilya', text: 'This gate has no power. Shots will not open it. Pull down three levers with a red handle. Any order is fine. Follow the orange marks.' },
+  lever0: { who: 'Ilya', text: 'The lever on the right is up on the platform. Jump on the small crate, then the big one, then up.' },
+  lever1: { who: 'Ilya', text: 'The lever on the left is in the concrete shelter. Turn on the shield before you walk through the sparks.' },
+  lever2: { who: 'Ilya', text: 'One lever is right beside the gate. Look to the right, under the small roof.' },
+  two: { who: 'Ilya', text: 'Good, one lever is down. Two to go.' },
+  one: { who: 'Ilya', text: 'Two levers down. Only one left.' },
   gate: { who: 'Ilya', text: 'Power is back. The gate is opening, walk through. Stay sharp, it is dark in there.' },
   tunnel: { who: 'Ilya', text: 'Guards carry shields. Get behind them, or switch one off by hand if it has not noticed you.' },
   cannon: { who: 'Ilya', text: 'A shockwave launcher. It knocks a machine senseless, shield or no shield.' },
@@ -28,7 +29,7 @@ export const LINES = {
 
 export const LOGS: Log[] = [
   { id: 'okoye-1', title: 'Day one', author: 'Dr. Hana Okoye', pitch: 1.12, text: 'The column is not a weapon. We sent a signal down into the rock, and after nine years something answered. People walked towards the light as if someone had called their names. I do not think they are dead. I think they are somewhere else.' },
-  { id: 'reyes', title: 'Gate maintenance', author: 'T. Reyes', pitch: 0.82, text: 'Note for the night shift. If the gate loses power, close the breakers in phase order or the whole line trips. You cannot see the phase with bare eyes, a suit scanner reads it off the cable. And nobody goes near the loose cable on the west side without a shield.' },
+  { id: 'reyes', title: 'Gate maintenance', author: 'T. Reyes', pitch: 0.82, text: 'Note for the night shift. If the gate loses power it stays shut, and no weapon will open it. Pull down all three levers with the red handles. The order does not matter. One is in the concrete shelter in the west. One is on the platform in the east, you climb the crates. The last one is right beside the gate. And nobody goes near the loose cable in the west without a shield.' },
   { id: 'okoye-3', title: 'Day three', author: 'Dr. Hana Okoye', pitch: 1.12, text: 'They have sent a Warden to guard the relay. Nothing gets through its front plates. But a core that hot has to breathe. After its big shot it stands still and opens its back. If anyone hears this: be fast, and be behind it.' },
 ];
 

@@ -1,0 +1,15 @@
+// Mission 1, second gate: opens in every order, with the real key, and levers stay down after a restart. node tests/e2e/levers.cjs
+// Needs `npm run build` and `npx vite preview --port 5201` first. URL=<address> tests another one.
+const URL=process.env.URL||'http://localhost:5201/#debug';const {chromium}=require('playwright');(async()=>{
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),p=await b.newPage({viewport:{width:320,height:200}});let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',n,x)};p.on('pageerror',e=>{bad++;console.log('ERR',e.stack.slice(0,300))});
+await p.addInitScript(()=>localStorage.setItem('dark-frontier.settings',JSON.stringify({quality:'low'})));await p.goto(URL);await p.waitForFunction(()=>document.body.dataset.screen==='title',null,{timeout:50000});
+await p.evaluate(()=>{game.instant=true;game.input.free=true;game.engine.renderer.setAnimationLoop(null);game.engine.renderer.render=s=>s.updateMatrixWorld();
+ window.run=n=>{for(let i=0;i<n;i++)game.frame(1/30)};window.fresh=()=>{game.progress.current=null;game.jumpTo(2,1);const m=game.mission;for(const e of m.enemies){e.think=()=>{};e.pos.set(0,-20,60)}game.player.suit.damage=()=>0;run(5)};
+ // Where a person stands in front of each lever.
+ window.stand=i=>{const[x,z,y,tx,tz]=[[21.8,-109,2.7,23.5,-109],[-22.3,-114,0,-24,-114],[11.5,-123.8,0,11.5,-125.5]][i];game.player.place(x,z,Math.atan2(-(tx-x),-(tz-z)),y);run(3)};0});
+const up=()=>p.evaluate(()=>game.mission.city.gate.active),pull=async i=>{await p.evaluate(i=>stand(i),i);const t=await p.evaluate(()=>document.getElementById('prompt').textContent);await p.keyboard.press('KeyE');await p.evaluate(()=>run(30));return t};
+for(const o of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]){await p.evaluate(()=>fresh());const t=[];let early=false;for(const i of o){if(!await up())early=true;t.push(await pull(i))}await p.evaluate(()=>run(120));ok(`order ${o.map(i=>['right','left','gate'][i]).join(', ')}`,!early&&!await up()&&t.every(s=>/^E.*Pull the lever down/.test(s)),t[0])}
+await p.evaluate(()=>{fresh();game.player.place(0,-120,0);for(let i=0;i<20;i++){game.input.fire();run(3)}run(60)});ok('shots do not open it',await up());
+await p.evaluate(()=>fresh());await pull(2);const a=await p.evaluate(()=>{const h=game.mission.handles[2].rotation.x;game.retry();run(3);return{h,done:[...game.mission.puzzle.done],text:document.getElementById('obj-text').textContent}});ok('the lever swings down and stays down after a restart',a.h>2.4&&a.done.join()==='2'&&/1 of 3/.test(a.text),JSON.stringify(a));
+const l=await p.evaluate(()=>{fresh();game.progress.logs=[];const u=game.mission.uses.find(u=>/Gate maintenance/.test(u.label));u.use();run(3);const s=game.progress.logs.includes('reyes');return[Math.round(Math.hypot(u.at.x,u.at.z+101)),s,document.getElementById('subtitle').textContent]});ok('the message near the entrance explains it',l[0]<6&&l[1],JSON.stringify(l));
+console.log(bad?`${bad} problems`:'all good');await b.close();process.exit(bad?1:0)})().catch(e=>{console.log('CRASH',e.message.slice(0,400));process.exit(1)});
