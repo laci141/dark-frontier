@@ -9,6 +9,7 @@
 
 ### Changed
 - The mark of a goal outside the view is an arrow that points towards it.
+- Mission 1, second gate: Ilya says step by step, spoken and as subtitles, where each breaker is and how to reach it; the goal panel shows the same in short.
 
 ### Fixed
 - A broken connection at the start left the page on Loading for good. It now says what is wrong and has a button for another try, also after the graphics card was reset.

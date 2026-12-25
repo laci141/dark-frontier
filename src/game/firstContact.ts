@@ -262,12 +262,18 @@ export class FirstContact extends Mission {
   override onScan() {
     this.flags.add('scanned');
     if (this.stage === 'scan') this.enter('rifle');
-    if (this.stage === 'square') { this.flags.add('phases'); this.nextBreaker(); }
+    if (this.stage === 'square') { const first = !this.flags.has('phases'); this.flags.add('phases'); this.nextBreaker(); this.breakerText(); if (first) this.guide(); }
   }
   /** After a scan the way to the next breaker stays marked. */
   private nextBreaker() { const n = this.puzzle.order[this.puzzle.done.length]; if (this.flags.has('phases') && n !== undefined) { const r = PLACES.relays[n]; this.goal = v(r.x, r.y + 1.6, r.z); } }
 
-  private breakerText() { this.g.hud.objective(`Restore power to the gate, ${this.puzzle.done.length} of 3`, this.g.touchMode ? 'Close the breakers in phase order. The scanner shows it.' : `Close the breakers in phase order. The scanner (${this.g.key('scanner')}) shows it.`); }
+  private breakerText() {
+    const n = this.puzzle.done.length, scan = this.g.touchMode ? 'Tap the scanner button first' : `Press ${this.g.key('scanner')} for the scanner first`;
+    const step = ['Breaker I: left, in the shelter. Shield on!', 'Breaker II: right, over the crates, on the platform', 'Breaker III: right beside the gate'][n] ?? '';
+    this.g.hud.objective(`Restore power to the gate, ${n} of 3`, n || this.flags.has('phases') ? step : scan);
+  }
+  /** Ilya says where the next breaker is and how to get there. */
+  private guide() { const line = [LINES.breaker1, LINES.breaker2, LINES.breaker3][this.puzzle.done.length]; if (line) this.say(line, 0.3, true); }
   private paintBreakers() { this.lamps.forEach((m, i) => m.emissive.copy(this.puzzle.isOn(i) ? CYAN : ORANGE)); }
 
   private breaker(i: number) {
@@ -278,7 +284,8 @@ export class FirstContact extends Mission {
       this.say(LINES.wrong, 0, true);
       if (this.enemies.filter((e) => e.alive && e instanceof Scout).length < 3) { const e = this.spawn(new Scout(this.arena, 28 * (Math.random() < 0.5 ? -1 : 1), -106)); e.alarm(false); }
     } else if (r !== 'ignored') { g.audio.beep(); g.particles.sparks(v(p.x, p.y + 1.1, p.z), { x: 0, y: 1, z: 0 }, CYAN, 12, 3); }
-    this.breakerText(); this.nextBreaker();
+    if (r !== 'ignored') this.flags.add('phases');
+    this.breakerText(); this.nextBreaker(); if (r === 'on') this.guide();
     if (r === 'solved') { this.gateTarget = 1; g.audio.door(v(0, 2, -131)); this.say(LINES.gate, 0.6, true); this.once('gate', () => { g.hud.objective('Go through the gate', 'The service tunnel leads to the relay'); this.goal = v(0, 1.6, -133); }); }
   }
 
