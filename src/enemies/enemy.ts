@@ -4,6 +4,7 @@ import type { Fx } from '../game/fx';
 import type { Player } from '../player/player';
 import type { ModelName } from '../render/assets';
 import { moving, type Surface } from '../render/look';
+import { ANGRY, CALM, PAINT_OF, paintedMaterial, type Painted } from '../render/paint';
 import { buildRig, sheetMaterial, type Rig } from '../render/models';
 import type { Particles } from '../render/particles';
 import type { Colliders } from '../world/collision';
@@ -31,6 +32,8 @@ const xray = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.3, 0.42, 0.1
 export abstract class Enemy {
   readonly rig: Rig;
   readonly material: Surface;
+  /** Paint and stripes; bosses have none. */
+  readonly skin: Painted | null;
   readonly pos = new THREE.Vector3();
   yaw = 0;
   mood: Mood = 'patrol';
@@ -57,7 +60,8 @@ export abstract class Enemy {
 
   constructor(protected a: Arena, model: ModelName, readonly maxHealth: number, readonly scale: number, protected sight: number) {
     this.health = maxHealth;
-    this.material = moving(sheetMaterial(model));
+    this.skin = PAINT_OF[model] && maxHealth <= 400 ? paintedMaterial(model) : null;
+    this.material = this.skin?.material ?? moving(sheetMaterial(model));
     this.rig = buildRig(model, this.material);
     this.rig.root.scale.setScalar(scale);
     this.rig.root.rotation.order = 'YXZ';
@@ -136,7 +140,7 @@ export abstract class Enemy {
     this.a.particles.burst(c, new THREE.Color(1, 0.45, 0.12), this.bulk > 1.5 ? 2.4 : 1);
     this.a.flash(c, new THREE.Color(1, 0.55, 0.2), this.bulk > 1.5 ? 160 : 60, 6);
     this.a.sound('explode', c);
-    this.glow = 0; this.material.emissiveIntensity = 0; this.material.color.setScalar(0.45);
+    this.glow = 0; this.skin?.line.value.setScalar(0); this.material.emissiveIntensity = 0; this.material.color.setScalar(0.45);
     const parts = Object.values(this.rig.nodes);
     for (const g of this.ghosts) g.removeFromParent();
     this.a.fx.scatter(parts, c.clone().lerp(from, 0.06), this.bulk > 1.5 ? 5.5 : 4);
@@ -198,6 +202,8 @@ export abstract class Enemy {
     const flicker = this.mood === 'stunned' ? (Math.sin(this.a.time * 40) > 0 ? 0.3 : 1) : 1;
     this.material.emissiveIntensity = damp(this.material.emissiveIntensity, this.glow * flicker, 14, dt);
     this.material.color.copy(this.tint).multiplyScalar(1 + this.blink * 1.6);
+    // The stripes tell whether it has noticed somebody.
+    this.skin?.line.value.lerp(this.mood === 'attack' || this.mood === 'stunned' ? ANGRY : CALM, 1 - Math.exp(-8 * dt));
     this.rig.root.position.copy(this.pos);
     this.rig.root.rotation.y = this.yaw;
   }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-25
+
+### Added
+- Paint for the ordinary machines: graphite flies or repairs, pearl guards, red runs at you. Glowing stripes are blue while a machine is calm and turn red once it has noticed you. Clear coat on computers.
+
 ## 2026-12-24
 
 ### Added
