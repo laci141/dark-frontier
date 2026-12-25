@@ -21,10 +21,10 @@ export function partGeometry(model: ModelName, part: PartData, side = 1): THREE.
   g.setAttribute('position', new THREE.BufferAttribute(position, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
   g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(bytes(part.uv)), 2, true));
-  // Where the glowing stripes run: wide parts carry two, narrow ones a single one down the middle.
+  // Where the two glowing stripes run: side by side along the trunk; limbs, heads and shields have none.
   let low = Infinity, high = -Infinity;
   for (let i = 0; i < position.length; i += 3) { low = Math.min(low, position[i]); high = Math.max(high, position[i]); }
-  const half = (high - low) / 2, off = half > 0.13 ? half * 0.5 : 0, stripe = new Float32Array((position.length / 3) * 2);
+  const half = (high - low) / 2, off = (part.name === (model === 'turret' ? 'head' : 'body') || part.name === 'torso') ? half * 0.42 : -1, stripe = new Float32Array((position.length / 3) * 2);
   for (let i = 0; i < stripe.length / 2; i++) { stripe[i * 2] = position[i * 3] - (low + high) / 2; stripe[i * 2 + 1] = off; }
   g.setAttribute('aStripe', new THREE.BufferAttribute(stripe, 2));
   g.setIndex(new THREE.BufferAttribute(index, 1));

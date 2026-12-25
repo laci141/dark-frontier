@@ -27,7 +27,7 @@ export function paintedMaterial(model: ModelName): Painted {
         float plate = smoothstep(.035, .16, light);
         diffuseColor.rgb = mix(diffuseColor.rgb, uPaint * (.45 + light * 2.2), plate * .88);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        float away = abs(abs(vStripe.x) - vStripe.y), wide = max(.011, fwidth(vStripe.x) * .9);
+        float away = vStripe.y < 0. ? 1. : abs(abs(vStripe.x) - vStripe.y), wide = max(.013, fwidth(vStripe.x) * .9);
         float stripe = (1. - smoothstep(wide * .7, wide * 1.3, away)) * (1. - smoothstep(.6, .85, abs(vStripe.z)));
         totalEmissiveRadiance += uLine * stripe * ${look.cheap ? '1.1' : '1.6'};
         ${look.cheap ? 'totalEmissiveRadiance += uPaint * pow(1. - max(dot(normalize(vNormal), normalize(vViewPosition)), 0.), 3.) * .5 * uSky;' : ''}`);
