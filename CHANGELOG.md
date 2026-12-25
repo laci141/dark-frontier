@@ -9,6 +9,7 @@
 - Browser test for loading, turning the phone, leaving and coming back, and small screens, `tests/e2e/page.cjs`.
 
 ### Changed
+- Project memory sorted by topic; the handoff is now `docs/DARK_FRONTIER.md`, rewritten for 2026-12-25.
 - The mark of a goal outside the view is an arrow that points towards it.
 - Mission 1, second gate: three levers with red handles take the place of the breakers. They are pulled down with E or the hand button, in any order, and stay down after a restart. All are marked from the start; a plate on the gate, Ilya, the goal panel and the message on the crate at the entrance explain how the gate opens.
 
