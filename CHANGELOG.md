@@ -5,6 +5,9 @@
 ### Added
 - Browser test for the puzzles of missions 2 and 3, `tests/e2e/puzzles.cjs`.
 
+### Changed
+- Handoff updated: the fixes of missions 2 and 3 are on `main`.
+
 ### Fixed
 - Mission 2: leaving the atrium while the records were decoded locked the player out of the Overseer fight. The player is now brought back.
 - Mission 3: the goal panel says what to do with the mirrors, the mirror line is spoken once instead of at every turn, and taking the bow late no longer moves the mark away from the relays.

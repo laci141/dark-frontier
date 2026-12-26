@@ -5,7 +5,7 @@
 | Mi | Hol |
 | --- | --- |
 | Repó (nyilvános) | https://github.com/laci141/dark-frontier, ág: `main` |
-| Utolsó játékot érintő commit | `d140926` |
+| Utolsó játékot érintő commit | `4291dcb` |
 | Rendes cím | https://dark-frontier.laszlokasa6.workers.dev (minden `main` push után magától frissül) |
 | Próbacím | A munkaágak saját címet kapnak a Cloudflare-en: `https://<ág neve kötőjellel>-dark-frontier.laszlokasa6.workers.dev` |
 | claude.ai játékoldal | https://claude.ai/artifact/QChmEUN41xJzWyBMzsfWdH (nyilvános, **régi változat**, a 2026-12-24-i telefonos javítások előtti) |
@@ -64,7 +64,7 @@ A korábbi munkák a `CHANGELOG.md`-ben vannak.
 
 **Amit Claude megcsinálhat:**
 - [ ] A claude.ai játékoldal frissítése az új változatra. **Csak ha Laci kéri** (lásd 5. pont).
-- [x] A 2-5. küldetés rejtvényeinek átnézése (2026-12-26): a 2. küldetésben ki lehetett záródni a főellenség elől, a 3.-ban hiányos volt a tükrök magyarázata. Mindkettő javítva a `claude/festive-knuth-yvpbed` ágon, a `main`-re még nem került. A 4. és 5. küldetésben nem volt elakadás.
+- [x] A 2-5. küldetés rejtvényeinek átnézése (2026-12-26): a 2. küldetésben ki lehetett záródni a főellenség elől, a 3.-ban hiányos volt a tükrök magyarázata. Mindkettő javítva és a `main`-en van. A 4. és 5. küldetésben nem volt elakadás.
 - [ ] Firefox, Safari és iPhone: még senki nem próbálta. A felhőben csak Chromium van.
 - [ ] Saját domain a workers.dev cím helyett. Nem kötelező.
 
