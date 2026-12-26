@@ -7,6 +7,7 @@
 
 ### Changed
 - Handoff updated: the fixes of missions 2 and 3 are on `main`.
+- Project memory: work of 2026-12-26, open small issues and lessons.
 
 ### Fixed
 - Mission 2: leaving the atrium while the records were decoded locked the player out of the Overseer fight. The player is now brought back.

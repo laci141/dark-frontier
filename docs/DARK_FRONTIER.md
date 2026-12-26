@@ -1,6 +1,8 @@
-# Dark Frontier: átadás (2026-12-25, Europe/Bucharest)
+# Dark Frontier: memória és átadás (2026-12-26, Europe/Bucharest)
 
-**Hol tartunk:** mind az öt küldetés kész, két befejezéssel. Két napja a telefonos játék javítása megy. Minden kész munka kint van a `main` ágon és a rendes címen. Félbehagyott munka nincs.
+**Hol tartunk:** mind az öt küldetés kész, két befejezéssel. Minden kész munka kint van a `main` ágon és a rendes címen. Félbehagyott munka nincs.
+
+**Holnap itt kezdd:** próbáld ki telefonon a 2. pont listáját. Ha valami rossz, írd meg az új chatben, mit láttál és melyik küldetésben.
 
 | Mi | Hol |
 | --- | --- |
@@ -23,6 +25,20 @@ Olvasd el a CLAUDE.md és a docs/DARK_FRONTIER.md fájlt, aztán folytassuk a Da
 ---
 
 ## 1. Kész munkák
+
+### 2026-12-26 (ma)
+
+A 2-5. küldetés rejtvényeit néztük át, elakadhat-e valaki.
+
+| Commit | Mi készült el |
+| --- | --- |
+| `4291dcb` | 2. küldetés: ha a dekódolás alatt kimentél az átriumból, a főellenség érkezésekor kizáródtál. Most a játék visszatesz |
+| `4291dcb` | 3. küldetés: a célpanel kiírja, mit kell a tükrökkel csinálni. A mondat nem ismétlődik minden fordításnál |
+| `4291dcb` | 3. küldetés: a későn felvett íj nem viszi el a céljelet a relékről |
+| `4291dcb` | Új böngészős teszt: `tests/e2e/puzzles.cjs` |
+| `7f793e0` | Átadás frissítve, minden a `main`-en |
+
+Ellenőrzés: a 47 egységteszt és a mentés-teszt jó, az automata játékos a 2. és 3. küldetést végigvitte. Telefonon még nem próbáltuk. A rendes címen az új változat fent van.
 
 ### 2026-12-25
 
@@ -59,8 +75,15 @@ A korábbi munkák a `CHANGELOG.md`-ben vannak.
 - [ ] 10 perc játék után hány FPS marad, melegszik-e a telefon.
 - [ ] Nehézség: most kézzel kell lőni, a robotok viszont lassabbak. Jó-e így?
 - [ ] A 2-5. küldetés telefonon. Eddig főleg az 1. küldetést néztük.
+- [ ] 2. küldetés: a dekódolás alatt menj ki egy oldalszobába. A főellenségnél az átriumban kell lenned.
+- [ ] 3. küldetés: a tükröknél kiírja-e a panel, mit kell tenni.
 - [ ] Gépen: FPS High és Ultra szinten a 2-5. küldetésben, és a 4. és 5. küldetés nehézsége.
 - [ ] A megosztási előnézet képe (például Facebookon vagy Messengerben).
+
+**Kisebb hibák, még nincsenek javítva** (a kódból látszanak, nem próbáltuk ki; nem akasztják el a játékot):
+- [ ] 4. küldetés: ha a liftben meghalsz, a háromkörös jelzőzárat elölről kell megcsinálni (nincs mentés a zár után).
+- [ ] 4. küldetés: ha elfelejted a jelzőzár sorrendjét, csak rossz gombbal lehet újra megnézni, és ezt a játék nem mondja el.
+- [ ] 3. küldetés: ha a tükrök után, de a relé bekapcsolása előtt meghalsz, a tükröket újra kell forgatni.
 
 **Amit Claude megcsinálhat:**
 - [ ] A claude.ai játékoldal frissítése az új változatra. **Csak ha Laci kéri** (lásd 5. pont).
@@ -80,6 +103,8 @@ A korábbi munkák a `CHANGELOG.md`-ben vannak.
 - **Feltöltés előtt `git fetch`.** Laci közben maga is beolvaszthat a GitHubon, ilyenkor a munkaág törlődik.
 
 **A játékról**
+- **Ha a játék ajtót zár, nézd meg, hol lehet a játékos.** A 2. küldetésben ki lehetett rekedni a harcból.
+- **Ismétlődhet-e egy mondat?** Ami gombnyomásra szólal meg, az `once` mögé kell.
 - **Telefonon a rajzolási parancsok száma lassít,** nem a felbontás.
 - **A segítség sose húzzon a játékos ellen.** A célzássegítő magától forgatta a nézetet, ezért ugrált minden.
 - **A küldetés ne függjön a sorrendtől.** Azt nézze, mi van a játékosnál, ne azt, hol tart a történet.
@@ -87,6 +112,8 @@ A korábbi munkák a `CHANGELOG.md`-ben vannak.
 - **A Low grafikát külön meg kell nézni.** Más anyagokat használ, és telefonon ez megy.
 
 **A mérésről**
+- **Böngészős tesztben `jumpTo` előtt `game.prepare(n)` kell,** különben a pálya nem töltődik be, és hamis hibát ad.
+- **A 3. küldetésben a botnak sok idő kell** (570-1340 játékmásodperc). A 600 nem mindig elég, 1500-zal futtasd.
 - **A mérőt is ellenőrizni kell.** Kétszer is a teszt volt rossz, nem a játék.
 - **Az új teszt a régi, hibás változaton bukjon el.** Csak így bizonyít.
 - **Egyszerre legfeljebb három böngészős teszt fusson.** Több hamis hibát ad. A nagy képeket kockánként kell rajzoltatni.
@@ -121,8 +148,8 @@ A korábbi munkák a `CHANGELOG.md`-ben vannak.
 - Utána írd be ide az új verziót.
 - A képes útmutató slugja: `ada4b2db-8509-465c-ba56-00a7535c132e`. Ha a 2. kapu változik, azt is frissíteni kell.
 
-## 6. A nap végi állapot
+## 6. A nap végi állapot (2026-12-26)
 
-- 47 egységteszt jó. Az automata játékos az 1. küldetést négyből háromszor vitte végig, egyszer az időkorlátnál a főellenségnél tartott.
-- A 2-5. küldetésen ma csak rövid próbák futottak (betöltés, mentés a főellenségeknél, 2 perc a 3. küldetésben), teljes végigjátszás nem.
-- Új böngészős tesztek: `aim`, `move`, `stripes`, `mouse`, `marker`, `page`, `levers`.
+- 2026-12-26: 47 egységteszt jó. Az automata játékos a 2. és 3. küldetést végigvitte. A 4. és 5. küldetést ma csak a mentés-teszt futtatta.
+- A claude.ai játékoldal ma nem frissült, a mai javítások sincsenek benne.
+- Az üvegpanelek megvannak, a kinézet nem változott.
