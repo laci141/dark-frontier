@@ -55,7 +55,7 @@ Publishing
 ## Tests
 
 - `npm test` = unit tests. `tests/playthrough.js` = the automatic player; `tests/e2e/*.cjs` use it. Usage is in the first line of each file.
-- Before a release: bot through all changed missions, `pack.cjs` for them on high and low, `switch.cjs`, `saves.cjs`, `gate.cjs`, `levers.cjs`, `lines.cjs pc` and `phone`, `input.cjs pc` and `phone`, `aim.cjs`, `move.cjs`, `stripes.cjs`, `mouse.cjs`, `marker.cjs pc` and `phone`, `page.cjs load`, `phone` and `sizes`, and look at pictures from `shots.cjs`.
+- Before a release: bot through all changed missions, `pack.cjs` for them on high and low, `switch.cjs`, `saves.cjs`, `gate.cjs`, `levers.cjs`, `puzzles.cjs`, `lines.cjs pc` and `phone`, `input.cjs pc` and `phone`, `aim.cjs`, `move.cjs`, `stripes.cjs`, `mouse.cjs`, `marker.cjs pc` and `phone`, `page.cjs load`, `phone` and `sizes`, and look at pictures from `shots.cjs`.
 - Every FAIL counts; there are no known false ones. A new test must fail on the old, broken build.
 - Tests that want a true start of mission 1 set `game.progress.current = null` before `jumpTo(0, 1)`.
 - Reports from other AIs: reproduce each claim before fixing it. One of them described weapons this game does not have.

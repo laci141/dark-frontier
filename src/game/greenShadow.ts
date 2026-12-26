@@ -40,7 +40,7 @@ export class GreenShadow extends Mission {
   /** Relays that already work; kept over a death and in the save. */
   private found = new Set<number>();
   private light = new LightPath(PLACES3.light, [2, 1, 3]); private mirrors: THREE.Group[] = []; private beams: THREE.Mesh[] = [];
-  private holding = -1; private held = 0; private wave = 0;
+  private holding = -1; private held = 0; private wave = 0; private atMirrors = false;
   boss: Keeper | null = null; private reached = 1; private left = Infinity;
 
   constructor(g: Game, private q: Quarter) {
@@ -83,7 +83,7 @@ const box = buildRig('relay', moving(sheetMaterial('relay', { roughness: 0.55, m
     if (index > 1) this.found = new Set([0, 1, 2]);
     if (index < 3 || !g.stats.deaths) { this.reached = 1; this.left = Infinity; }
     this.light = new LightPath(PLACES3.light, [2, 1, 3]); if (this.found.has(1)) this.light.solve();
-    this.holding = -1; this.held = 0; this.awake = 0; this.boss = null;
+    this.holding = -1; this.held = 0; this.atMirrors = false; this.awake = 0; this.boss = null;
     this.q.gate.set(index === 2 || index === 4, true); g.nav.rebuild();
     this.buildUses(index); this.populate(index); this.aimMirrors(true);
     this.enter(cp.stage);
@@ -112,13 +112,13 @@ const box = buildRig('relay', moving(sheetMaterial('relay', { roughness: 0.55, m
     if (i === 0) this.pickup('bow', PLACES3.bow);
     PLACES3.relays.forEach((r, n) => U({ at: v(r.x, r.y + 1.3, r.z), reach: 2.8, label: n === 1 && !this.light.solved ? 'Switch on the relay' : 'Switch on the relay', scan: `${NAMES[n]} relay`, ready: () => this.stage === 'relays' && !this.found.has(n) && this.holding !== n && (n !== 1 || this.light.solved), use: () => this.switchOn(n) }));
     PLACES3.light.slice(1, -1).forEach((m, n) => U({ at: v(m.x, 1.5, m.z), reach: 2.6, label: 'Turn the mirror', scan: `Mirror ${n + 1}`, ready: () => !this.light.solved && this.stage === 'relays', use: () => {
-      const done = this.light.turn(n); this.aimMirrors(); g.audio.mode(); this.say(LINES3.light, 0.2);
+      const done = this.light.turn(n); this.aimMirrors(); g.audio.mode(); this.once('glass', () => this.say(LINES3.light, 0.2));
       if (done) { g.audio.objective(); this.say(LINES3.lit, 0.3, true); g.hud.toast('The light reaches the relay'); this.pointOut(); }
     } }));
     U({ at: v(PLACES3.emitter.x, 1.7, PLACES3.emitter.z + 2.8), reach: 2.9, label: 'Wake the emitter', scan: 'Emitter console', ready: () => this.stage === 'finish', use: () => { this.enter('over'); this.surge = 1; g.win(); } });
     this.placeLogs(LOGS3, PLACES3.logs); this.placeSupplies(PLACES3.supplies);
   }
-  protected override taken(name: WeaponName) { if (name === 'bow') { this.say(LINES3.bow, 0.3, true); this.goal = v(0, 1.8, -46); } }
+  protected override taken(name: WeaponName) { if (name === 'bow') { this.say(LINES3.bow, 0.3, true); if (this.stage === 'street') this.goal = v(0, 1.8, -46); } }
 
   // ---- story steps ---------------------------------------------------------------------------------
 
@@ -211,6 +211,13 @@ const box = buildRig('relay', moving(sheetMaterial('relay', { roughness: 0.55, m
     if (this.stage === 'grove' && p.z < -114) { g.checkpoint(3, [0, 1, 2]); this.enter('keeper'); }
     this.hold(dt);
     if (this.stage === 'relays' && p.x < -40) this.once('glass', () => { if (!this.light.solved) this.say(LINES3.light, 0.3); });
+    // Beside the mirrors the goal panel says what to do with them.
+    const atMirrors = this.stage === 'relays' && !this.light.solved && this.holding < 0 && p.x < -37;
+    if (atMirrors !== this.atMirrors) {
+      this.atMirrors = atMirrors;
+      if (atMirrors) g.hud.objective(`Switch on the relays, ${this.found.size} of 3`, 'Turn the three mirrors until the light reaches the relay');
+      else if (this.stage === 'relays' && this.holding < 0) this.pointOut();
+    }
     if (this.enemies.some((e) => e instanceof Stalker && e.mood === 'attack')) this.once('stalker', () => this.say(LINES3.stalker, 0, true));
     this.relays.forEach((t, i) => {
       const on = this.found.has(i); this.lamps[i].emissiveIntensity = damp(this.lamps[i].emissiveIntensity, on || i === 1 ? 3 : 0.3 + 0.3 * Math.sin(this.clock * 3), 4, dt);

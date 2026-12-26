@@ -291,6 +291,9 @@ export class LostSignal extends Mission {
     for (const o of [d.main, d.hall, d.server, d.cold, d.lab]) o.set(false, true);
     for (const e of [...this.enemies]) if (e.alive) e.remove();
     this.enemies.length = 0;
+    // The doors are shut now: whoever walked out while decoding is brought back to the atrium.
+    const p = g.player.pos;
+    if (Math.abs(p.x) > 14.8 || p.z > -44.8 || p.z < -93.8) g.player.place(0, -66.5, 0);
     g.nav.rebuild(); g.audio.boom(); g.player.shake(2.4, 1); g.particles.burst(v(0, 11, -73), CYAN, 2.4); g.particles.puff(v(0, 10, -73), 20, 2, 0.4, 0.2);
     const b = this.boss = this.spawn(new Overseer(this.arena, SPOTS.nodes, [-15, -94, 15, -50.5]));
     b.resume(this.reached, Math.min(b.maxHealth, this.left));

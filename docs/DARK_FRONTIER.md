@@ -64,7 +64,7 @@ A korábbi munkák a `CHANGELOG.md`-ben vannak.
 
 **Amit Claude megcsinálhat:**
 - [ ] A claude.ai játékoldal frissítése az új változatra. **Csak ha Laci kéri** (lásd 5. pont).
-- [ ] A 2-5. küldetés rejtvényeinek átnézése: elakadhat-e valaki rossz sorrend vagy rossz magyarázat miatt, mint az 1. küldetés két kapujánál.
+- [x] A 2-5. küldetés rejtvényeinek átnézése (2026-12-26): a 2. küldetésben ki lehetett záródni a főellenség elől, a 3.-ban hiányos volt a tükrök magyarázata. Mindkettő javítva a `claude/festive-knuth-yvpbed` ágon, a `main`-re még nem került. A 4. és 5. küldetésben nem volt elakadás.
 - [ ] Firefox, Safari és iPhone: még senki nem próbálta. A felhőben csak Chromium van.
 - [ ] Saját domain a workers.dev cím helyett. Nem kötelező.
 
