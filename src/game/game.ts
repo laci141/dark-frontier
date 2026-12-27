@@ -147,7 +147,7 @@ export class Game {
     suit.onChange = (a, isOn, why) => { if (a !== 'scanner' && why !== 'refused') audio.ability(isOn, a); if (why === 'empty') hud.toast(a === 'shield' ? 'Shield down' : 'Camouflage out of energy'); };
     player.onStep = (s) => audio.step(s, this.inTunnel); player.onJump = () => audio.jump();
     player.onLand = (s) => { audio.land(s); if (s > 13) this.hurt((s - 13) * 5, null); };
-    weapon.onFire = (w) => { if (w === 'cannon') { audio.shock(); player.shake(1.1, 0.22); } else if (w === 'rail') { audio.rail(); player.shake(1, 0.2); } else if (w === 'pistol') audio.pistol(); else if (w === 'bow') audio.bow(); else audio.pulse(); if (w !== 'bow') { suit.breakCloak(); this.loud = 2.5; } this.engine.flash(weapon.muzzleWorld(), weapon.spec.color, w === 'cannon' ? 40 : 9, 22, 0); for (const e of this.mission.enemies) if (e.canDisable && e.pos.distanceTo(player.pos) < 26) e.aware = Math.min(1, e.aware + 0.3); };
+    weapon.onFire = (w) => { this.arena.grace = null; if (w === 'cannon') { audio.shock(); player.shake(1.1, 0.22); } else if (w === 'rail') { audio.rail(); player.shake(1, 0.2); } else if (w === 'pistol') audio.pistol(); else if (w === 'bow') audio.bow(); else audio.pulse(); if (w !== 'bow') { suit.breakCloak(); this.loud = 2.5; } this.engine.flash(weapon.muzzleWorld(), weapon.spec.color, w === 'cannon' ? 40 : 9, 22, 0); for (const e of this.mission.enemies) if (e.canDisable && e.pos.distanceTo(player.pos) < 26) e.aware = Math.min(1, e.aware + 0.3); };
     weapon.onSilent = (on) => { this.arena.quiet = on; };
     weapon.onEmpty = () => audio.empty(); weapon.onRecharge = (d) => audio.recharge(d); weapon.onSwap = () => audio.mode();
     weapon.onHit = (_e, s, _d, killed) => { hud.hit(killed ? 'kill' : s.zone.kind === 'weak' ? 'weak' : 'body'); audio.hit(s.zone.kind === 'weak', killed); };
@@ -195,8 +195,17 @@ export class Game {
     this.stats.checkpoint = checkpoint;
     this.mission.start(checkpoint);
     this.arena.all = this.mission.enemies;
+    this.arena.grace = this.player.pos.clone();
+    this.refresh();
     this.fade(1, 0); this.go('play');
     if (!this.touchMode) this.input.lock();
+  }
+
+  /** View and panels show the new start at once, also while the game still waits for a click. */
+  private refresh() {
+    const { hud, weapon: w, player: p, engine: e } = this;
+    p.applyTo(e.camera, this.arena.time); e.camera.updateMatrixWorld();
+    hud.update(p.suit, w, false, w.bloom); hud.prompt(null, this.touchMode); hud.alert(0); hud.place(this.mission.markers(), e.camera);
   }
 
   checkpoint(i: number, extra?: number[]) {
@@ -279,6 +288,7 @@ export class Game {
     // Nobody should be shot at while the mouse is still outside the game.
     const waiting = this.mode === 'play' && !this.input.captured;
     this.uncaptured = waiting ? this.uncaptured + real : 0;
+    if (waiting && this.input.free) { $('capture-title').textContent = 'Click to go on'; $('capture-text').textContent = 'This click does not fire. After it the mouse turns the view and the left button fires.'; }
     $('capture').hidden = !(waiting && this.uncaptured > 0.35);
     if ((this.mode === 'play' && !waiting) || this.mode === 'dead') this.world(dt);
     if (this.mode === 'film' && this.film) {
@@ -316,6 +326,7 @@ export class Game {
       const auto = this.touchMode && this.settings.selfFire && !!target && target.enemy.mood !== 'patrol' && !suit.cloak && target.strike.zone.kind !== 'shield';
       this.autoFiring = auto;
       p.update(dt, input);
+      if (this.arena.grace && this.arena.grace.distanceTo(p.pos) > 1) this.arena.grace = null;
       w.steady = this.touchMode ? 0.35 : 1; p.steady = this.touchMode ? 0.5 : 1;
       w.update(dt, input, m.enemies, helped ? 0.25 : 0.03, auto);
       this.loud -= dt;

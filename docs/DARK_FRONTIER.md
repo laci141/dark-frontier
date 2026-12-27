@@ -1,4 +1,4 @@
-# Dark Frontier: memória és átadás (2026-12-26, Europe/Bucharest)
+# Dark Frontier: memória és átadás (2026-12-27, Europe/Bucharest)
 
 **Hol tartunk:** mind az öt küldetés kész, két befejezéssel. Minden kész munka kint van a `main` ágon és a rendes címen. Félbehagyott munka nincs.
 
@@ -26,7 +26,26 @@ Olvasd el a CLAUDE.md és a docs/DARK_FRONTIER.md fájlt, aztán folytassuk a Da
 
 ## 1. Kész munkák
 
-### 2026-12-26 (ma)
+### 2026-12-27 (ma)
+
+Egy másik AI tesztjelentését ellenőriztük pontról pontra, saját próbával.
+
+| Állítás | Eredmény |
+| --- | --- |
+| Folytatás után 34, majd kattintásra 40 lőszer | Igaz volt, javítva: a panelek és a kép azonnal az új állapotot mutatják |
+| A sugárúton mozdulatlanul is észrevesznek | Igaz volt (4 mp után támadtak), javítva: az első lépésig vagy lövésig 9 méteren túlról senki nem vesz észre |
+| Rózsaszín vonal a konténeren | Igaz volt, javítva a képben |
+| A szünetmenü nem a Resume gombon nyílik | Igaz volt, javítva |
+| Nincs megerősítés újraindításnál és kilépésnél | Igaz volt, javítva: kérdez, és megnevezi az ellenőrzőpontot |
+| A cél jele üzenetre és gombsúgóra lóg | Igaz volt, javítva. Középen szándékosan halvány, hogy ne takarja a célzást |
+| Húzásra lő | Nem hiba: lenyomott bal gomb = lövés. Ha a böngésző nem fogja el az egeret, a játék most kiírja ezt |
+| A kamera belemegy a ruhakapszulába | Nem igaz: 72 irányból mérve 1,4 méternél közelebb nem lehet menni. Belül két kesztyű lóg, azt nézte csizmának |
+| Lebegő ládák | 2 cm rés és hiányzó árnyék. A javítás a `crate-shade` ágon van, Laci jóváhagyására vár |
+| Csak az 1. küldetés játszható | Nem igaz, mind az öt megvan |
+
+Ellenőrzés: új teszt `tests/e2e/restart.cjs` (a régi változaton elbukik), 47 egységteszt, az automata játékos mind az öt küldetést végigvitte.
+
+### 2026-12-26
 
 A 2-5. küldetés rejtvényeit néztük át, elakadhat-e valaki.
 
@@ -79,6 +98,10 @@ A korábbi munkák a `CHANGELOG.md`-ben vannak.
 - [ ] 3. küldetés: a tükröknél kiírja-e a panel, mit kell tenni.
 - [ ] Gépen: FPS High és Ultra szinten a 2-5. küldetésben, és a 4. és 5. küldetés nehézsége.
 - [ ] A megosztási előnézet képe (például Facebookon vagy Messengerben).
+
+**Laci döntésére vár:**
+- [ ] A ládák árnyéka (`crate-shade` ág): mehet-e a `main`-re.
+- [ ] A puska mérete: a tesztelő szerint nagy. Nem nyúltunk hozzá.
 
 **Kisebb hibák, még nincsenek javítva** (a kódból látszanak, nem próbáltuk ki; nem akasztják el a játékot):
 - [ ] 4. küldetés: ha a liftben meghalsz, a háromkörös jelzőzárat elölről kell megcsinálni (nincs mentés a zár után).
@@ -148,8 +171,8 @@ A korábbi munkák a `CHANGELOG.md`-ben vannak.
 - Utána írd be ide az új verziót.
 - A képes útmutató slugja: `ada4b2db-8509-465c-ba56-00a7535c132e`. Ha a 2. kapu változik, azt is frissíteni kell.
 
-## 6. A nap végi állapot (2026-12-26)
+## 6. A nap végi állapot (2026-12-27)
 
-- 2026-12-26: 47 egységteszt jó. Az automata játékos a 2. és 3. küldetést végigvitte. A 4. és 5. küldetést ma csak a mentés-teszt futtatta.
-- A claude.ai játékoldal ma nem frissült, a mai javítások sincsenek benne.
-- Az üvegpanelek megvannak, a kinézet nem változott.
+- 47 egységteszt jó, az automata játékos mind az öt küldetést végigvitte.
+- A claude.ai játékoldal nem frissült, a 2026-12-24 utáni javítások nincsenek benne.
+- Az üvegpanelek megvannak.

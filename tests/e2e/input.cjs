@@ -12,7 +12,7 @@ if(kind==='pc'){
  // With the pointer locked, the automatic browser follows every move with an equal one back, which no real mouse does: drop those before the game sees them.
  await ev(()=>{let x=0,y=0;addEventListener('mousemove',e=>{if((x||y)&&e.movementX===-x&&e.movementY===-y){x=y=0;e.stopImmediatePropagation();return}x=e.movementX;y=e.movementY},true);0});
  const turn=async(x,y)=>{const a=await ev(()=>[game.player.yaw,game.player.pitch]);await p.mouse.move(x,y);await p.waitForTimeout(500);const b=await ev(()=>[game.player.yaw,game.player.pitch]);return[b[0]-a[0],b[1]-a[1]]};
- const right=await turn(100,0),down=await turn(0,100);ok('mouse turns '+[...right,...down].map(v=>v.toFixed(2)).join(),right[0]<-.1&&Math.abs(right[1])<.01&&down[1]<-.1&&Math.abs(down[0])<.01);
+ await turn(200,100);const right=await turn(300,100),down=await turn(300,200);ok('mouse turns '+[...right,...down].map(v=>v.toFixed(2)).join(),right[0]<-.1&&Math.abs(right[1])<.01&&down[1]<-.1&&Math.abs(down[0])<.01);
  await ev(()=>{game.player.place(-4.3,-18,0.45);0});await p.waitForTimeout(700);ok('prompt at the pod',await ev(()=>!document.getElementById('prompt').hidden));await p.keyboard.press('KeyE');await p.waitForTimeout(500);ok('suit on',await ev(()=>game.player.suit.online&&game.mission.stage==='scan'));
  await p.keyboard.press('KeyQ');await p.waitForTimeout(400);ok('scanner',await ev(()=>game.player.suit.scan>0&&game.mission.stage==='rifle'));
  const n=await ev(()=>game.weapon.cell);await p.mouse.down();await p.waitForTimeout(500);await p.mouse.up();ok('fire',await ev(()=>game.weapon.cell)<n);

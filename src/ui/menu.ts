@@ -36,9 +36,10 @@ export class Menu {
     addEventListener('keydown', (e) => { if (e.code === 'Tab' && this.reading) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) g.resume(); return; } if (e.code === 'Escape' && this.back && !this.waiting) { e.stopImmediatePropagation(); this.back(); } }, true);
     addEventListener('keydown', (e) => this.steer(e));
     // The mouse takes the highlight along, so there is never one entry lit by the mouse and another by the keys.
-    document.addEventListener('pointerover', (e) => {
-      const b = e.pointerType === 'mouse' && e.target instanceof Element ? e.target.closest<HTMLElement>('button') : null;
-      if (b && this.shown?.contains(b) && !(b as HTMLButtonElement).disabled && !this.waiting) b.focus({ preventScroll: true });
+    // Only a mouse that moves: a menu that opens under a resting cursor keeps the highlight on its first entry.
+    document.addEventListener('pointermove', (e) => {
+      const b = e.pointerType === 'mouse' && (e.movementX || e.movementY) && e.target instanceof Element ? e.target.closest<HTMLElement>('button') : null;
+      if (b && b !== document.activeElement && this.shown?.contains(b) && !(b as HTMLButtonElement).disabled && !this.waiting) b.focus({ preventScroll: true });
     });
     document.addEventListener('click', (e) => { if (e.target instanceof HTMLButtonElement) { g.audio.unlock(); g.audio.tick(); } });
   }
@@ -115,9 +116,16 @@ export class Menu {
   private paused() {
     const { g } = this, all = this.all, logs = all.filter((l) => g.progress.logs.includes(l.id));
     this.open(420, null, el('h2', { textContent: 'Paused' }), el('div', { className: 'stack' },
-      button('Resume', () => g.resume(), true), button('Restart from checkpoint', () => g.retry()),
+      button('Resume', () => g.resume(), true), button('Restart from checkpoint', () => this.sure('Restart from checkpoint?', `You go back to “${this.point}” with full armour, energy and cells.`, 'Restart', () => g.retry())),
       button(`Journal, ${logs.length} of ${all.length} logs`, () => this.journal()), button(g.settings.mute ? 'Turn sound on' : 'Turn sound off', () => { g.toggleMute(); this.paused(); }), button(g.settings.subtitles ? 'Turn subtitles off' : 'Turn subtitles on', () => { g.toggleSubtitles(); this.paused(); }), ...this.screen(),
-      button('Controls', () => this.controls()), button('Settings', () => this.settings()), button('Quit to title', () => g.toTitle())));
+      button('Controls', () => this.controls()), button('Settings', () => this.settings()), button('Quit to title', () => this.sure('Quit to title?', `Continue will start at “${this.point}”. What you did after it is lost.`, 'Quit', () => g.toTitle()))));
+  }
+
+  /** Name of the checkpoint a restart leads to. */
+  private get point() { const g = this.g; return g.mission.checkpoints[g.stats.checkpoint]?.name ?? 'the start'; }
+  /** Asks before something throws progress away. */
+  private sure(title: string, text: string, yes: string, go: () => void) {
+    this.open(420, this.home, el('h2', { textContent: title }), el('p', { textContent: text }), el('div', { className: 'row' }, button(yes, go, true), button('Keep playing', () => this.g.resume())));
   }
 
   /** Tab in the game: the current goal and everything heard so far. */

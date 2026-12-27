@@ -20,6 +20,8 @@ export interface Arena {
   ease: number;
   /** A silent weapon is firing: the others hear nothing. */
   quiet: boolean;
+  /** Where the player started, until the first step or shot: nobody notices them from afar before that. */
+  grace?: THREE.Vector3 | null;
   sound(name: Sound, at: THREE.Vector3, volume?: number): void;
   flash(p: THREE.Vector3, color: THREE.Color, power: number, decay: number): void;
 }
@@ -161,7 +163,7 @@ export abstract class Enemy {
     const ahead = (-Math.sin(this.yaw) * to.x - Math.cos(this.yaw) * to.z) / (Math.hypot(to.x, to.z) || 1);
     const cloak = p.suit.cloak;
     const reach = this.sight * (cloak ? (calm ? 0.1 : 0.16) : this.a.veiled ? (calm ? 0.2 : 0.42) : 1);
-    this.sees = p.suit.integrity > 0 && d < reach && (!calm || ahead > 0.25) && this.a.solid.clear(eye, p.eye);
+    this.sees = p.suit.integrity > 0 && !(calm && this.a.grace && d > 9) && d < reach && (!calm || ahead > 0.25) && this.a.solid.clear(eye, p.eye);
     if (this.sees) {
       this.unseen = 0; this.lastSeen.copy(p.pos);
       if (calm) this.aware += dt * (0.35 + 1.9 * (1 - d / reach)) * (0.6 + p.pace);

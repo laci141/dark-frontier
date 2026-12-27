@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-27
+
+### Added
+- Browser test for restart, Continue and the pause menu, `tests/e2e/restart.cjs`.
+
+### Changed
+- Restart from checkpoint and Quit to title ask first and name the checkpoint.
+- Nobody notices a player who has not moved or fired since the start of a checkpoint, unless a machine comes within 9 m. Before, the drones of the avenue attacked after four seconds of standing still.
+- Handoff updated with the checked report of 2026-12-27.
+- Browsers that refuse to capture the mouse: the message says that the mouse turns the view and the left button fires.
+
+### Fixed
+- After Continue or a restart the panels showed the old numbers, and the picture an old view, until the first click.
+- The pause menu opened on the entry under the resting mouse instead of Resume.
+- The mark of the goal lay on messages and on the prompt with its key.
+- Magenta line on the roof edge of the shipping containers.
+- `tests/e2e/input.cjs`: the mouse test depended on where the mouse had been before.
+
 ## 2026-12-26
 
 ### Added

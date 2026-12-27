@@ -188,6 +188,10 @@ export class Hud {
         if (sy > low && (out || Math.abs(sx - w / 2) > wide)) sy = low;
         if (touch) sy = Math.min(sy, h - 92);
         if (sy < 118 && (sx < 400 || (touch && sx > w - 250))) sy = 118;
+        // Messages below the goal panel and the prompt with its key would hide it.
+        const notes = $('toast').childElementCount, first = touch ? 100 : 112, key = h * (touch ? 0.55 : 0.66);
+        if (notes && sx < (touch ? 260 : 420) && sy > first - 30 && sy < first + 30 + notes * 34) { if (touch) sx = 300; else sy = first + 30 + notes * 34; }
+        if (!$('prompt').hidden && Math.abs(sx - w / 2) < 190 && sy > key - 46 && sy < key + 56) sy = key - 46;
         if (out) e.style.setProperty('--turn', `${Math.atan2(sx - w / 2, h / 2 - sy).toFixed(2)}rad`);
       }
       // Labels that would cover an earlier one shrink to their symbol.

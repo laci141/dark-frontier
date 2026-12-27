@@ -258,6 +258,9 @@ save(a[:, :w_ - 160], 'sunrise', 88)
 
 # Shipping container: two sides, then both ends, on one sheet.
 a, _ = load('container')
+# The magenta around the pictures shows between the ribs of the roof line: fill it from the metal beside it.
+key = nd.binary_dilation((np.minimum(a[..., 0], a[..., 2]) - a[..., 1]) > 14, iterations=2)
+idx = nd.distance_transform_edt(key, return_distances=False, return_indices=True); a = a[idx[0], idx[1]]
 sheet = np.zeros((768, 1024, 3), np.float32)
 put = lambda box, at: sheet.__setitem__((slice(at[1], at[3]), slice(at[0], at[2])), np.asarray(Image.fromarray(np.clip(a[box[1] + 3:box[3] - 3, box[0] + 3:box[2] - 3], 0, 255).astype(np.uint8)).resize((at[2] - at[0], at[3] - at[1]), 3)))
 put((109, 25, 915, 325), (0, 0, 1024, 384)); put((110, 703, 403, 1003), (0, 384, 384, 768)); put((621, 703, 914, 1003), (384, 384, 768, 768)); put((200, 370, 460, 655), (768, 384, 1024, 768))
