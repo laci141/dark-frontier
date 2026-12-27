@@ -15,6 +15,7 @@
 - After Continue or a restart the panels showed the old numbers, and the picture an old view, until the first click.
 - The pause menu opened on the entry under the resting mouse instead of Resume.
 - The mark of the goal lay on messages and on the prompt with its key.
+- Crates stood 2 cm above the ground without a shade: they are let down and have a soft dark patch below.
 - Magenta line on the roof edge of the shipping containers.
 - `tests/e2e/input.cjs`: the mouse test depended on where the mouse had been before.
 

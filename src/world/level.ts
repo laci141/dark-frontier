@@ -276,8 +276,10 @@ export class Level {
 
   crate(x: number, z: number, size = 1.2, yaw = 0, y = 0) {
     // Each one shows another side.
-    this.model('supply', x, y + size / 2, z, yaw + Math.floor(Math.abs(x * 7.3 + z * 3.1)) % 4 * (Math.PI / 2), [size, size, size]);
+    // The model is a little smaller than its box: let down, it stands on the ground.
+    this.model('supply', x, y + size * 0.484, z, yaw + Math.floor(Math.abs(x * 7.3 + z * 3.1)) % 4 * (Math.PI / 2), [size, size, size]);
     this.solid.add(x, y + size / 2, z, size, size, size, yaw);
+    const o = new THREE.Object3D(); o.position.set(x, y + 0.012, z); o.rotation.y = yaw; o.scale.set(size * 1.5, 1, size * 1.5); o.updateMatrix(); this.shades.push(o.matrix.clone());
   }
 
   lampPost(x: number, z: number, side: number, lean = 0, lit = false) {
@@ -550,7 +552,7 @@ export class Level {
     this.buildRocks();
     this.buildCars();
     this.buildBenches();
-    this.buildScenery();
+    this.buildShades(); this.buildScenery();
     this.buildMounds();
   }
 
@@ -597,6 +599,21 @@ export class Level {
   model(name: ModelName, x: number, y: number, z: number, yaw: number, size: V = [1, 1, 1]) {
     const o = new THREE.Object3D(); o.position.set(x, y, z); o.scale.set(...size); o.rotation.y = yaw; o.updateMatrix();
     this.scenery.set(name, [...(this.scenery.get(name) ?? []), o.matrix.clone()]);
+  }
+  /** Soft dark patches under the crates; without them they seem to float, most of all on Low, which has no shadows. */
+  private shades: THREE.Matrix4[] = [];
+  private buildShades() {
+    if (!this.shades.length) return;
+    const n = 64, c = document.createElement('canvas'), p = (c.width = c.height = n, c.getContext('2d')!), d = p.createImageData(n, n);
+    for (let i = 0; i < n * n; i++) {
+      // Full below the crate (two thirds of the patch), then fading out.
+      const u = Math.abs(((i % n) + 0.5) / n * 2 - 1), w = Math.abs((Math.floor(i / n) + 0.5) / n * 2 - 1), out = Math.hypot(Math.max(u - 0.6, 0), Math.max(w - 0.6, 0)) / 0.4;
+      d.data[i * 4 + 3] = 215 * Math.max(0, 1 - out) ** 1.6;
+    }
+    p.putImageData(d, 0, 0);
+    const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), color: 0x000000, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), this.shades.length);
+    this.shades.forEach((m, i) => mesh.setMatrixAt(i, m));
+    mesh.frustumCulled = false; this.group.add(mesh);
   }
   private buildScenery() {
     for (const [name, list] of this.scenery) {
